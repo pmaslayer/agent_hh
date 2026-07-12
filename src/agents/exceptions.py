@@ -1,0 +1,2 @@
+class AgentReplyError(Exception):
+    pass

@@ -1,0 +1,27 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.architecture]
+source_root = "src"
+max_file_lines = 500
+business_modules = ["agents", "conversations"]
+interface_modules = ["bot"]
+technical_modules = ["common", "config", "database", "models", "observability"]
+composition_modules = ["main"]
+database_schema_sources = ["src/conversations/models.py"]
+alembic_versions_dir = "alembic/versions"
+
+[tool.architecture.required_entries]
+agents = ["__init__.py", "agent.py", "exceptions.py", "schemas.py", "service.py"]
+bot = ["__init__.py", "router.py", "utils.py"]
+common = ["__init__.py", "schemas.py"]
+conversations = ["__init__.py", "models.py", "repository.py", "schemas.py", "service.py"]
