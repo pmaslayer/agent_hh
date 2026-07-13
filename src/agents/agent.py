@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from pydantic_ai import Agent, ModelSettings
+from pydantic_ai import Agent, ModelSettings, Tool
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.profiles.openai import OpenAIModelProfile
 from pydantic_ai.providers.openai import OpenAIProvider
 
+from src.agents.browser import BrowserTaskRunner
 from src.agents.schemas import AgentDependencies
 from src.config import Settings
 
@@ -14,6 +15,9 @@ AGENT_INSTRUCTIONS = """
 Пиши ясно, коротко и по делу.
 Если не хватает данных, задай один уточняющий вопрос.
 Не выдумывай факты и честно говори, когда не знаешь ответ.
+Если для ответа нужно открыть сайт, проверить актуальную информацию, нажать кнопку на странице
+или заполнить форму, используй браузерный инструмент.
+Не пиши, что действие в браузере выполнено, если инструмент вернул ошибку.
 """
 
 
@@ -26,6 +30,26 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
         ),
         profile=OpenAIModelProfile(openai_chat_supports_max_completion_tokens=False),
     )
+    tools = []
+    if settings.browser_agent_enabled:
+        browser_runner = BrowserTaskRunner(settings)
+
+        async def use_browser(task: str) -> str:
+            """Открыть браузер и выполнить задачу на сайте."""
+            return await browser_runner.run(task)
+
+        tools.append(
+            Tool(
+                use_browser,
+                takes_ctx=False,
+                name="use_browser",
+                description=(
+                    "Открывает браузер и выполняет задачу на сайте. Используй, когда нужно "
+                    "посетить веб-страницу, найти актуальные данные, нажать элементы или "
+                    "заполнить форму."
+                ),
+            )
+        )
 
     return Agent[AgentDependencies, str](
         model,
@@ -36,4 +60,5 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
             temperature=settings.agent_temperature,
             max_tokens=settings.agent_max_output_tokens,
         ),
+        tools=tools,
     )

@@ -31,7 +31,6 @@ async def run_bot() -> None:
         conversations=conversation_service,
         max_history_messages=settings.max_history_messages,
     )
-
     session = (
         AiohttpSession(proxy=settings.telegram_proxy_url) if settings.telegram_proxy_url else None
     )

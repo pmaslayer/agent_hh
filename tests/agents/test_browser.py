@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from src.agents.agent import build_agent
+from src.agents.browser import BrowserAgentDeps, click_element, fill_element, inspect_page, open_url
+from src.config import Settings
+
+
+def make_settings(**extra: Any) -> Settings:
+    values = {
+        "TELEGRAM_BOT_TOKEN": "telegram-token",
+        "DATABASE_URL": "postgresql://user:password@localhost/db",
+        "LLM_API_KEY": "llm-key",
+        "LLM_MODEL": "openai/gpt-4o-mini",
+        "_env_file": None,
+    }
+    values.update(extra)
+    return Settings(**values)
+
+
+def test_agent_does_not_register_browser_tool_by_default() -> None:
+    agent = build_agent(make_settings())
+
+    tools = agent._function_toolset.tools  # noqa: SLF001
+
+    assert "use_browser" not in tools
+
+
+def test_agent_registers_browser_tool_when_enabled() -> None:
+    agent = build_agent(make_settings(BROWSER_AGENT_ENABLED="true"))
+
+    tools = agent._function_toolset.tools  # noqa: SLF001
+
+    assert "use_browser" in tools
+
+
+class FakeBodyLocator:
+    async def inner_text(self, **kwargs: int) -> str:
+        return f"Текст страницы timeout={kwargs['timeout']}"
+
+
+class FakeElementLocator:
+    def __init__(self) -> None:
+        self.clicked = False
+        self.filled_with: str | None = None
+
+    @property
+    def first(self) -> FakeElementLocator:
+        return self
+
+    async def click(self, **kwargs: int) -> None:
+        self.clicked = kwargs["timeout"] == 10_000
+
+    async def fill(self, value: str, **kwargs: int) -> None:
+        self.filled_with = f"{value}:{kwargs['timeout']}"
+
+
+class FakePage:
+    def __init__(self) -> None:
+        self.url = "about:blank"
+        self.element_locator = FakeElementLocator()
+        self.goto_calls: list[str] = []
+        self.waited = False
+
+    async def goto(self, url: str, *, wait_until: str, **kwargs: int) -> None:
+        self.goto_calls.append(f"{url}:{wait_until}:{kwargs['timeout']}")
+        self.url = url
+
+    async def title(self) -> str:
+        return "Заголовок"
+
+    def locator(self, selector: str) -> FakeBodyLocator | FakeElementLocator:
+        if selector == "body":
+            return FakeBodyLocator()
+        return self.element_locator
+
+    async def content(self) -> str:
+        return "<html></html>"
+
+    async def evaluate(self, script: str) -> list[dict[str, Any]]:
+        assert "data-agent-ref" in script
+        return [
+            {
+                "ref": 0,
+                "selector": '[data-agent-ref-0="true"]',
+                "kind": "button",
+                "label": "Найти",
+            }
+        ]
+
+    async def wait_for_load_state(self, state: str, **kwargs: int) -> None:
+        self.waited = state == "domcontentloaded" and kwargs["timeout"] == 10_000
+
+
+@pytest.mark.asyncio
+async def test_browser_actions_use_page_refs_and_step_limit() -> None:
+    page = FakePage()
+    deps = BrowserAgentDeps(page=page, allowed_domains=[], max_steps=4)
+    ctx = SimpleNamespace(deps=deps)
+
+    assert "Страница открыта" in await open_url(ctx, "example.com")  # type: ignore[arg-type]
+    inspected = await inspect_page(ctx)  # type: ignore[arg-type]
+    assert "Найти" in inspected
+    assert deps.element_refs[0] == '[data-agent-ref-0="true"]'
+
+    assert "Клик выполнен" in await click_element(ctx, 0)  # type: ignore[arg-type]
+    assert page.element_locator.clicked is True
+
+    assert "заполнено" in await fill_element(ctx, 0, "Python")  # type: ignore[arg-type]
+    assert page.element_locator.filled_with == "Python:10000"
+
+    limited = await inspect_page(ctx)  # type: ignore[arg-type]
+    assert "Достигнут лимит" in limited
+
+
+@pytest.mark.asyncio
+async def test_open_url_respects_allowed_domains() -> None:
+    page = FakePage()
+    deps = BrowserAgentDeps(page=page, allowed_domains=["example.com"], max_steps=2)
+    ctx = SimpleNamespace(deps=deps)
+
+    result = await open_url(ctx, "https://blocked.test")  # type: ignore[arg-type]
+
+    assert "URL запрещен" in result
+    assert page.goto_calls == []

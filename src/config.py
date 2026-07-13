@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Annotated
 
 from pydantic import AliasChoices, Field, SecretStr, ValidationError, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -42,6 +43,16 @@ class Settings(BaseSettings):
         ge=100,
         validation_alias="AGENT_MAX_OUTPUT_TOKENS",
     )
+    browser_agent_enabled: bool = Field(
+        default=False,
+        validation_alias="BROWSER_AGENT_ENABLED",
+    )
+    browser_headless: bool = Field(default=False, validation_alias="BROWSER_HEADLESS")
+    browser_max_steps: int = Field(default=20, ge=1, le=100, validation_alias="BROWSER_MAX_STEPS")
+    browser_allowed_domains: Annotated[list[str], NoDecode] = Field(
+        default_factory=list,
+        validation_alias="BROWSER_ALLOWED_DOMAINS",
+    )
     langfuse_enabled: bool = Field(default=True, validation_alias="LANGFUSE_ENABLED")
     langfuse_public_key: SecretStr | None = Field(
         default=None,
@@ -65,6 +76,13 @@ class Settings(BaseSettings):
             return None
         value = value.strip()
         return value or None
+
+    @field_validator("browser_allowed_domains", mode="before")
+    @classmethod
+    def parse_browser_allowed_domains(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [part.strip().lower() for part in value.split(",") if part.strip()]
+        return value
 
     @field_validator("langfuse_base_url")
     @classmethod

@@ -90,3 +90,30 @@ make verify:release
 - отсутствие обязательных файлов модуля;
 - объявление схемы базы вне единственного источника правды;
 - Python-файлы длиннее 500 строк.
+
+## Браузерный агент
+
+Проект поддерживает browser-tool для основного Pydantic AI-агента. Инструмент выключен по умолчанию, чтобы бот не запускал браузер без явного разрешения.
+
+1. Установите зависимости проекта:
+
+```powershell
+pip install -r requirements/dev.txt
+```
+
+2. Установите Chromium для Playwright:
+
+```powershell
+python -m playwright install chromium
+```
+
+3. Включите инструмент в `.env`:
+
+```dotenv
+BROWSER_AGENT_ENABLED=true
+BROWSER_HEADLESS=false
+BROWSER_MAX_STEPS=20
+BROWSER_ALLOWED_DOMAINS=
+```
+
+`BROWSER_ALLOWED_DOMAINS` можно оставить пустым, тогда агент сможет открывать любые сайты. Для ограничения доступа укажите домены через запятую, например `hh.ru,*.example.com`.
