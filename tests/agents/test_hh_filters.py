@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+import pytest
+from src.agents.hh import HhSearchRequest
+from src.agents.hh.filters import build_search_url
+
+
+@pytest.mark.parametrize(
+    ("raw_limit", "expected_limit"),
+    [(None, 10), (1, 10), (9, 10), (10, 10), (50, 50), (100, 50)],
+)
+def test_hh_search_request_clamps_limit(raw_limit: int | None, expected_limit: int) -> None:
+    assert HhSearchRequest(query="python", limit=raw_limit).limit == expected_limit
+
+
+def test_hh_search_url_omits_filters_when_request_does_not_set_them() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(HhSearchRequest(query="middle python"), warnings)
+
+    assert "text=middle+python" in url
+    assert "area=" not in url
+    assert "experience=" not in url
+    assert "schedule=" not in url
+    assert warnings == []
+
+
+def test_hh_search_url_applies_explicit_filters() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(
+        HhSearchRequest(query="python", area="Москва", only_remote=True, experience="1-3"),
+        warnings,
+    )
+
+    assert "area=1" in url
+    assert "schedule=remote" in url
+    assert "experience=between1And3" in url
+    assert warnings == []
+
+
+def test_hh_search_url_does_not_map_middle_to_experience() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(HhSearchRequest(query="middle python", experience="middle"), warnings)
+
+    assert "text=middle+python" in url
+    assert "experience=" not in url
+    assert warnings == ["Опыт не применен: middle."]
+
+
+def test_hh_search_url_keeps_search_when_filters_are_unsupported() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(
+        HhSearchRequest(query="python", area="Неизвестный регион", experience="unknown"),
+        warnings,
+    )
+
+    assert "text=python" in url
+    assert "area=" not in url
+    assert "experience=" not in url
+    assert warnings == [
+        "Регион не применен: Неизвестный регион.",
+        "Опыт не применен: unknown.",
+    ]
