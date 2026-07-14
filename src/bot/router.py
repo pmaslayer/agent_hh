@@ -15,6 +15,32 @@ from src.config import Settings
 logger = logging.getLogger(__name__)
 router = Router(name=__name__)
 
+HELP_TEXT = (
+    "Я AI-ассистент в Telegram.\n"
+    "\n"
+    "Что можно делать:\n"
+    "- Напишите обычное текстовое сообщение, и я отвечу на вопрос.\n"
+    "- Используйте /reset, чтобы очистить память текущего чата.\n"
+    "- Используйте /start, чтобы снова увидеть приветствие.\n"
+    "\n"
+    "Поиск вакансий на hh.ru:\n"
+    "Если в боте включён браузерный агент, я могу использовать инструмент search_hh_vacancies.\n"
+    "\n"
+    "Параметры поиска:\n"
+    '- query - обязательный текст запроса, например "Python developer".\n'
+    '- area - регион. По умолчанию ищем везде. Поддерживаются "Москва", '
+    '"Санкт-Петербург", "СПБ", "Россия".\n'
+    "региона.\n"
+    "- only_remote - только удалённые вакансии. По умолчанию не задан, "
+    "значит ищутся любые вакансии.\n"
+    '- experience - опыт. По умолчанию не задан. Поддерживаются "без опыта", '
+    '"1-3", "3-6", "более 6".\n'
+    "- limit - количество результатов. минимум 10, максимум 50.\n"
+    "\n"
+    "Пример:\n"
+    "Найди на hh.ru 10 удалённых вакансий Python developer в Москве с опытом 1-3 года."
+)
+
 
 @router.message(CommandStart())
 async def handle_start(message: Message) -> None:
@@ -33,6 +59,11 @@ async def handle_reset(message: Message, reply_service: AgentReplyService) -> No
         await message.answer("Не смог очистить память этого чата. Попробуйте ещё раз чуть позже.")
         return
     await message.answer("Память этого чата очищена.")
+
+
+@router.message(Command("help"))
+async def handle_help(message: Message) -> None:
+    await message.answer(HELP_TEXT)
 
 
 @router.message(F.text)

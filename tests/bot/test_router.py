@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 from src.agents import AgentReplyTimeoutError
-from src.bot.router import handle_reset, handle_text
+from src.bot.router import HELP_TEXT, handle_help, handle_reset, handle_text
 
 
 class FakeChat:
@@ -51,6 +51,15 @@ class FakeSettings:
 class FailingResetService:
     async def reset(self, chat_id: int) -> None:
         raise RuntimeError("database is unavailable")
+
+
+@pytest.mark.asyncio
+async def test_handle_help_answers_with_bot_summary() -> None:
+    message = FakeMessage()
+
+    await handle_help(message)  # type: ignore[arg-type]
+
+    assert message.answers == [HELP_TEXT]
 
 
 @pytest.mark.asyncio
