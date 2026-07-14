@@ -81,6 +81,14 @@ class Settings(BaseSettings):
         validation_alias="HH_SEARCH_TIMEOUT_MS",
     )
     hh_vacancy_limit: int = Field(default=10, ge=1, le=50, validation_alias="HH_VACANCY_LIMIT")
+    hh_parse_debug_enabled: bool = Field(
+        default=False,
+        validation_alias="HH_PARSE_DEBUG_ENABLED",
+    )
+    hh_parse_debug_dir: str = Field(
+        default="logs/hh-debug",
+        validation_alias="HH_PARSE_DEBUG_DIR",
+    )
     langfuse_enabled: bool = Field(default=True, validation_alias="LANGFUSE_ENABLED")
     langfuse_public_key: SecretStr | None = Field(
         default=None,
@@ -140,6 +148,13 @@ class Settings(BaseSettings):
     @property
     def browser_debug_path(self) -> Path:
         debug_dir = Path(self.browser_debug_dir).expanduser()
+        if debug_dir.is_absolute():
+            return debug_dir
+        return PROJECT_ROOT / debug_dir
+
+    @property
+    def hh_parse_debug_path(self) -> Path:
+        debug_dir = Path(self.hh_parse_debug_dir).expanduser()
         if debug_dir.is_absolute():
             return debug_dir
         return PROJECT_ROOT / debug_dir

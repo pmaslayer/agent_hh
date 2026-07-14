@@ -36,6 +36,8 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_browser_profile_dir == ".browser/hh"
     assert settings.effective_hh_search_timeout_ms == 30_000
     assert settings.hh_vacancy_limit == 10
+    assert settings.hh_parse_debug_enabled is False
+    assert settings.hh_parse_debug_dir == "logs/hh-debug"
 
 
 def test_settings_supports_llm_fallback_alias(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -104,12 +106,17 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     set_required_env(monkeypatch)
     monkeypatch.setenv("HH_BROWSER_PROFILE_DIR", ".browser/custom-hh")
     monkeypatch.setenv("HH_VACANCY_LIMIT", "5")
+    monkeypatch.setenv("HH_PARSE_DEBUG_ENABLED", "true")
+    monkeypatch.setenv("HH_PARSE_DEBUG_DIR", "logs/custom-hh-debug")
 
     settings = Settings(_env_file=None)
 
     assert settings.hh_browser_profile_dir == ".browser/custom-hh"
     assert settings.hh_browser_profile_path == Path.cwd() / ".browser" / "custom-hh"
     assert settings.hh_vacancy_limit == 5
+    assert settings.hh_parse_debug_enabled is True
+    assert settings.hh_parse_debug_dir == "logs/custom-hh-debug"
+    assert settings.hh_parse_debug_path == Path.cwd() / "logs" / "custom-hh-debug"
 
 
 def test_load_settings_raises_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:

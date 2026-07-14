@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import asyncio
+from datetime import datetime
+from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import urlencode
 
@@ -72,6 +75,31 @@ class HhVacancy(BaseModel):
     url: str
 
 
+class HhDebugField(BaseModel):
+    value: str
+    selector: str | None = None
+
+
+class HhDebugRow(BaseModel):
+    index: int
+    card_selector: str | None = None
+    title: HhDebugField
+    company: HhDebugField
+    salary: HhDebugField
+    location: HhDebugField
+    url: HhDebugField
+    included: bool
+    drop_reason: str | None = None
+    raw_text: str
+
+
+class HhDebugSnapshot(BaseModel):
+    cards_found: int
+    rows_before_filter: int
+    rows_after_filter: int
+    rows: list[HhDebugRow]
+
+
 class HhWorkflow(Protocol):
     async def run(self, request: HhSearchRequest) -> str: ...
 
@@ -89,9 +117,13 @@ class HhSearchWorkflow:
         *,
         vacancy_limit: int,
         browser_runner: HhBrowserRunner,
+        parse_debug_enabled: bool = False,
+        parse_debug_dir: Path | None = None,
     ) -> None:
         self._vacancy_limit = vacancy_limit
         self._browser_runner = browser_runner
+        self._parse_debug_enabled = parse_debug_enabled
+        self._parse_debug_dir = parse_debug_dir
 
     async def run(self, request: HhSearchRequest) -> str:
         try:
@@ -120,6 +152,25 @@ class HhSearchWorkflow:
             return LOGIN_HINT
 
         limit = request.limit or self._vacancy_limit
+        if self._parse_debug_enabled and self._parse_debug_dir is not None:
+            snapshot = await extract_vacancies_debug(page)
+            await save_debug_report(
+                render_debug_report(snapshot, warnings, url=page.url, limit=limit),
+                self._parse_debug_dir,
+            )
+            vacancies = [
+                HhVacancy(
+                    title=row.title.value,
+                    company=row.company.value or None,
+                    salary=row.salary.value or None,
+                    location=row.location.value or None,
+                    url=row.url.value,
+                )
+                for row in snapshot.rows
+                if row.included
+            ][:limit]
+            return render_report(vacancies, warnings)
+
         vacancies = await extract_vacancies(page, limit=limit)
         return render_report(vacancies, warnings)
 
@@ -236,6 +287,100 @@ async def extract_vacancies(page: Any, *, limit: int) -> list[HhVacancy]:
     return vacancies[:limit]
 
 
+async def extract_vacancies_debug(page: Any) -> HhDebugSnapshot:
+    row_data = await page.evaluate(
+        r"""
+        () => {
+            const cardSelectors = [
+                '[data-qa="vacancy-serp__vacancy"]',
+                '.vacancy-serp-item',
+                '[class*="vacancy-card"]',
+            ];
+            const cards = Array.from(document.querySelectorAll(cardSelectors.join(', ')))
+                .slice(0, 50);
+
+            const normalizeText = (value) => (value || '').trim().replace(/\s+/g, ' ');
+
+            const pickText = (root, selectors) => {
+                for (const selector of selectors) {
+                    const element = root.querySelector(selector);
+                    const value = normalizeText(element?.innerText);
+                    if (value) return { value, selector };
+                }
+                return { value: '', selector: null };
+            };
+
+            const pickLink = (root) => {
+                const selectors = [
+                    'a[data-qa="serp-item__title"]',
+                    'a[href*="/vacancy/"]',
+                ];
+                for (const selector of selectors) {
+                    const element = root.querySelector(selector);
+                    const value = element?.href || '';
+                    if (value) return { value, selector };
+                }
+                return { value: '', selector: null };
+            };
+
+            const findCardSelector = (card) => {
+                for (const selector of cardSelectors) {
+                    if (card.matches(selector)) return selector;
+                }
+                return null;
+            };
+
+            const rows = cards.map((card, index) => {
+                const title = pickText(card, [
+                    '[data-qa="serp-item__title"]',
+                    'a[href*="/vacancy/"]',
+                ]);
+                const company = pickText(card, [
+                    '[data-qa="vacancy-serp__vacancy-employer"]',
+                    '[data-qa="vacancy-serp__vacancy-employer-text"]',
+                    '[class*="company"]',
+                ]);
+                const salary = pickText(card, [
+                    '[data-qa="vacancy-serp__vacancy-compensation"]',
+                    '[class*="compensation"]',
+                    '[class*="salary"]',
+                ]);
+                const location = pickText(card, [
+                    '[data-qa="vacancy-serp__vacancy-address"]',
+                    '[class*="address"]',
+                ]);
+                const url = pickLink(card);
+                const included = Boolean(title.value && url.value);
+                const missing = [];
+                if (!title.value) missing.push('title');
+                if (!url.value) missing.push('url');
+
+                return {
+                    index: index + 1,
+                    card_selector: findCardSelector(card),
+                    title,
+                    company,
+                    salary,
+                    location,
+                    url,
+                    included,
+                    drop_reason: included ? null : `missing ${missing.join(', ')}`,
+                    raw_text: normalizeText(card.innerText).slice(0, 600),
+                };
+            });
+
+            return {
+                cards_found: cards.length,
+                rows_before_filter: rows.length,
+                rows_after_filter: rows.filter((row) => row.included).length,
+                rows,
+            };
+        }
+        """
+    )
+    return HhDebugSnapshot.model_validate(row_data)
+
+
 def render_report(vacancies: list[HhVacancy], warnings: list[str]) -> str:
     parts = [*warnings]
     if not vacancies:
@@ -253,6 +398,61 @@ def render_report(vacancies: list[HhVacancy], warnings: list[str]) -> str:
             details.append(vacancy.location)
         parts.append(f"{index}. {' | '.join(details)}\n{vacancy.url}")
     return "\n".join(parts)
+
+
+def render_debug_report(
+    snapshot: HhDebugSnapshot,
+    warnings: list[str],
+    *,
+    url: str,
+    limit: int,
+) -> str:
+    included_rows = [row for row in snapshot.rows if row.included]
+    returned_rows = included_rows[:limit]
+    parts = [
+        *warnings,
+        "HH debug report",
+        f"URL: {url}",
+        f"cards_found: {snapshot.cards_found}",
+        f"rows_before_filter: {snapshot.rows_before_filter}",
+        f"rows_after_filter: {snapshot.rows_after_filter}",
+        f"limit: {limit}",
+        f"rows_returned_to_llm: {len(returned_rows)}",
+    ]
+
+    if not snapshot.rows:
+        parts.append("DOM cards were not found.")
+        return "\n".join(parts)
+
+    parts.append("Parsed cards:")
+    for row in snapshot.rows:
+        parts.extend(
+            [
+                f"{row.index}. included: {str(row.included).lower()}",
+                f"card_selector: {row.card_selector or 'not found'}",
+                _render_debug_field("title", row.title),
+                _render_debug_field("company", row.company),
+                _render_debug_field("salary", row.salary),
+                _render_debug_field("location", row.location),
+                _render_debug_field("url", row.url),
+                f"drop_reason: {row.drop_reason or ''}",
+                f"raw_text: {row.raw_text}",
+            ]
+        )
+    return "\n".join(parts)
+
+
+def _render_debug_field(name: str, field: HhDebugField) -> str:
+    selector = field.selector or "not found"
+    return f"{name}: {field.value} | selector: {selector}"
+
+
+async def save_debug_report(report: str, target_dir: Path) -> Path:
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    target_path = target_dir / f"{timestamp}-hh-parse.txt"
+    await asyncio.to_thread(target_dir.mkdir, parents=True, exist_ok=True)
+    await asyncio.to_thread(target_path.write_text, report, encoding="utf-8")
+    return target_path
 
 
 async def search_hh_vacancies(
@@ -280,5 +480,7 @@ async def search_hh_vacancies(
         workflow = HhSearchWorkflow(
             vacancy_limit=settings.hh_vacancy_limit,
             browser_runner=browser_service,
+            parse_debug_enabled=settings.hh_parse_debug_enabled,
+            parse_debug_dir=settings.hh_parse_debug_path,
         )
     return await workflow.run(request)

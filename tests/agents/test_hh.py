@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -49,22 +51,84 @@ class FakePage:
         assert kwargs["timeout"] == 5_000
         return self.text
 
-    async def evaluate(self, script: str) -> list[dict[str, str]]:
+    async def evaluate(self, script: str) -> Any:
         assert "vacancy-serp__vacancy" in script
         self.evaluate_calls += 1
+        if "cardSelectors" in script:
+            return {
+                "cards_found": 3,
+                "rows_before_filter": 3,
+                "rows_after_filter": 2,
+                "rows": [
+                    {
+                        "index": 1,
+                        "card_selector": '[data-qa="vacancy-serp__vacancy"]',
+                        "title": {
+                            "value": "Python Developer",
+                            "selector": '[data-qa="serp-item__title"]',
+                        },
+                        "company": {
+                            "value": "??? ????",
+                            "selector": '[data-qa="vacancy-serp__vacancy-employer"]',
+                        },
+                        "salary": {
+                            "value": "200 000 ?",
+                            "selector": '[data-qa="vacancy-serp__vacancy-compensation"]',
+                        },
+                        "location": {
+                            "value": "??????",
+                            "selector": '[data-qa="vacancy-serp__vacancy-address"]',
+                        },
+                        "url": {
+                            "value": "https://hh.ru/vacancy/1",
+                            "selector": 'a[data-qa="serp-item__title"]',
+                        },
+                        "included": True,
+                        "drop_reason": None,
+                        "raw_text": "Python Developer parsed card",
+                    },
+                    {
+                        "index": 2,
+                        "card_selector": ".vacancy-serp-item",
+                        "title": {"value": "Backend Engineer", "selector": 'a[href*="/vacancy/"]'},
+                        "company": {"value": "??? ??????", "selector": '[class*="company"]'},
+                        "salary": {"value": "", "selector": None},
+                        "location": {"value": "????????", "selector": '[class*="address"]'},
+                        "url": {
+                            "value": "https://hh.ru/vacancy/2",
+                            "selector": 'a[href*="/vacancy/"]',
+                        },
+                        "included": True,
+                        "drop_reason": None,
+                        "raw_text": "Backend Engineer parsed card",
+                    },
+                    {
+                        "index": 3,
+                        "card_selector": '[class*="vacancy-card"]',
+                        "title": {"value": "", "selector": None},
+                        "company": {"value": "Broken Card", "selector": '[class*="company"]'},
+                        "salary": {"value": "", "selector": None},
+                        "location": {"value": "", "selector": None},
+                        "url": {"value": "", "selector": None},
+                        "included": False,
+                        "drop_reason": "missing title, url",
+                        "raw_text": "Broken Card",
+                    },
+                ],
+            }
         return [
             {
                 "title": "Python Developer",
                 "company": "ООО Рога",
-                "salary": "200 000 ₽",
-                "location": "Москва",
+                "salary": "200 000 ?",
+                "location": "Неизвестный регион",
                 "url": "https://hh.ru/vacancy/1",
             },
             {
                 "title": "Backend Engineer",
-                "company": "ООО Копыта",
+                "company": "??? ??????",
                 "salary": "",
-                "location": "Удаленно",
+                "location": "????????",
                 "url": "https://hh.ru/vacancy/2",
             },
         ]
@@ -112,6 +176,36 @@ async def test_hh_workflow_limit_cuts_result_count() -> None:
 
     assert "Найдено вакансий: 1" in report
     assert "Backend Engineer" not in report
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_saves_debug_report_without_returning_it(tmp_path: Path) -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        parse_debug_enabled=True,
+        parse_debug_dir=tmp_path,
+    )
+
+    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=1))
+
+    assert "Python Developer" in report
+    assert "HH debug report" not in report
+    assert "cards_found" not in report
+    assert "raw_text" not in report
+
+    debug_files = await asyncio.to_thread(lambda: list(tmp_path.glob("*-hh-parse.txt")))
+    assert len(debug_files) == 1
+    debug_report = await asyncio.to_thread(debug_files[0].read_text, encoding="utf-8")
+    assert "HH debug report" in debug_report
+    assert "cards_found: 3" in debug_report
+    assert "rows_after_filter: 2" in debug_report
+    assert "rows_returned_to_llm: 1" in debug_report
+    assert 'title: Python Developer | selector: [data-qa="serp-item__title"]' in debug_report
+    assert "included: false" in debug_report
+    assert "drop_reason: missing title, url" in debug_report
+    assert "raw_text: Broken Card" in debug_report
 
 
 @pytest.mark.asyncio
