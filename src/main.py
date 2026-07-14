@@ -30,6 +30,7 @@ async def run_bot() -> None:
         agent=agent,
         conversations=conversation_service,
         max_history_messages=settings.max_history_messages,
+        request_timeout_seconds=settings.agent_request_timeout_seconds,
     )
     session = (
         AiohttpSession(proxy=settings.telegram_proxy_url) if settings.telegram_proxy_url else None

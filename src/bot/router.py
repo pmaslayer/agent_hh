@@ -7,8 +7,8 @@ from aiogram.enums import ChatAction
 from aiogram.filters import Command, CommandStart
 from aiogram.types import Message
 
-from src.agents import AgentReplyError, AgentReplyService, AgentRequest
-from src.bot.utils import answer_long_message
+from src.agents import AgentReplyError, AgentReplyService, AgentReplyTimeoutError, AgentRequest
+from src.bot.utils import answer_long_rich_message
 from src.common import TelegramUserData
 from src.config import Settings
 
@@ -26,7 +26,12 @@ async def handle_start(message: Message) -> None:
 
 @router.message(Command("reset"))
 async def handle_reset(message: Message, reply_service: AgentReplyService) -> None:
-    await reply_service.reset(message.chat.id)
+    try:
+        await reply_service.reset(message.chat.id)
+    except Exception:  # noqa: BLE001
+        logger.exception("Не удалось очистить память этого чата.")
+        await message.answer("Не смог очистить память этого чата. Попробуйте ещё раз чуть позже.")
+        return
     await message.answer("Память этого чата очищена.")
 
 
@@ -41,7 +46,10 @@ async def handle_text(
         await message.answer("Пришлите текстовое сообщение.")
         return
 
-    await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
+    try:
+        await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
+    except Exception:  # noqa: BLE001
+        logger.info("Telegram не принял chat action, продолжаю без индикатора.")
 
     try:
         reply = await reply_service.answer(
@@ -51,12 +59,19 @@ async def handle_text(
                 text=text,
             )
         )
+    except AgentReplyTimeoutError as exc:
+        logger.warning("Модель не успела ответить: %s", exc)
+        await message.answer(
+            "Модель не успела ответить за отведённое время. "
+            "Попробуйте короче сформулировать запрос или повторите позже."
+        )
+        return
     except AgentReplyError:
         logger.exception("Ошибка при генерации ответа агента.")
         await message.answer("Не смог получить ответ от модели. Попробуйте ещё раз.")
         return
 
-    await answer_long_message(
+    await answer_long_rich_message(
         message,
         reply.text,
         chunk_size=settings.telegram_message_chunk_size,

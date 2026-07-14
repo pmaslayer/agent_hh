@@ -4,10 +4,10 @@ import asyncio
 import logging
 from typing import Any, Protocol
 
-from pydantic_ai import ModelMessagesTypeAdapter
+from pydantic_ai import ModelHTTPError, ModelMessagesTypeAdapter
 from pydantic_core import to_jsonable_python
 
-from src.agents.exceptions import AgentReplyError
+from src.agents.exceptions import AgentReplyError, AgentReplyTimeoutError
 from src.agents.schemas import AgentDependencies, AgentReply, AgentRequest
 from src.common import TelegramUserData
 
@@ -54,16 +54,31 @@ class AgentReplyService:
         agent: AgentRunner,
         conversations: ConversationStore,
         max_history_messages: int,
+        request_timeout_seconds: float = 60,
     ) -> None:
         self._agent = agent
         self._conversations = conversations
         self._max_history_messages = max_history_messages
+        self._request_timeout_seconds = request_timeout_seconds
         self._locks: dict[int, asyncio.Lock] = {}
 
     async def answer(self, request: AgentRequest) -> AgentReply:
         lock = self._lock_for(request.chat_id)
+        if lock.locked():
+            return AgentReply(
+                text=(
+                    "Я ещё обрабатываю предыдущее сообщение в этом чате. "
+                    "Дождитесь ответа и отправьте новый запрос после него."
+                ),
+                history_json=[],
+            )
+
         async with lock:
-            raw_history = await self._conversations.load_history(request.chat_id, request.user)
+            try:
+                raw_history = await self._conversations.load_history(request.chat_id, request.user)
+            except Exception:  # noqa: BLE001
+                logger.exception("Не удалось загрузить историю диалога, отвечаю без истории.")
+                raw_history = []
             message_history = self._deserialize_history(raw_history)
             deps = AgentDependencies(
                 telegram_chat_id=request.chat_id,
@@ -73,16 +88,36 @@ class AgentReplyService:
             )
 
             try:
-                result = await self._agent.run(
-                    request.text,
-                    deps=deps,
-                    message_history=message_history,
+                result = await asyncio.wait_for(
+                    self._agent.run(
+                        request.text,
+                        deps=deps,
+                        message_history=message_history,
+                    ),
+                    timeout=self._request_timeout_seconds,
                 )
+            except TimeoutError as exc:
+                raise AgentReplyTimeoutError("Модель не ответила за отведённое время.") from exc
+            except ModelHTTPError as exc:
+                logger.error(
+                    "Ошибка API провайдера модели: status_code=%s model_name=%s body=%r",
+                    exc.status_code,
+                    exc.model_name,
+                    exc.body,
+                    exc_info=True,
+                )
+                raise AgentReplyError("Не удалось получить ответ от модели.") from exc
             except Exception as exc:  # noqa: BLE001
                 raise AgentReplyError("Не удалось получить ответ от модели.") from exc
 
             history_json = self._serialize_history(result.all_messages())
-            await self._conversations.save_history(request.chat_id, request.user, history_json)
+            try:
+                await self._conversations.save_history(request.chat_id, request.user, history_json)
+            except Exception:  # noqa: BLE001
+                logger.exception(
+                    "Не удалось сохранить историю диалога, отправляю ответ без сохранения."
+                )
+                history_json = []
 
             reply_text = str(result.output).strip()
             if not reply_text:

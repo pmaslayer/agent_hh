@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from pydantic_ai.models.fallback import FallbackModel
 from src.agents.agent import build_agent
 from src.agents.browser import BrowserAgentDeps, click_element, fill_element, inspect_page, open_url
 from src.config import Settings
@@ -93,6 +94,18 @@ class FakePage:
 
     async def wait_for_load_state(self, state: str, **kwargs: int) -> None:
         self.waited = state == "domcontentloaded" and kwargs["timeout"] == 10_000
+
+
+def test_agent_uses_configured_fallback_model() -> None:
+    agent = build_agent(make_settings())
+
+    model = agent.model
+
+    assert isinstance(model, FallbackModel)
+    assert [item.model_name for item in model.models] == [
+        "openai/gpt-4o-mini",
+        "qwen3.6-35b-a3b",
+    ]
 
 
 @pytest.mark.asyncio

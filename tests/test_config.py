@@ -25,9 +25,22 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.openrouter_api_key.get_secret_value() == "llm-key"
     assert settings.openrouter_base_url == "https://openrouter.ai/api/v1"
     assert settings.openrouter_model == "openai/gpt-4o-mini"
+    assert settings.openrouter_fallback_model == "qwen3.6-35b-a3b"
     assert settings.async_database_url.startswith("postgresql+asyncpg://")
+    assert settings.agent_request_timeout_seconds == 60
     assert settings.browser_agent_enabled is False
     assert settings.browser_max_steps == 20
+    assert settings.hh_browser_profile_dir == ".browser/hh"
+    assert settings.hh_vacancy_limit == 10
+
+
+def test_settings_supports_llm_fallback_alias(monkeypatch: pytest.MonkeyPatch) -> None:
+    set_required_env(monkeypatch)
+    monkeypatch.setenv("LLM_FALLBACK_MODEL", "custom-fallback")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.openrouter_fallback_model == "custom-fallback"
 
 
 def test_settings_turns_empty_proxy_into_none(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -64,6 +77,18 @@ def test_settings_parses_browser_allowed_domains(monkeypatch: pytest.MonkeyPatch
     assert settings.browser_headless is True
     assert settings.browser_max_steps == 7
     assert settings.browser_allowed_domains == ["hh.ru", "*.example.com"]
+
+
+def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    set_required_env(monkeypatch)
+    monkeypatch.setenv("HH_BROWSER_PROFILE_DIR", ".browser/custom-hh")
+    monkeypatch.setenv("HH_VACANCY_LIMIT", "5")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.hh_browser_profile_dir == ".browser/custom-hh"
+    assert settings.hh_browser_profile_path == Path.cwd() / ".browser" / "custom-hh"
+    assert settings.hh_vacancy_limit == 5
 
 
 def test_load_settings_raises_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:

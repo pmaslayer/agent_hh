@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from pydantic import AliasChoices, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
@@ -27,6 +30,10 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("OPENROUTER_BASE_URL", "LLM_BASE_URL"),
     )
     openrouter_model: str = Field(validation_alias=AliasChoices("OPENROUTER_MODEL", "LLM_MODEL"))
+    openrouter_fallback_model: str | None = Field(
+        default="qwen3.6-35b-a3b",
+        validation_alias=AliasChoices("OPENROUTER_FALLBACK_MODEL", "LLM_FALLBACK_MODEL"),
+    )
 
     log_level: str = Field(default="INFO", validation_alias="LOG_LEVEL")
     sql_echo: bool = Field(default=False, validation_alias="SQL_ECHO")
@@ -43,6 +50,11 @@ class Settings(BaseSettings):
         ge=100,
         validation_alias="AGENT_MAX_OUTPUT_TOKENS",
     )
+    agent_request_timeout_seconds: float = Field(
+        default=60,
+        ge=1,
+        validation_alias="AGENT_REQUEST_TIMEOUT_SECONDS",
+    )
     browser_agent_enabled: bool = Field(
         default=False,
         validation_alias="BROWSER_AGENT_ENABLED",
@@ -53,6 +65,11 @@ class Settings(BaseSettings):
         default_factory=list,
         validation_alias="BROWSER_ALLOWED_DOMAINS",
     )
+    hh_browser_profile_dir: str = Field(
+        default=".browser/hh",
+        validation_alias="HH_BROWSER_PROFILE_DIR",
+    )
+    hh_vacancy_limit: int = Field(default=10, ge=1, le=50, validation_alias="HH_VACANCY_LIMIT")
     langfuse_enabled: bool = Field(default=True, validation_alias="LANGFUSE_ENABLED")
     langfuse_public_key: SecretStr | None = Field(
         default=None,
@@ -101,6 +118,13 @@ class Settings(BaseSettings):
         if self.database_url.startswith("postgres://"):
             return self.database_url.replace("postgres://", "postgresql+asyncpg://", 1)
         return self.database_url
+
+    @property
+    def hh_browser_profile_path(self) -> Path:
+        profile_dir = Path(self.hh_browser_profile_dir).expanduser()
+        if profile_dir.is_absolute():
+            return profile_dir
+        return PROJECT_ROOT / profile_dir
 
     @property
     def langfuse_is_configured(self) -> bool:

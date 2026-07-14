@@ -39,7 +39,8 @@ python -m src.main
 - `DATABASE_URL` - строка подключения к PostgreSQL. Поддерживаются `postgresql://...` и `postgresql+asyncpg://...`.
 - `OPENROUTER_API_KEY` или `LLM_API_KEY` - ключ OpenRouter.
 - `OPENROUTER_BASE_URL` или `LLM_BASE_URL` - базовый URL OpenRouter. Обычно `https://openrouter.ai/api/v1`.
-- `OPENROUTER_MODEL` или `LLM_MODEL` - имя модели в OpenRouter.
+- `OPENROUTER_MODEL` или `LLM_MODEL` - имя основной модели в OpenRouter.
+- `OPENROUTER_FALLBACK_MODEL` или `LLM_FALLBACK_MODEL` - запасная модель, которая используется при ошибке API основной модели. По умолчанию `qwen3.6-35b-a3b`.
 - `LANGFUSE_ENABLED` - включает отправку трассировок в Langfuse. По умолчанию `true`, но без ключей и URL трассировка не запускается.
 - `LANGFUSE_PUBLIC_KEY` - публичный ключ проекта Langfuse.
 - `LANGFUSE_SECRET_KEY` - секретный ключ проекта Langfuse.
@@ -117,3 +118,26 @@ BROWSER_ALLOWED_DOMAINS=
 ```
 
 `BROWSER_ALLOWED_DOMAINS` можно оставить пустым, тогда агент сможет открывать любые сайты. Для ограничения доступа укажите домены через запятую, например `hh.ru,*.example.com`.
+
+## Поиск вакансий на HH.ru
+
+Если включен браузерный агент, основной AI-агент получает отдельный инструмент `search_hh_vacancies` для поиска вакансий на hh.ru. Обычный `use_browser` остается запасным инструментом для других сайтов и нестандартных действий.
+
+Включите браузерный агент и при необходимости настройте профиль HH в `.env`:
+
+```dotenv
+BROWSER_AGENT_ENABLED=true
+BROWSER_HEADLESS=false
+HH_BROWSER_PROFILE_DIR=.browser/hh
+HH_VACANCY_LIMIT=10
+```
+
+Перед первым поиском выполните ручной вход в HH:
+
+```powershell
+python -m scripts.hh_login
+```
+
+Откроется видимый Chromium. Войдите в аккаунт hh.ru вручную, пройдите капчу, SMS или 2FA, если сайт попросит. После входа вернитесь в консоль и нажмите Enter. Сессия сохранится только в локальном browser profile `HH_BROWSER_PROFILE_DIR`; логин и пароль не сохраняются в `.env` и не передаются модели.
+
+После этого можно писать боту обычный запрос, например: `Найди на hh.ru удаленные вакансии Python developer в Москве`. Для поиска поддерживаются: текст запроса, регион, удаленка, опыт и лимит результатов. Если HH снова попросит вход или проверку, агент вернет подсказку повторить `python -m scripts.hh_login`.
