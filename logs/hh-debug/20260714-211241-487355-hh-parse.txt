@@ -1,0 +1,458 @@
+HH debug report
+URL: https://hh.ru/search/vacancy?text=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA
+cards_found: 50
+rows_before_filter: 50
+rows_after_filter: 34
+limit: 10
+rows_returned_to_llm: 10
+Parsed cards:
+1. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Developer/Senior developer | selector: [data-qa="serp-item__title"]
+company: АО Центр электронных финансов | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 500 000 – 2 000 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: раз в месяц | selector: [class*="compensation"]
+location: Астана, улица Чингиза Айтматова, 52 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135114910?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Developer/Senior developer 500 000 – 2 000 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: раз в месяц АО Центр электронных финансов Астана, улица Чингиза Айтматова, 52 Разработка серверной части ИС "Реестр субъектов предпринимателей". Реализация взаимодействия с Kafta. Разработка и сопровождение REST API. Работа с PostgreSQL, ClickHouse... Опыт коммерческой разработки на Java не менее 5 лет. Владение технологиями: Java 17/21, Spring Boot, PostgreSQL, REST API, Git. Откликнуться
+2. included: true
+card_selector: [class*="vacancy-card"]
+title: Developer/Senior developer | selector: [data-qa="serp-item__title"]
+company: АО Центр электронных финансов | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 500 000 – 2 000 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: раз в месяц | selector: [class*="compensation"]
+location: Астана, улица Чингиза Айтматова, 52 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135114910?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Developer/Senior developer 500 000 – 2 000 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: раз в месяц АО Центр электронных финансов Астана, улица Чингиза Айтматова, 52 Разработка серверной части ИС "Реестр субъектов предпринимателей". Реализация взаимодействия с Kafta. Разработка и сопровождение REST API. Работа с PostgreSQL, ClickHouse... Опыт коммерческой разработки на Java не менее 5 лет. Владение технологиями: Java 17/21, Spring Boot, PostgreSQL, REST API, Git. Откликнуться
+3. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+4. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Инженер по автоматизированному тестированию | selector: [data-qa="serp-item__title"]
+company: ПАО БАНК УРАЛСИБ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет Можно удалённо | selector: [class*="compensation"]
+location: Воронеж | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135171642?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек Инженер по автоматизированному тестированию Опыт более 6 лет Можно удалённо ПАО БАНК УРАЛСИБ 3.7 • 2305 отзывов Воронеж Отклик без резюме Оформлять баг-репорты в Jira и тесно взаимодействовать с разработчиками. Разрабатывать тест-дизайн: составлять тест-кейсы, чек-листы, протоколы, инструкции... Опыт работы минимум 3 года в автоматизации тестирования на Java (Java 17+). Обязательный практический опыт с BDD (Cucumber, Gherkin). Откликнуться
+5. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер по автоматизированному тестированию | selector: [data-qa="serp-item__title"]
+company: ПАО БАНК УРАЛСИБ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет Можно удалённо | selector: [class*="compensation"]
+location: Воронеж | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135171642?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек Инженер по автоматизированному тестированию Опыт более 6 лет Можно удалённо ПАО БАНК УРАЛСИБ 3.7 • 2305 отзывов Воронеж Отклик без резюме Оформлять баг-репорты в Jira и тесно взаимодействовать с разработчиками. Разрабатывать тест-дизайн: составлять тест-кейсы, чек-листы, протоколы, инструкции... Опыт работы минимум 3 года в автоматизации тестирования на Java (Java 17+). Обязательный практический опыт с BDD (Cucumber, Gherkin). Откликнуться
+6. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+7. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Java Backend Developer (Middle+/Senior) | B2B Payments / BNPL | selector: [data-qa="serp-item__title"]
+company: АО ANOR BANK | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Ташкент, Яшнабадский район, улица Шахрисабз, 21 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135141007?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Java Backend Developer (Middle+/Senior) | B2B Payments / BNPL Опыт 3-6 лет АО ANOR BANK Ташкент, Яшнабадский район, улица Шахрисабз, 21 Разработка и сопровождение микросервисов для платформы B2B Payments и продуктов BNPL (Buy Now, Pay Later) на базе Spring... ...на Java от 3 лет (уровень Middle+) в проектах с высокой нагрузкой. Уверенное знание Java 17+ (или Java 11... Откликнуться Связаться
+8. included: true
+card_selector: [class*="vacancy-card"]
+title: Java Backend Developer (Middle+/Senior) | B2B Payments / BNPL | selector: [data-qa="serp-item__title"]
+company: АО ANOR BANK | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Ташкент, Яшнабадский район, улица Шахрисабз, 21 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135141007?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Java Backend Developer (Middle+/Senior) | B2B Payments / BNPL Опыт 3-6 лет АО ANOR BANK Ташкент, Яшнабадский район, улица Шахрисабз, 21 Разработка и сопровождение микросервисов для платформы B2B Payments и продуктов BNPL (Buy Now, Pay Later) на базе Spring... ...на Java от 3 лет (уровень Middle+) в проектах с высокой нагрузкой. Уверенное знание Java 17+ (или Java 11... Откликнуться Связаться
+9. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться Связаться
+10. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Senior Java Developer | selector: [data-qa="serp-item__title"]
+company: Финансовый сервис О!Деньги (ОсОО Грин Телеком Сервис) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Бишкек, улица Жусупа Абдрахманова, 170/2 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135135725?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Senior Java Developer Опыт 3-6 лет Финансовый сервис О!Деньги (ОсОО Грин Телеком Сервис) Бишкек, улица Жусупа Абдрахманова, 170/2 Настройка observability: метрики, логи, трассировка, участие в разборе инцидентов. Менторинг middle/junior разработчиков и участие в технических интервью. PostgreSQL: SQL, индексы, EXPLAIN, миграции через Liquibase/Flyway. Понимание ACID, concurrency issues и способов их решения. REST API, OpenAPI, JUnit... Откликнуться
+11. included: true
+card_selector: [class*="vacancy-card"]
+title: Senior Java Developer | selector: [data-qa="serp-item__title"]
+company: Финансовый сервис О!Деньги (ОсОО Грин Телеком Сервис) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Бишкек, улица Жусупа Абдрахманова, 170/2 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135135725?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Senior Java Developer Опыт 3-6 лет Финансовый сервис О!Деньги (ОсОО Грин Телеком Сервис) Бишкек, улица Жусупа Абдрахманова, 170/2 Настройка observability: метрики, логи, трассировка, участие в разборе инцидентов. Менторинг middle/junior разработчиков и участие в технических интервью. PostgreSQL: SQL, индексы, EXPLAIN, миграции через Liquibase/Flyway. Понимание ACID, concurrency issues и способов их решения. REST API, OpenAPI, JUnit... Откликнуться
+12. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+13. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Java-разработчик | selector: [data-qa="serp-item__title"]
+company: ПАО КБ Уральский банк реконструкции и развития (УБРиР) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Екатеринбург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135077361?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Java-разработчик Опыт 3-6 лет Можно удалённо ПАО КБ Уральский банк реконструкции и развития (УБРиР) 3.6 • 943 отзыва ЕкатеринбургГеологическая и еще 3 Решать интеграционные и бизнес‑задачи. Дорабатывать текущую платформу. Проектировать и разрабатывать интерфейсы приложений/ключевых технологических и прикладных микросервисов платформы. Опыт решения интеграционных задач. Знание Java (11-21), плюс один из языков: Go или Python. Работа с базами данных: Oracle... Откликнуться
+14. included: true
+card_selector: [class*="vacancy-card"]
+title: Java-разработчик | selector: [data-qa="serp-item__title"]
+company: ПАО КБ Уральский банк реконструкции и развития (УБРиР) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Екатеринбург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135077361?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Java-разработчик Опыт 3-6 лет Можно удалённо ПАО КБ Уральский банк реконструкции и развития (УБРиР) 3.6 • 943 отзыва ЕкатеринбургГеологическая и еще 3 Решать интеграционные и бизнес‑задачи. Дорабатывать текущую платформу. Проектировать и разрабатывать интерфейсы приложений/ключевых технологических и прикладных микросервисов платформы. Опыт решения интеграционных задач. Знание Java (11-21), плюс один из языков: Go или Python. Работа с базами данных: Oracle... Откликнуться
+15. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+16. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Kotlin Developer | selector: [data-qa="serp-item__title"]
+company: ООО ДжазТим | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134715759?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Kotlin Developer Опыт 3-6 лет Можно удалённо ООО ДжазТим Минск Оптимизация запросов к базам данных. Анализ существующей архитектуры. Поддержка Java Monolith (небольшая часть задач). Написание Unit и Integration тестов. Опыт поддержки legacy Java-приложений. Опыт миграции монолитной архитектуры на микросервисную. Опыт разработки собственных Java аннотаций. Опыт работы с Loki... Откликнуться
+17. included: true
+card_selector: [class*="vacancy-card"]
+title: Kotlin Developer | selector: [data-qa="serp-item__title"]
+company: ООО ДжазТим | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134715759?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Kotlin Developer Опыт 3-6 лет Можно удалённо ООО ДжазТим Минск Оптимизация запросов к базам данных. Анализ существующей архитектуры. Поддержка Java Monolith (небольшая часть задач). Написание Unit и Integration тестов. Опыт поддержки legacy Java-приложений. Опыт миграции монолитной архитектуры на микросервисную. Опыт разработки собственных Java аннотаций. Опыт работы с Loki... Откликнуться
+18. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+19. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Ведущий разработчик (Senior developer) | selector: [data-qa="serp-item__title"]
+company: АО Центр электронных финансов | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 700 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: два раза в месяц | selector: [class*="compensation"]
+location: Астана, улица Чингиза Айтматова, 52 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135004469?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Ведущий разработчик (Senior developer) от 700 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: два раза в месяц АО Центр электронных финансов Астана, улица Чингиза Айтматова, 52 Разработка, сопровождение и доработка программного обеспечения в соответствии с техническими заданиями, бизнес-требованиями и установленными сроками. Проведение анализа технических решений... Владение технологиями: Java 17/21, Spring (Boot, Security, Data JPA), PostgreSQL/Oracle, Kafka/RabbitMQ, Docker, Kubernetes, Testcontainers. Опыт работы разработчиком... Откликнуться
+20. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий разработчик (Senior developer) | selector: [data-qa="serp-item__title"]
+company: АО Центр электронных финансов | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 700 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: два раза в месяц | selector: [class*="compensation"]
+location: Астана, улица Чингиза Айтматова, 52 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135004469?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Ведущий разработчик (Senior developer) от 700 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: два раза в месяц АО Центр электронных финансов Астана, улица Чингиза Айтматова, 52 Разработка, сопровождение и доработка программного обеспечения в соответствии с техническими заданиями, бизнес-требованиями и установленными сроками. Проведение анализа технических решений... Владение технологиями: Java 17/21, Spring (Boot, Security, Data JPA), PostgreSQL/Oracle, Kafka/RabbitMQ, Docker, Kubernetes, Testcontainers. Опыт работы разработчиком... Откликнуться
+21. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+22. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Стажёр-разработчик автоматизированных тестов | selector: [data-qa="serp-item__title"]
+company: ООО Точка Качества | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Самара | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/132179268?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 33 человека Стажёр-разработчик автоматизированных тестов Без опыта Можно удалённо ООО Точка Качества 4.2 • 40 отзывов Самара Разработка автоматизированных тестов. Запуск и анализ результатов автоматизированных тестов. Настройка и поддержка окружения для запуска автоматизированных тестов. Взаимодействие с проектной... Базовые знания любого языка программирования с поддержкой ООП (Java, C#, Python наши основные языки). Базовые навыки работы со средами программирования... Откликнуться
+23. included: true
+card_selector: [class*="vacancy-card"]
+title: Стажёр-разработчик автоматизированных тестов | selector: [data-qa="serp-item__title"]
+company: ООО Точка Качества | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Самара | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/132179268?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 33 человека Стажёр-разработчик автоматизированных тестов Без опыта Можно удалённо ООО Точка Качества 4.2 • 40 отзывов Самара Разработка автоматизированных тестов. Запуск и анализ результатов автоматизированных тестов. Настройка и поддержка окружения для запуска автоматизированных тестов. Взаимодействие с проектной... Базовые знания любого языка программирования с поддержкой ООП (Java, C#, Python наши основные языки). Базовые навыки работы со средами программирования... Откликнуться
+24. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+25. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Java разработчик (ученик) | selector: [data-qa="serp-item__title"]
+company: Aston | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Челябинск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135177814?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Java разработчик (ученик) от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо Aston 4.6 • 307 отзывов Челябинск Законченное высшее или среднее специальное (профильное) образование. Базовые знания Java. Знание что такое Git и как с ним работать. Откликнуться
+26. included: true
+card_selector: [class*="vacancy-card"]
+title: Java разработчик (ученик) | selector: [data-qa="serp-item__title"]
+company: Aston | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Челябинск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135177814?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Java разработчик (ученик) от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо Aston 4.6 • 307 отзывов Челябинск Законченное высшее или среднее специальное (профильное) образование. Базовые знания Java. Знание что такое Git и как с ним работать. Откликнуться
+27. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+28. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Trainee developer (Salesforce) | selector: [data-qa="serp-item__title"]
+company: TrueSolv | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 50 000 ₽ за месяц, на руки Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Тбилиси | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134483653?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 9 человек Trainee developer (Salesforce) от 50 000 ₽ за месяц, на руки Без опыта Можно удалённо TrueSolv 4.2 • 5 отзывов Тбилиси Автоматизировать бизнес-процессы в Salesforce. Разрабатывать unit-тесты. Рефакторить существующий код. Знание Java или .NET (синтаксис этих языков похож на Apex). Наличие реального опыта будет преимуществом. Знание SQL. Знание JavaScript, HTML... Откликнуться
+29. included: true
+card_selector: [class*="vacancy-card"]
+title: Trainee developer (Salesforce) | selector: [data-qa="serp-item__title"]
+company: TrueSolv | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 50 000 ₽ за месяц, на руки Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Тбилиси | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134483653?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 9 человек Trainee developer (Salesforce) от 50 000 ₽ за месяц, на руки Без опыта Можно удалённо TrueSolv 4.2 • 5 отзывов Тбилиси Автоматизировать бизнес-процессы в Salesforce. Разрабатывать unit-тесты. Рефакторить существующий код. Знание Java или .NET (синтаксис этих языков похож на Apex). Наличие реального опыта будет преимуществом. Знание SQL. Знание JavaScript, HTML... Откликнуться
+30. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+31. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Java разработчик/Java Developer (стажер) | selector: [data-qa="serp-item__title"]
+company: Aston | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134828289?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек Java разработчик/Java Developer (стажер) от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо Aston 4.6 • 307 отзывов Москва Подготовка к собеседованиям и самопрезентации. Понимание принципов ООП, алгоритмов и структур данных. Знание Java Core, основ Java EE (Servlets, JSP). Представление о реляционных базах данных... Откликнуться
+32. included: true
+card_selector: [class*="vacancy-card"]
+title: Java разработчик/Java Developer (стажер) | selector: [data-qa="serp-item__title"]
+company: Aston | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134828289?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек Java разработчик/Java Developer (стажер) от 60 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо Aston 4.6 • 307 отзывов Москва Подготовка к собеседованиям и самопрезентации. Понимание принципов ООП, алгоритмов и структур данных. Знание Java Core, основ Java EE (Servlets, JSP). Представление о реляционных базах данных... Откликнуться
+33. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+34. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Junior Unity Developer на мобильную RTS | selector: [data-qa="serp-item__title"]
+company: Gear Games | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Волгоград | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134652765?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Junior Unity Developer на мобильную RTS Без опыта Можно удалённо Gear Games 4.8 • 24 отзыва Волгоград Внедрение новых фич и игровых механик. Разработка нового и поддержание уже существующего кода. Вёрстка UI и написание логики под него. Использование LLM. C#, Unity, IL2CPP. Zenject, UniTask, UniRx, UnityWebRequest, Addressables, OdinInspector. GitLab, Teamcity, OpenSearch. Java, FireBase, UnityIAP. Откликнуться
+35. included: true
+card_selector: [class*="vacancy-card"]
+title: Junior Unity Developer на мобильную RTS | selector: [data-qa="serp-item__title"]
+company: Gear Games | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Волгоград | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134652765?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Junior Unity Developer на мобильную RTS Без опыта Можно удалённо Gear Games 4.8 • 24 отзыва Волгоград Внедрение новых фич и игровых механик. Разработка нового и поддержание уже существующего кода. Вёрстка UI и написание логики под него. Использование LLM. C#, Unity, IL2CPP. Zenject, UniTask, UniRx, UnityWebRequest, Addressables, OdinInspector. GitLab, Teamcity, OpenSearch. Java, FireBase, UnityIAP. Откликнуться
+36. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+37. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Junior Software Development Engineer in Test (Quality & AI focus) | selector: [data-qa="serp-item__title"]
+company: Gear Games | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135082692?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 22 человека Junior Software Development Engineer in Test (Quality & AI focus) Без опыта Можно удалённо Gear Games 4.8 • 24 отзыва Санкт-Петербург Писать автоматизированные тесты на Python, Java или C#. Проверять корректность работы игровых функций и аналитики (метрики, события, покупки, пуш-уведомления). Опыт работы с одним из языков для автоматизации (Python, Java, C#). Готовность писать код для тестов и анализа логов. Откликнуться
+38. included: true
+card_selector: [class*="vacancy-card"]
+title: Junior Software Development Engineer in Test (Quality & AI focus) | selector: [data-qa="serp-item__title"]
+company: Gear Games | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135082692?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 22 человека Junior Software Development Engineer in Test (Quality & AI focus) Без опыта Можно удалённо Gear Games 4.8 • 24 отзыва Санкт-Петербург Писать автоматизированные тесты на Python, Java или C#. Проверять корректность работы игровых функций и аналитики (метрики, события, покупки, пуш-уведомления). Опыт работы с одним из языков для автоматизации (Python, Java, C#). Готовность писать код для тестов и анализа логов. Откликнуться
+39. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+40. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Программист на C++ (Калининград) | selector: [data-qa="serp-item__title"]
+company: FelenaSoft Company Ltd. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 60 000 – 180 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: два раза в месяц | selector: [class*="compensation"]
+location: Калининград, р-н Московский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134505725?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Программист на C++ (Калининград) 60 000 – 180 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: два раза в месяц FelenaSoft Company Ltd. 5.0 • 4 отзыва Калининград, р-н Московский Отклик без резюме Ценности. * Постоянное изучение нового, творческий подход и поиск оптимальных вариантов в решении задач. * Генерация разнообразных идей, расстановка приоритетов и реализация... Рассматриваем всех, кто превосходно владеет С++: от начинающих программистов до опытных профессионалов. Главное - логический склад ума, гибкость и творческое мышление. Откликнуться
+41. included: true
+card_selector: [class*="vacancy-card"]
+title: Программист на C++ (Калининград) | selector: [data-qa="serp-item__title"]
+company: FelenaSoft Company Ltd. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 60 000 – 180 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: два раза в месяц | selector: [class*="compensation"]
+location: Калининград, р-н Московский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134505725?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Программист на C++ (Калининград) 60 000 – 180 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: два раза в месяц FelenaSoft Company Ltd. 5.0 • 4 отзыва Калининград, р-н Московский Отклик без резюме Ценности. * Постоянное изучение нового, творческий подход и поиск оптимальных вариантов в решении задач. * Генерация разнообразных идей, расстановка приоритетов и реализация... Рассматриваем всех, кто превосходно владеет С++: от начинающих программистов до опытных профессионалов. Главное - логический склад ума, гибкость и творческое мышление. Откликнуться
+42. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+43. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Junior/Middle JAVA разработчик | selector: [data-qa="serp-item__title"]
+company: ООО Гигаком Системс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 120 000 – 160 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: раз в месяц | selector: [class*="compensation"]
+location: село Растуново | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134260067?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Junior/Middle JAVA разработчик 120 000 – 160 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: раз в месяц ООО Гигаком Системс 3.4 • 6 отзывов село Растуново Maven/Gradle: Опыт использования для управления зависимостями, сборки проекта, запуска тестов. Погружение в современный стек технологий с акцентом на контейнеризацию... Docker: Хорошее понимание принципов контейнеризации. Опыт создания Dockerfile для Java-приложений. Умение работать с образами (build, pull, push), контейнерами (run... Откликнуться Связаться
+44. included: true
+card_selector: [class*="vacancy-card"]
+title: Junior/Middle JAVA разработчик | selector: [data-qa="serp-item__title"]
+company: ООО Гигаком Системс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 120 000 – 160 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: раз в месяц | selector: [class*="compensation"]
+location: село Растуново | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134260067?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Junior/Middle JAVA разработчик 120 000 – 160 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: раз в месяц ООО Гигаком Системс 3.4 • 6 отзывов село Растуново Maven/Gradle: Опыт использования для управления зависимостями, сборки проекта, запуска тестов. Погружение в современный стек технологий с акцентом на контейнеризацию... Docker: Хорошее понимание принципов контейнеризации. Опыт создания Dockerfile для Java-приложений. Умение работать с образами (build, pull, push), контейнерами (run... Откликнуться Связаться
+45. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться Связаться
+46. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Junior java разработчик | selector: [data-qa="serp-item__title"]
+company: ООО Бизнес Технологии | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 80 000 ₽ за месяц, на руки Без опыта | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/133216071?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Junior java разработчик от 80 000 ₽ за месяц, на руки Без опыта ООО Бизнес Технологии 4.1 • 29 отзывов Санкт-ПетербургКомендантский проспект и еще 2 Разработка нового функционала на Java, исправление ошибок, рефакторинг. Участие в процессе улучшения качества продукта и производительности команды. Написание модульных и... Оконченное высшее образование в области компьютерных наук. Готовы рассмотреть совмещение с магистратурой. Знание Java SE. Уверенное знание ООП или функционального... Откликнуться
+47. included: true
+card_selector: [class*="vacancy-card"]
+title: Junior java разработчик | selector: [data-qa="serp-item__title"]
+company: ООО Бизнес Технологии | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 80 000 ₽ за месяц, на руки Без опыта | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/133216071?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Junior java разработчик от 80 000 ₽ за месяц, на руки Без опыта ООО Бизнес Технологии 4.1 • 29 отзывов Санкт-ПетербургКомендантский проспект и еще 2 Разработка нового функционала на Java, исправление ошибок, рефакторинг. Участие в процессе улучшения качества продукта и производительности команды. Написание модульных и... Оконченное высшее образование в области компьютерных наук. Готовы рассмотреть совмещение с магистратурой. Знание Java SE. Уверенное знание ООП или функционального... Откликнуться
+48. included: false
+card_selector: [class*="vacancy-card"]
+title:  | selector: not found
+company:  | selector: not found
+salary:  | selector: not found
+location:  | selector: not found
+url:  | selector: not found
+drop_reason: missing title, url
+raw_text: Откликнуться
+49. included: true
+card_selector: [data-qa="vacancy-serp__vacancy"]
+title: Программист с опытом администрирования Postgre ( на месте работодателя, не удалённо) | selector: [data-qa="serp-item__title"]
+company: АО КБ ЭНЕРГОТРАНСБАНК | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 140 000 – 250 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Калининград, р-н Ленинградский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/133631081?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Программист с опытом администрирования Postgre ( на месте работодателя, не удалённо) 140 000 – 250 000 ₽ за месяц, до вычета налогов Опыт 1-3 года АО КБ ЭНЕРГОТРАНСБАНК 3.7 • 24 отзыва Калининград, р-н Ленинградский Участие в проектах по доработке существующего/разработке нового функционала ПО в бизнес-системах, в том числе АБС ЦФТ-Банк. Практический опыт разработки на одном из языков программирования общего назначения (С#, Java, Python) – не менее 2-х лет. Откликнуться
+50. included: true
+card_selector: [class*="vacancy-card"]
+title: Программист с опытом администрирования Postgre ( на месте работодателя, не удалённо) | selector: [data-qa="serp-item__title"]
+company: АО КБ ЭНЕРГОТРАНСБАНК | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 140 000 – 250 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Калининград, р-н Ленинградский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/133631081?query=java+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Программист с опытом администрирования Postgre ( на месте работодателя, не удалённо) 140 000 – 250 000 ₽ за месяц, до вычета налогов Опыт 1-3 года АО КБ ЭНЕРГОТРАНСБАНК 3.7 • 24 отзыва Калининград, р-н Ленинградский Участие в проектах по доработке существующего/разработке нового функционала ПО в бизнес-системах, в том числе АБС ЦФТ-Банк. Практический опыт разработки на одном из языков программирования общего назначения (С#, Java, Python) – не менее 2-х лет. Откликнуться

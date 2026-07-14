@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 from pydantic import BaseModel, Field, field_validator
 
+from src.agents.hh_utils import deduplicate_by_url
 from src.browser import (
     BrowserPageCallback,
     BrowserRuntimeConfig,
@@ -51,7 +52,7 @@ class HhSearchRequest(BaseModel):
     area: str | None = None
     only_remote: bool | None = None
     experience: str | None = None
-    limit: int | None = Field(default=None, ge=1, le=50)
+    limit: int | None = Field(default=None, validate_default=True)
 
     @field_validator("query")
     @classmethod
@@ -65,6 +66,14 @@ class HhSearchRequest(BaseModel):
             return None
         value = value.strip()
         return value or None
+
+    @field_validator("limit", mode="before")
+    @classmethod
+    def normalize_limit(cls, value: int | str | None) -> int:
+        if value is None:
+            return 10
+        limit = int(value)
+        return min(max(limit, 10), 50)
 
 
 class HhVacancy(BaseModel):
@@ -158,17 +167,20 @@ class HhSearchWorkflow:
                 render_debug_report(snapshot, warnings, url=page.url, limit=limit),
                 self._parse_debug_dir,
             )
-            vacancies = [
-                HhVacancy(
-                    title=row.title.value,
-                    company=row.company.value or None,
-                    salary=row.salary.value or None,
-                    location=row.location.value or None,
-                    url=row.url.value,
-                )
-                for row in snapshot.rows
-                if row.included
-            ][:limit]
+            vacancies = deduplicate_by_url(
+                [
+                    HhVacancy(
+                        title=row.title.value,
+                        company=row.company.value or None,
+                        salary=row.salary.value or None,
+                        location=row.location.value or None,
+                        url=row.url.value,
+                    )
+                    for row in snapshot.rows
+                    if row.included
+                ],
+                lambda vacancy: vacancy.url,
+            )[:limit]
             return render_report(vacancies, warnings)
 
         vacancies = await extract_vacancies(page, limit=limit)
@@ -284,7 +296,7 @@ async def extract_vacancies(page: Any, *, limit: int) -> list[HhVacancy]:
         """
     )
     vacancies = [HhVacancy.model_validate(row) for row in rows]
-    return vacancies[:limit]
+    return deduplicate_by_url(vacancies, lambda vacancy: vacancy.url)[:limit]
 
 
 async def extract_vacancies_debug(page: Any) -> HhDebugSnapshot:
@@ -407,7 +419,9 @@ def render_debug_report(
     url: str,
     limit: int,
 ) -> str:
-    included_rows = [row for row in snapshot.rows if row.included]
+    included_rows = deduplicate_by_url(
+        [row for row in snapshot.rows if row.included], lambda row: row.url.value
+    )
     returned_rows = included_rows[:limit]
     parts = [
         *warnings,

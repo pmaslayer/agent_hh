@@ -168,14 +168,109 @@ async def test_hh_workflow_parses_vacancies_from_page() -> None:
 
 
 @pytest.mark.asyncio
-async def test_hh_workflow_limit_cuts_result_count() -> None:
+async def test_hh_workflow_deduplicates_vacancies_by_url() -> None:
+    class DuplicatePage(FakePage):
+        async def evaluate(self, script: str) -> Any:
+            assert "vacancy-serp__vacancy" in script
+            self.evaluate_calls += 1
+            return [
+                {
+                    "title": "Python Developer",
+                    "company": "ООО Рога",
+                    "salary": "200 000 ₽",
+                    "location": "Москва",
+                    "url": "https://hh.ru/vacancy/1?query=python",
+                },
+                {
+                    "title": "Python Developer",
+                    "company": "ООО Рога",
+                    "salary": "200 000 ₽",
+                    "location": "Москва",
+                    "url": "https://hh.ru/vacancy/1?hhtmFrom=vacancy_search_list",
+                },
+                {
+                    "title": "Backend Engineer",
+                    "company": "ООО Копыта",
+                    "salary": "",
+                    "location": "Казань",
+                    "url": "https://hh.ru/vacancy/2",
+                },
+            ]
+
+    page = DuplicatePage()
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    report = await workflow.run_on_page(page, HhSearchRequest(query="python"))
+
+    assert "Найдено вакансий: 2" in report
+    assert report.count("Python Developer") == 1
+    assert "Backend Engineer" in report
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_omits_filters_when_request_does_not_set_them() -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    await workflow.run_on_page(page, HhSearchRequest(query="middle python"))
+
+    url = page.goto_calls[0]
+    assert "text=middle+python" in url
+    assert "area=" not in url
+    assert "experience=" not in url
+    assert "schedule=" not in url
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_applies_explicit_filters() -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    await workflow.run_on_page(
+        page,
+        HhSearchRequest(
+            query="python",
+            area="Москва",
+            only_remote=True,
+            experience="1-3",
+        ),
+    )
+
+    url = page.goto_calls[0]
+    assert "area=1" in url
+    assert "schedule=remote" in url
+    assert "experience=between1And3" in url
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_does_not_map_middle_to_experience() -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    await workflow.run_on_page(page, HhSearchRequest(query="middle python", experience="middle"))
+
+    url = page.goto_calls[0]
+    assert "text=middle+python" in url
+    assert "experience=" not in url
+
+
+@pytest.mark.parametrize(
+    ("raw_limit", "expected_limit"),
+    [(None, 10), (1, 10), (9, 10), (10, 10), (50, 50), (100, 50)],
+)
+def test_hh_search_request_clamps_limit(raw_limit: int | None, expected_limit: int) -> None:
+    assert HhSearchRequest(query="python", limit=raw_limit).limit == expected_limit
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_low_limit_is_clamped_to_minimum() -> None:
     page = FakePage()
     workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
 
     report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=1))
 
-    assert "Найдено вакансий: 1" in report
-    assert "Backend Engineer" not in report
+    assert "Найдено вакансий: 2" in report
+    assert "Backend Engineer" in report
 
 
 @pytest.mark.asyncio
@@ -201,7 +296,7 @@ async def test_hh_workflow_saves_debug_report_without_returning_it(tmp_path: Pat
     assert "HH debug report" in debug_report
     assert "cards_found: 3" in debug_report
     assert "rows_after_filter: 2" in debug_report
-    assert "rows_returned_to_llm: 1" in debug_report
+    assert "rows_returned_to_llm: 2" in debug_report
     assert 'title: Python Developer | selector: [data-qa="serp-item__title"]' in debug_report
     assert "included: false" in debug_report
     assert "drop_reason: missing title, url" in debug_report
@@ -284,7 +379,7 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         ),
     )
 
-    assert "Найдено вакансий: 1" in result
+    assert "Найдено вакансий: 2" in result
     assert created["config"].headless is True
     assert created["config"].hh_timeout_ms == 31_000
     assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
