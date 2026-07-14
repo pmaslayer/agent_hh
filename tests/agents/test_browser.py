@@ -22,20 +22,22 @@ def make_settings(**extra: Any) -> Settings:
     return Settings(**values)
 
 
-def test_agent_does_not_register_browser_tool_by_default() -> None:
+def test_agent_does_not_register_browser_tools_by_default() -> None:
     agent = build_agent(make_settings())
 
     tools = agent._function_toolset.tools  # noqa: SLF001
 
     assert "use_browser" not in tools
+    assert "search_hh_vacancies" not in tools
 
 
-def test_agent_registers_browser_tool_when_enabled() -> None:
+def test_agent_registers_browser_tools_when_enabled() -> None:
     agent = build_agent(make_settings(BROWSER_AGENT_ENABLED="true"))
 
     tools = agent._function_toolset.tools  # noqa: SLF001
 
     assert "use_browser" in tools
+    assert "search_hh_vacancies" in tools
 
 
 class FakeBodyLocator:
@@ -53,7 +55,7 @@ class FakeElementLocator:
         return self
 
     async def click(self, **kwargs: int) -> None:
-        self.clicked = kwargs["timeout"] == 10_000
+        self.clicked = kwargs["timeout"] == 12_000
 
     async def fill(self, value: str, **kwargs: int) -> None:
         self.filled_with = f"{value}:{kwargs['timeout']}"
@@ -93,7 +95,7 @@ class FakePage:
         ]
 
     async def wait_for_load_state(self, state: str, **kwargs: int) -> None:
-        self.waited = state == "domcontentloaded" and kwargs["timeout"] == 10_000
+        self.waited = state == "domcontentloaded" and kwargs["timeout"] == 12_000
 
 
 def test_agent_uses_configured_fallback_model() -> None:
@@ -109,21 +111,24 @@ def test_agent_uses_configured_fallback_model() -> None:
 
 
 @pytest.mark.asyncio
-async def test_browser_actions_use_page_refs_and_step_limit() -> None:
+async def test_browser_actions_use_page_refs_timeouts_and_step_limit() -> None:
     page = FakePage()
-    deps = BrowserAgentDeps(page=page, allowed_domains=[], max_steps=4)
+    deps = BrowserAgentDeps(page=page, allowed_domains=[], max_steps=4, timeout_ms=12_000)
     ctx = SimpleNamespace(deps=deps)
 
     assert "Страница открыта" in await open_url(ctx, "example.com")  # type: ignore[arg-type]
+    assert page.goto_calls == ["https://example.com:domcontentloaded:12000"]
+
     inspected = await inspect_page(ctx)  # type: ignore[arg-type]
     assert "Найти" in inspected
     assert deps.element_refs[0] == '[data-agent-ref-0="true"]'
 
     assert "Клик выполнен" in await click_element(ctx, 0)  # type: ignore[arg-type]
     assert page.element_locator.clicked is True
+    assert page.waited is True
 
     assert "заполнено" in await fill_element(ctx, 0, "Python")  # type: ignore[arg-type]
-    assert page.element_locator.filled_with == "Python:10000"
+    assert page.element_locator.filled_with == "Python:12000"
 
     limited = await inspect_page(ctx)  # type: ignore[arg-type]
     assert "Достигнут лимит" in limited
@@ -132,7 +137,12 @@ async def test_browser_actions_use_page_refs_and_step_limit() -> None:
 @pytest.mark.asyncio
 async def test_open_url_respects_allowed_domains() -> None:
     page = FakePage()
-    deps = BrowserAgentDeps(page=page, allowed_domains=["example.com"], max_steps=2)
+    deps = BrowserAgentDeps(
+        page=page,
+        allowed_domains=["example.com"],
+        max_steps=2,
+        timeout_ms=12_000,
+    )
     ctx = SimpleNamespace(deps=deps)
 
     result = await open_url(ctx, "https://blocked.test")  # type: ignore[arg-type]

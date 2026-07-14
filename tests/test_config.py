@@ -30,7 +30,11 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.agent_request_timeout_seconds == 60
     assert settings.browser_agent_enabled is False
     assert settings.browser_max_steps == 20
+    assert settings.browser_timeout_ms == 30_000
+    assert settings.browser_debug_enabled is False
+    assert settings.browser_debug_dir == ".browser/debug"
     assert settings.hh_browser_profile_dir == ".browser/hh"
+    assert settings.effective_hh_search_timeout_ms == 30_000
     assert settings.hh_vacancy_limit == 10
 
 
@@ -77,6 +81,23 @@ def test_settings_parses_browser_allowed_domains(monkeypatch: pytest.MonkeyPatch
     assert settings.browser_headless is True
     assert settings.browser_max_steps == 7
     assert settings.browser_allowed_domains == ["hh.ru", "*.example.com"]
+
+
+def test_settings_reads_browser_runtime_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    set_required_env(monkeypatch)
+    monkeypatch.setenv("BROWSER_TIMEOUT_MS", "15000")
+    monkeypatch.setenv("BROWSER_DEBUG_ENABLED", "true")
+    monkeypatch.setenv("BROWSER_DEBUG_DIR", ".browser/custom-debug")
+    monkeypatch.setenv("HH_SEARCH_TIMEOUT_MS", "25000")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.browser_timeout_ms == 15_000
+    assert settings.browser_debug_enabled is True
+    assert settings.browser_debug_dir == ".browser/custom-debug"
+    assert settings.browser_debug_path == Path.cwd() / ".browser" / "custom-debug"
+    assert settings.hh_search_timeout_ms == 25_000
+    assert settings.effective_hh_search_timeout_ms == 25_000
 
 
 def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> None:

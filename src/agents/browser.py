@@ -10,22 +10,16 @@ from pydantic_ai.profiles.openai import OpenAIModelProfile
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import UsageLimits
 
+from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
 from src.config import Settings
 
-BROWSER_AGENT_INSTRUCTIONS = """
-Ты управляешь браузером для основного Telegram-агента.
-Работай только по задаче пользователя. Не выполняй платежи, покупки, отправку форм с личными
-данными и необратимые действия.
-
-Порядок работы:
-1. Открой нужный сайт через open_url.
-2. Используй inspect_page, чтобы увидеть текст страницы и доступные элементы.
-3. Для кликов и ввода используй только element_ref из inspect_page.
-4. После каждого перехода, клика или ввода снова вызывай inspect_page.
-5. Когда задача выполнена, верни короткий итог на русском языке.
-
-Если сайт недоступен, элемент не найден или достигнут лимит действий, честно сообщи об этом.
-"""
+BROWSER_AGENT_INSTRUCTIONS = (
+    "Ты управляешь браузером для Telegram-агента. "
+    "Открывай URL через open_url, читай страницу через inspect_page, "
+    "а для кликов и ввода используй element_ref. "
+    "Не выполняй платежи, покупки и необратимые действия. "
+    "Если сайт недоступен или элемент не найден, сообщи об этом."
+)
 
 
 @dataclass
@@ -33,51 +27,54 @@ class BrowserAgentDeps:
     page: Any
     allowed_domains: list[str]
     max_steps: int
+    timeout_ms: int
     steps: int = 0
     element_refs: dict[int, str] = field(default_factory=dict)
 
 
 class BrowserTaskRunner:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        browser_service: PlaywrightBrowserService | None = None,
+    ) -> None:
         self._settings = settings
+        self._browser_service = browser_service or PlaywrightBrowserService(
+            BrowserRuntimeConfig.from_settings(settings)
+        )
 
     async def run(self, task: str) -> str:
         try:
-            from playwright.async_api import async_playwright
-        except ImportError:
-            return (
-                "Браузерный инструмент недоступен: пакет Playwright не установлен. "
-                "Установите зависимости и выполните `python -m playwright install chromium`."
+            return await self._browser_service.run_with_page(
+                lambda page: self._run_on_page(page, task)
             )
-
-        try:
-            async with async_playwright() as playwright:
-                browser = await playwright.chromium.launch(
-                    headless=self._settings.browser_headless,
-                )
-                context = await browser.new_context()
-                page = await context.new_page()
-                try:
-                    deps = BrowserAgentDeps(
-                        page=page,
-                        allowed_domains=self._settings.browser_allowed_domains,
-                        max_steps=self._settings.browser_max_steps,
-                    )
-                    agent = self._build_browser_agent()
-                    result = await agent.run(
-                        task,
-                        deps=deps,
-                        usage_limits=UsageLimits(
-                            request_limit=self._settings.browser_max_steps + 2,
-                            tool_calls_limit=self._settings.browser_max_steps + 2,
-                        ),
-                    )
-                    return str(result.output).strip()
-                finally:
-                    await context.close()
-                    await browser.close()
+        except PlaywrightUnavailableError:
+            return (
+                "Браузерный инструмент недоступен: "
+                "пакет Playwright не установлен. Установите зависимости и "
+                "выполните `python -m playwright install chromium`."
+            )
         except Exception as exc:  # noqa: BLE001
             return f"Не удалось выполнить браузерную задачу: {exc}"
+
+    async def _run_on_page(self, page: Any, task: str) -> str:
+        deps = BrowserAgentDeps(
+            page=page,
+            allowed_domains=self._settings.browser_allowed_domains,
+            max_steps=self._settings.browser_max_steps,
+            timeout_ms=self._browser_service.timeout_ms,
+        )
+        agent = self._build_browser_agent()
+        result = await agent.run(
+            task,
+            deps=deps,
+            usage_limits=UsageLimits(
+                request_limit=self._settings.browser_max_steps + 2,
+                tool_calls_limit=self._settings.browser_max_steps + 2,
+            ),
+        )
+        return str(result.output).strip()
 
     def _build_browser_agent(self) -> Agent[BrowserAgentDeps, str]:
         model = OpenAIChatModel(
@@ -93,7 +90,7 @@ class BrowserTaskRunner:
             model,
             deps_type=BrowserAgentDeps,
             output_type=str,
-            instructions=BROWSER_AGENT_INSTRUCTIONS.strip(),
+            instructions=BROWSER_AGENT_INSTRUCTIONS,
             model_settings=ModelSettings(
                 temperature=0.1,
                 max_tokens=self._settings.agent_max_output_tokens,
@@ -108,7 +105,7 @@ class BrowserTaskRunner:
 
 
 async def open_url(ctx: RunContext[BrowserAgentDeps], url: str) -> str:
-    """Открыть URL в браузере."""
+    """Open URL in browser."""
     if not _consume_step(ctx.deps):
         return _step_limit_message(ctx.deps)
 
@@ -116,12 +113,16 @@ async def open_url(ctx: RunContext[BrowserAgentDeps], url: str) -> str:
     if not _is_allowed_url(normalized_url, ctx.deps.allowed_domains):
         return f"URL запрещен настройками браузера: {normalized_url}"
 
-    await ctx.deps.page.goto(normalized_url, wait_until="domcontentloaded", timeout=30_000)
+    await ctx.deps.page.goto(
+        normalized_url,
+        wait_until="domcontentloaded",
+        timeout=ctx.deps.timeout_ms,
+    )
     return f"Страница открыта: {ctx.deps.page.url}"
 
 
 async def inspect_page(ctx: RunContext[BrowserAgentDeps]) -> str:
-    """Прочитать страницу и вернуть видимые элементы для дальнейших действий."""
+    """Read page text and visible controls."""
     if not _consume_step(ctx.deps):
         return _step_limit_message(ctx.deps)
 
@@ -146,29 +147,29 @@ async def inspect_page(ctx: RunContext[BrowserAgentDeps]) -> str:
 
 
 async def click_element(ctx: RunContext[BrowserAgentDeps], element_ref: int) -> str:
-    """Кликнуть по элементу из inspect_page по его element_ref."""
+    """Click element by element_ref from inspect_page."""
     if not _consume_step(ctx.deps):
         return _step_limit_message(ctx.deps)
 
     selector = ctx.deps.element_refs.get(element_ref)
     if selector is None:
-        return "Элемент не найден. Сначала вызови inspect_page и используй актуальный element_ref."
+        return "Элемент не найден. Сначала вызови inspect_page."
 
-    await ctx.deps.page.locator(selector).first.click(timeout=10_000)
-    await ctx.deps.page.wait_for_load_state("domcontentloaded", timeout=10_000)
+    await ctx.deps.page.locator(selector).first.click(timeout=ctx.deps.timeout_ms)
+    await ctx.deps.page.wait_for_load_state("domcontentloaded", timeout=ctx.deps.timeout_ms)
     return f"Клик выполнен по element_ref={element_ref}. Текущий URL: {ctx.deps.page.url}"
 
 
 async def fill_element(ctx: RunContext[BrowserAgentDeps], element_ref: int, value: str) -> str:
-    """Заполнить поле ввода из inspect_page по его element_ref."""
+    """Fill input by element_ref from inspect_page."""
     if not _consume_step(ctx.deps):
         return _step_limit_message(ctx.deps)
 
     selector = ctx.deps.element_refs.get(element_ref)
     if selector is None:
-        return "Поле не найдено. Сначала вызови inspect_page и используй актуальный element_ref."
+        return "Поле не найдено. Сначала вызови inspect_page."
 
-    await ctx.deps.page.locator(selector).first.fill(value, timeout=10_000)
+    await ctx.deps.page.locator(selector).first.fill(value, timeout=ctx.deps.timeout_ms)
     return f"Поле element_ref={element_ref} заполнено."
 
 
@@ -216,7 +217,7 @@ async def _get_page_text(page: Any) -> str:
 
 async def _collect_elements(page: Any) -> list[dict[str, Any]]:
     return await page.evaluate(
-        """
+        r"""
         () => {
             const candidates = Array.from(document.querySelectorAll(
                 'a, button, input, textarea, select, [role="button"], [role="link"]'
@@ -246,7 +247,7 @@ async def _collect_elements(page: Any) -> list[dict[str, Any]]:
                     element.getAttribute('value') ||
                     element.getAttribute('href') ||
                     tag
-                ).trim().replace(/\\s+/g, ' ').slice(0, 160);
+                ).trim().replace(/\s+/g, ' ').slice(0, 160);
                 const kind = type ? `${tag}[${type}]` : (role || tag);
                 return {
                     ref: index,

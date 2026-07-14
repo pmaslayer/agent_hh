@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from src.agents.agent import build_agent
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow, search_hh_vacancies
 from src.config import Settings
 
@@ -20,12 +19,15 @@ def make_settings(**extra: Any) -> Settings:
     return Settings(**values)
 
 
-def test_agent_registers_hh_tool_when_browser_enabled() -> None:
-    agent = build_agent(make_settings(BROWSER_AGENT_ENABLED="true"))
+class FakeHhBrowserRunner:
+    def __init__(self, page: FakePage | None = None, *, timeout_ms: int = 23_000) -> None:
+        self.page = page or FakePage()
+        self.hh_timeout_ms = timeout_ms
+        self.calls = 0
 
-    tools = agent._function_toolset.tools  # noqa: SLF001
-
-    assert "search_hh_vacancies" in tools
+    async def run_with_hh_page(self, callback: Any) -> str:
+        self.calls += 1
+        return await callback(self.page)
 
 
 class FakePage:
@@ -69,9 +71,24 @@ class FakePage:
 
 
 @pytest.mark.asyncio
+async def test_hh_workflow_runs_through_browser_layer() -> None:
+    page = FakePage()
+    browser_runner = FakeHhBrowserRunner(page)
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=browser_runner)
+
+    report = await workflow.run(HhSearchRequest(query="python"))
+
+    assert browser_runner.calls == 1
+    assert "Python Developer" in report
+
+
+@pytest.mark.asyncio
 async def test_hh_workflow_parses_vacancies_from_page() -> None:
     page = FakePage()
-    workflow = HhSearchWorkflow(profile_dir=".browser/hh", vacancy_limit=10)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page, timeout_ms=23_000),
+    )
 
     report = await workflow.run_on_page(
         page,
@@ -83,12 +100,13 @@ async def test_hh_workflow_parses_vacancies_from_page() -> None:
     assert "https://hh.ru/vacancy/1" in report
     assert "schedule=remote" in page.goto_calls[0]
     assert "area=1" in page.goto_calls[0]
+    assert page.goto_calls[0].endswith(":domcontentloaded:23000")
 
 
 @pytest.mark.asyncio
 async def test_hh_workflow_limit_cuts_result_count() -> None:
     page = FakePage()
-    workflow = HhSearchWorkflow(profile_dir=".browser/hh", vacancy_limit=10)
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
 
     report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=1))
 
@@ -99,7 +117,7 @@ async def test_hh_workflow_limit_cuts_result_count() -> None:
 @pytest.mark.asyncio
 async def test_hh_workflow_unauthorized_session_returns_login_hint() -> None:
     page = FakePage(text="Войдите в аккаунт, чтобы продолжить")
-    workflow = HhSearchWorkflow(profile_dir=".browser/hh", vacancy_limit=10)
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
 
     report = await workflow.run_on_page(page, HhSearchRequest(query="python"))
 
@@ -110,7 +128,7 @@ async def test_hh_workflow_unauthorized_session_returns_login_hint() -> None:
 @pytest.mark.asyncio
 async def test_hh_workflow_unsupported_filter_does_not_break_search() -> None:
     page = FakePage()
-    workflow = HhSearchWorkflow(profile_dir=".browser/hh", vacancy_limit=10)
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
 
     report = await workflow.run_on_page(
         page,
@@ -142,3 +160,39 @@ async def test_search_hh_vacancies_uses_workflow_defaults() -> None:
 
     assert result == "готово"
     assert workflow.request == HhSearchRequest(query="python", only_remote=True)
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_creates_default_workflow_from_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    created: dict[str, Any] = {}
+
+    class FakeBrowserService:
+        hh_timeout_ms = 31_000
+
+        def __init__(self, config: Any) -> None:
+            created["config"] = config
+            self.page = FakePage()
+
+        async def run_with_hh_page(self, callback: Any) -> str:
+            return await callback(self.page)
+
+    monkeypatch.setattr("src.agents.hh.PlaywrightBrowserService", FakeBrowserService)
+
+    result = await search_hh_vacancies(
+        "python",
+        settings=make_settings(
+            BROWSER_HEADLESS="true",
+            BROWSER_TIMEOUT_MS="31000",
+            HH_BROWSER_PROFILE_DIR=".browser/custom-hh",
+            HH_VACANCY_LIMIT="1",
+        ),
+    )
+
+    assert "Найдено вакансий: 1" in result
+    assert created["config"].headless is True
+    assert created["config"].hh_timeout_ms == 31_000
+    assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
+        created["config"].hh_profile_dir
+    ).endswith(".browser/custom-hh")

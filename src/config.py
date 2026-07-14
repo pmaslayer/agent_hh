@@ -60,6 +60,12 @@ class Settings(BaseSettings):
         validation_alias="BROWSER_AGENT_ENABLED",
     )
     browser_headless: bool = Field(default=False, validation_alias="BROWSER_HEADLESS")
+    browser_timeout_ms: int = Field(default=30_000, ge=1, validation_alias="BROWSER_TIMEOUT_MS")
+    browser_debug_enabled: bool = Field(
+        default=False,
+        validation_alias="BROWSER_DEBUG_ENABLED",
+    )
+    browser_debug_dir: str = Field(default=".browser/debug", validation_alias="BROWSER_DEBUG_DIR")
     browser_max_steps: int = Field(default=20, ge=1, le=100, validation_alias="BROWSER_MAX_STEPS")
     browser_allowed_domains: Annotated[list[str], NoDecode] = Field(
         default_factory=list,
@@ -68,6 +74,11 @@ class Settings(BaseSettings):
     hh_browser_profile_dir: str = Field(
         default=".browser/hh",
         validation_alias="HH_BROWSER_PROFILE_DIR",
+    )
+    hh_search_timeout_ms: int | None = Field(
+        default=None,
+        ge=1,
+        validation_alias="HH_SEARCH_TIMEOUT_MS",
     )
     hh_vacancy_limit: int = Field(default=10, ge=1, le=50, validation_alias="HH_VACANCY_LIMIT")
     langfuse_enabled: bool = Field(default=True, validation_alias="LANGFUSE_ENABLED")
@@ -125,6 +136,17 @@ class Settings(BaseSettings):
         if profile_dir.is_absolute():
             return profile_dir
         return PROJECT_ROOT / profile_dir
+
+    @property
+    def browser_debug_path(self) -> Path:
+        debug_dir = Path(self.browser_debug_dir).expanduser()
+        if debug_dir.is_absolute():
+            return debug_dir
+        return PROJECT_ROOT / debug_dir
+
+    @property
+    def effective_hh_search_timeout_ms(self) -> int:
+        return self.hh_search_timeout_ms or self.browser_timeout_ms
 
     @property
     def langfuse_is_configured(self) -> bool:
