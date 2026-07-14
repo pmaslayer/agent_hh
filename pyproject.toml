@@ -9,6 +9,7 @@ select = ["ASYNC", "B", "E", "F", "I", "UP"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+addopts = "--basetemp=.pytest_tmp"
 
 [tool.architecture]
 source_root = "src"

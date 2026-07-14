@@ -4,8 +4,9 @@ import html
 import logging
 from collections.abc import AsyncIterator
 
+from aiogram import types as aiogram_types
 from aiogram.exceptions import TelegramAPIError
-from aiogram.types import InputRichMessage, Message
+from aiogram.types import Message
 
 logger = logging.getLogger(__name__)
 
@@ -41,15 +42,19 @@ async def answer_long_message(message: Message, text: str, *, chunk_size: int) -
 
 
 async def answer_long_rich_message(message: Message, text: str, *, chunk_size: int) -> None:
+    input_rich_message = getattr(aiogram_types, "InputRichMessage", None)
     async for chunk in iter_text_chunks(text, chunk_size):
+        rich_message = {"html": text_to_rich_html(chunk)}
+        if input_rich_message is not None:
+            rich_message = input_rich_message(html=rich_message["html"])
         try:
             await message.bot.send_rich_message(
                 chat_id=message.chat.id,
-                rich_message=InputRichMessage(html=text_to_rich_html(chunk)),
+                rich_message=rich_message,
                 message_thread_id=message.message_thread_id,
             )
         except (AttributeError, TelegramAPIError):
-            logger.info("Telegram не принял rich message, отправляю обычное сообщение.")
+            logger.info("Telegram rich message unavailable, fallback to plain message.")
             await message.answer(chunk)
 
 

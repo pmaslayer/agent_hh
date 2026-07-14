@@ -5,7 +5,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from src.agents.hh import HhSearchRequest, HhSearchWorkflow, search_hh_vacancies
+from src.agents.hh import (
+    HhSearchRequest,
+    HhSearchWorkflow,
+    build_vacancies_from_rows,
+    search_hh_vacancies,
+)
 from src.config import Settings
 
 
@@ -38,6 +43,10 @@ class FakePage:
         self.goto_calls: list[str] = []
         self.text = text
         self.evaluate_calls = 0
+        self.scroll_calls = 0
+        self.html = (
+            '<html><body><div data-qa="vacancy-serp__vacancy">Python Developer</div></body></html>'
+        )
 
     async def goto(self, url: str, *, wait_until: str, **kwargs: int) -> None:
         self.goto_calls.append(f"{url}:{wait_until}:{kwargs['timeout']}")
@@ -51,10 +60,16 @@ class FakePage:
         assert kwargs["timeout"] == 5_000
         return self.text
 
+    async def content(self) -> str:
+        return self.html
+
     async def evaluate(self, script: str) -> Any:
         assert "vacancy-serp__vacancy" in script
         self.evaluate_calls += 1
-        if "cardSelectors" in script:
+        if "window.scrollTo" in script:
+            self.scroll_calls += 1
+            return 2
+        if "rows_after_filter" in script:
             return {
                 "cards_found": 3,
                 "rows_before_filter": 3,
@@ -165,6 +180,7 @@ async def test_hh_workflow_parses_vacancies_from_page() -> None:
     assert "schedule=remote" in page.goto_calls[0]
     assert "area=1" in page.goto_calls[0]
     assert page.goto_calls[0].endswith(":domcontentloaded:23000")
+    assert page.scroll_calls == 1
 
 
 @pytest.mark.asyncio
@@ -173,6 +189,9 @@ async def test_hh_workflow_deduplicates_vacancies_by_url() -> None:
         async def evaluate(self, script: str) -> Any:
             assert "vacancy-serp__vacancy" in script
             self.evaluate_calls += 1
+            if "window.scrollTo" in script:
+                self.scroll_calls += 1
+                return 3
             return [
                 {
                     "title": "Python Developer",
@@ -205,6 +224,58 @@ async def test_hh_workflow_deduplicates_vacancies_by_url() -> None:
     assert "Найдено вакансий: 2" in report
     assert report.count("Python Developer") == 1
     assert "Backend Engineer" in report
+    assert page.scroll_calls == 1
+
+
+def test_build_vacancies_from_rows_returns_unique_vacancy_fields_only() -> None:
+    apply_text = "\u041e\u0442\u043a\u043b\u0438\u043a\u043d\u0443\u0442\u044c\u0441\u044f"
+    rows = [
+        {
+            "title": "  Python   Developer  ",
+            "company": "   ",
+            "salary": "200 000",
+            "location": "Moscow",
+            "url": "https://hh.ru/vacancy/1?query=python",
+            "raw_text": f"Python Developer {apply_text}",
+            "response_button": apply_text,
+        },
+        {
+            "title": "Python Developer duplicate",
+            "company": "OOO Roga",
+            "salary": "200 000",
+            "location": "Moscow",
+            "url": "https://hh.ru/vacancy/1?hhtmFrom=vacancy_search_list",
+        },
+        {
+            "title": apply_text,
+            "company": "",
+            "salary": "",
+            "location": "",
+            "url": "",
+        },
+        {
+            "title": "Backend Engineer",
+            "company": "OOO Kopyta",
+            "salary": "",
+            "location": "Kazan",
+            "url": "https://hh.ru/vacancy/2",
+            "service_text": "Contact",
+        },
+    ]
+
+    vacancies = build_vacancies_from_rows(rows, limit=10)
+
+    assert [vacancy.url for vacancy in vacancies] == [
+        "https://hh.ru/vacancy/1",
+        "https://hh.ru/vacancy/2",
+    ]
+    assert vacancies[0].title == "Python Developer"
+    assert vacancies[0].company is None
+    assert vacancies[1].salary is None
+    assert [set(vacancy.model_dump()) for vacancy in vacancies] == [
+        {"title", "company", "salary", "location", "url"},
+        {"title", "company", "salary", "location", "url"},
+    ]
 
 
 @pytest.mark.asyncio
@@ -293,6 +364,10 @@ async def test_hh_workflow_saves_debug_report_without_returning_it(tmp_path: Pat
     debug_files = await asyncio.to_thread(lambda: list(tmp_path.glob("*-hh-parse.txt")))
     assert len(debug_files) == 1
     debug_report = await asyncio.to_thread(debug_files[0].read_text, encoding="utf-8")
+    source_files = await asyncio.to_thread(lambda: list(tmp_path.glob("*-hh-source.html")))
+    assert len(source_files) == 1
+    source_html = await asyncio.to_thread(source_files[0].read_text, encoding="utf-8")
+    assert 'data-qa="vacancy-serp__vacancy"' in source_html
     assert "HH debug report" in debug_report
     assert "cards_found: 3" in debug_report
     assert "rows_after_filter: 2" in debug_report
@@ -312,6 +387,7 @@ async def test_hh_workflow_unauthorized_session_returns_login_hint() -> None:
 
     assert "python -m scripts.hh_login" in report
     assert page.evaluate_calls == 0
+    assert page.scroll_calls == 0
 
 
 @pytest.mark.asyncio

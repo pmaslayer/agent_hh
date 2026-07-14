@@ -6,9 +6,14 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import urlencode
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.agents.hh_utils import deduplicate_by_url
+from src.agents.hh_scripts import (
+    HH_EXTRACT_VACANCIES_DEBUG_SCRIPT,
+    HH_EXTRACT_VACANCIES_SCRIPT,
+    HH_SCROLL_RESULTS_SCRIPT,
+)
+from src.agents.hh_utils import deduplicate_by_url, vacancy_url_key
 from src.browser import (
     BrowserPageCallback,
     BrowserRuntimeConfig,
@@ -77,11 +82,31 @@ class HhSearchRequest(BaseModel):
 
 
 class HhVacancy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     title: str
     company: str | None = None
     salary: str | None = None
     location: str | None = None
     url: str
+
+    @field_validator("title")
+    @classmethod
+    def normalize_title(cls, value: str) -> str:
+        return " ".join(value.split())
+
+    @field_validator("company", "salary", "location", mode="before")
+    @classmethod
+    def normalize_optional_field(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = " ".join(str(value).split())
+        return normalized or None
+
+    @field_validator("url")
+    @classmethod
+    def normalize_url(cls, value: str) -> str:
+        return vacancy_url_key(value)
 
 
 class HhDebugField(BaseModel):
@@ -161,10 +186,13 @@ class HhSearchWorkflow:
             return LOGIN_HINT
 
         limit = request.limit or self._vacancy_limit
+        await load_more_vacancy_cards(page)
         if self._parse_debug_enabled and self._parse_debug_dir is not None:
             snapshot = await extract_vacancies_debug(page)
-            await save_debug_report(
+            source_html = await get_page_content(page)
+            await save_debug_artifacts(
                 render_debug_report(snapshot, warnings, url=page.url, limit=limit),
+                source_html,
                 self._parse_debug_dir,
             )
             vacancies = deduplicate_by_url(
@@ -232,6 +260,13 @@ async def get_body_text(page: Any) -> str:
         return ""
 
 
+async def get_page_content(page: Any) -> str:
+    try:
+        return await page.content()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def requires_manual_login(url: str, page_text: str) -> bool:
     normalized_url = url.lower()
     normalized_text = " ".join(page_text.lower().split())
@@ -247,149 +282,37 @@ def requires_manual_login(url: str, page_text: str) -> bool:
     return any(marker in normalized_url or marker in normalized_text for marker in login_markers)
 
 
+async def load_more_vacancy_cards(page: Any) -> None:
+    try:
+        await page.evaluate(HH_SCROLL_RESULTS_SCRIPT)
+    except Exception:  # noqa: BLE001
+        return
+
+
 async def extract_vacancies(page: Any, *, limit: int) -> list[HhVacancy]:
-    rows = await page.evaluate(
-        r"""
-        () => {
-            const cards = Array.from(document.querySelectorAll(
-                '[data-qa="vacancy-serp__vacancy"], .vacancy-serp-item, [class*="vacancy-card"]'
-            )).slice(0, 50);
+    rows = await page.evaluate(HH_EXTRACT_VACANCIES_SCRIPT)
+    return build_vacancies_from_rows(rows, limit=limit)
 
-            const pickText = (root, selectors) => {
-                for (const selector of selectors) {
-                    const element = root.querySelector(selector);
-                    const value = element?.innerText?.trim().replace(/\s+/g, ' ');
-                    if (value) return value;
-                }
-                return '';
-            };
 
-            const pickLink = (root) => {
-                const link = root.querySelector(
-                    'a[data-qa="serp-item__title"], a[href*="/vacancy/"]'
-                );
-                return link?.href || '';
-            };
-
-            return cards.map((card) => ({
-                title: pickText(card, [
-                    '[data-qa="serp-item__title"]',
-                    'a[href*="/vacancy/"]',
-                ]),
-                company: pickText(card, [
-                    '[data-qa="vacancy-serp__vacancy-employer"]',
-                    '[data-qa="vacancy-serp__vacancy-employer-text"]',
-                    '[class*="company"]',
-                ]),
-                salary: pickText(card, [
-                    '[data-qa="vacancy-serp__vacancy-compensation"]',
-                    '[class*="compensation"]',
-                    '[class*="salary"]',
-                ]),
-                location: pickText(card, [
-                    '[data-qa="vacancy-serp__vacancy-address"]',
-                    '[class*="address"]',
-                ]),
-                url: pickLink(card),
-            })).filter((item) => item.title && item.url);
-        }
-        """
-    )
-    vacancies = [HhVacancy.model_validate(row) for row in rows]
+def build_vacancies_from_rows(rows: list[dict[str, Any]], *, limit: int) -> list[HhVacancy]:
+    vacancies = [
+        HhVacancy.model_validate(
+            {
+                "title": row.get("title", ""),
+                "company": row.get("company"),
+                "salary": row.get("salary"),
+                "location": row.get("location"),
+                "url": row.get("url", ""),
+            }
+        )
+        for row in rows
+        if row.get("title") and row.get("url")
+    ]
     return deduplicate_by_url(vacancies, lambda vacancy: vacancy.url)[:limit]
 
 
 async def extract_vacancies_debug(page: Any) -> HhDebugSnapshot:
-    row_data = await page.evaluate(
-        r"""
-        () => {
-            const cardSelectors = [
-                '[data-qa="vacancy-serp__vacancy"]',
-                '.vacancy-serp-item',
-                '[class*="vacancy-card"]',
-            ];
-            const cards = Array.from(document.querySelectorAll(cardSelectors.join(', ')))
-                .slice(0, 50);
-
-            const normalizeText = (value) => (value || '').trim().replace(/\s+/g, ' ');
-
-            const pickText = (root, selectors) => {
-                for (const selector of selectors) {
-                    const element = root.querySelector(selector);
-                    const value = normalizeText(element?.innerText);
-                    if (value) return { value, selector };
-                }
-                return { value: '', selector: null };
-            };
-
-            const pickLink = (root) => {
-                const selectors = [
-                    'a[data-qa="serp-item__title"]',
-                    'a[href*="/vacancy/"]',
-                ];
-                for (const selector of selectors) {
-                    const element = root.querySelector(selector);
-                    const value = element?.href || '';
-                    if (value) return { value, selector };
-                }
-                return { value: '', selector: null };
-            };
-
-            const findCardSelector = (card) => {
-                for (const selector of cardSelectors) {
-                    if (card.matches(selector)) return selector;
-                }
-                return null;
-            };
-
-            const rows = cards.map((card, index) => {
-                const title = pickText(card, [
-                    '[data-qa="serp-item__title"]',
-                    'a[href*="/vacancy/"]',
-                ]);
-                const company = pickText(card, [
-                    '[data-qa="vacancy-serp__vacancy-employer"]',
-                    '[data-qa="vacancy-serp__vacancy-employer-text"]',
-                    '[class*="company"]',
-                ]);
-                const salary = pickText(card, [
-                    '[data-qa="vacancy-serp__vacancy-compensation"]',
-                    '[class*="compensation"]',
-                    '[class*="salary"]',
-                ]);
-                const location = pickText(card, [
-                    '[data-qa="vacancy-serp__vacancy-address"]',
-                    '[class*="address"]',
-                ]);
-                const url = pickLink(card);
-                const included = Boolean(title.value && url.value);
-                const missing = [];
-                if (!title.value) missing.push('title');
-                if (!url.value) missing.push('url');
-
-                return {
-                    index: index + 1,
-                    card_selector: findCardSelector(card),
-                    title,
-                    company,
-                    salary,
-                    location,
-                    url,
-                    included,
-                    drop_reason: included ? null : `missing ${missing.join(', ')}`,
-                    raw_text: normalizeText(card.innerText).slice(0, 600),
-                };
-            });
-
-            return {
-                cards_found: cards.length,
-                rows_before_filter: rows.length,
-                rows_after_filter: rows.filter((row) => row.included).length,
-                rows,
-            };
-        }
-        """
-    )
+    row_data = await page.evaluate(HH_EXTRACT_VACANCIES_DEBUG_SCRIPT)
     return HhDebugSnapshot.model_validate(row_data)
 
 
@@ -461,12 +384,18 @@ def _render_debug_field(name: str, field: HhDebugField) -> str:
     return f"{name}: {field.value} | selector: {selector}"
 
 
-async def save_debug_report(report: str, target_dir: Path) -> Path:
+async def save_debug_artifacts(
+    report: str, source_html: str, target_dir: Path
+) -> tuple[Path, Path | None]:
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    target_path = target_dir / f"{timestamp}-hh-parse.txt"
+    report_path = target_dir / f"{timestamp}-hh-parse.txt"
+    source_path = target_dir / f"{timestamp}-hh-source.html"
     await asyncio.to_thread(target_dir.mkdir, parents=True, exist_ok=True)
-    await asyncio.to_thread(target_path.write_text, report, encoding="utf-8")
-    return target_path
+    await asyncio.to_thread(report_path.write_text, report, encoding="utf-8")
+    if not source_html:
+        return report_path, None
+    await asyncio.to_thread(source_path.write_text, source_html, encoding="utf-8")
+    return report_path, source_path
 
 
 async def search_hh_vacancies(
