@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from src.agents.hh.utils import vacancy_url_key
 from src.browser import BrowserPageCallback
@@ -34,7 +34,7 @@ class HhSearchRequest(BaseModel):
         if value is None:
             return 10
         limit = int(value)
-        return min(max(limit, 10), 50)
+        return max(limit, 10)
 
 
 class HhVacancy(BaseModel):
@@ -63,6 +63,24 @@ class HhVacancy(BaseModel):
     @classmethod
     def normalize_url(cls, value: str) -> str:
         return vacancy_url_key(value)
+
+
+class HhCollectionPolicy(BaseModel):
+    human_scroll_enabled: bool = True
+    delay_min_ms: int = Field(default=2_000, ge=0)
+    delay_max_ms: int = Field(default=5_000, ge=0)
+    scroll_step_min_px: int = Field(default=450, ge=1)
+    scroll_step_max_px: int = Field(default=900, ge=1)
+
+    @model_validator(mode="after")
+    def validate_ranges(self) -> HhCollectionPolicy:
+        if self.delay_max_ms < self.delay_min_ms:
+            raise ValueError("delay_max_ms must be greater than or equal to delay_min_ms")
+        if self.scroll_step_max_px < self.scroll_step_min_px:
+            raise ValueError(
+                "scroll_step_max_px must be greater than or equal to scroll_step_min_px"
+            )
+        return self
 
 
 class HhDebugField(BaseModel):

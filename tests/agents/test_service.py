@@ -6,17 +6,19 @@ from typing import Any
 
 import pytest
 from pydantic_ai import ModelHTTPError
-from src.agents.exceptions import AgentReplyError, AgentReplyTimeoutError
+from src.agents.exceptions import AgentReplyError
 from src.agents.schemas import AgentRequest
 from src.agents.service import AgentReplyService
 from src.common import TelegramUserData
 
 
 class FakeResult:
-    output = "Ответ агента"
+    def __init__(self, output: str = "Ответ агента", messages: list[Any] | None = None) -> None:
+        self.output = output
+        self._messages = messages or []
 
     def all_messages(self) -> list[Any]:
-        return []
+        return self._messages
 
 
 class FakeAgent:
@@ -32,6 +34,42 @@ class FakeAgent:
             }
         )
         return FakeResult()
+
+
+class HhToolResultAgent:
+    async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
+        hh_report = (
+            "Найдено вакансий: 2\n"
+            "1. Python Developer\n"
+            "https://hh.ru/vacancy/1\n"
+            "2. Backend Developer\n"
+            "https://hh.ru/vacancy/2"
+        )
+        return FakeResult(
+            output="",
+            messages=[
+                {
+                    "kind": "request",
+                    "parts": [
+                        {
+                            "part_kind": "tool-return",
+                            "tool_name": "search_hh_vacancies",
+                            "content": hh_report,
+                            "outcome": "success",
+                        }
+                    ],
+                }
+            ],
+        )
+
+
+class LongHhOutputAgent:
+    async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
+        vacancies = [
+            f"{index}. Python Developer {index}\nhttps://hh.ru/vacancy/{index}"
+            for index in range(1, 101)
+        ]
+        return FakeResult(output="Найдено вакансий: 100\n" + "\n".join(vacancies))
 
 
 class SlowAgent:
@@ -108,6 +146,37 @@ async def test_agent_reply_service_runs_agent_and_saves_history() -> None:
 
 
 @pytest.mark.asyncio
+async def test_agent_reply_service_falls_back_to_hh_tool_result_when_output_is_empty() -> None:
+    service = AgentReplyService(
+        agent=HhToolResultAgent(),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Найди 100 вакансий"))
+
+    assert reply.text.startswith("Найдено вакансий: 2")
+    assert "https://hh.ru/vacancy/1" in reply.text
+    assert "Хотите изменить запрос" not in reply.text
+
+
+@pytest.mark.asyncio
+async def test_agent_reply_service_returns_long_hh_output_without_truncation() -> None:
+    service = AgentReplyService(
+        agent=LongHhOutputAgent(),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Найди 100 вакансий"))
+
+    assert reply.text.startswith("Найдено вакансий: 100")
+    assert "https://hh.ru/vacancy/1" in reply.text
+    assert "https://hh.ru/vacancy/100" in reply.text
+    assert reply.text.count("https://hh.ru/vacancy/") == 100
+
+
+@pytest.mark.asyncio
 async def test_agent_reply_service_resets_history() -> None:
     agent = FakeAgent()
     conversations = FakeConversationService()
@@ -170,16 +239,22 @@ async def test_agent_reply_service_logs_model_provider_http_error(
 
 
 @pytest.mark.asyncio
-async def test_agent_reply_service_times_out_slow_agent() -> None:
+async def test_agent_reply_service_does_not_apply_request_timeout() -> None:
+    class DelayedAgent:
+        async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
+            await asyncio.sleep(0.02)
+            return FakeResult("Delayed answer")
+
     service = AgentReplyService(
-        agent=SlowAgent(),
+        agent=DelayedAgent(),
         conversations=FakeConversationService(),
         max_history_messages=10,
         request_timeout_seconds=0.01,
     )
 
-    with pytest.raises(AgentReplyTimeoutError):
-        await service.answer(AgentRequest(chat_id=100, user=None, text="Привет"))
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Hello"))
+
+    assert reply.text == "Delayed answer"
 
 
 @pytest.mark.asyncio

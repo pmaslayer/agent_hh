@@ -29,13 +29,19 @@ def build_vacancies_from_rows(rows: list[dict[str, Any]], *, limit: int) -> list
     return deduplicate_by_url(vacancies, lambda vacancy: vacancy.url)[:limit]
 
 
-def render_report(vacancies: list[HhVacancy], warnings: list[str]) -> str:
+def render_report(
+    vacancies: list[HhVacancy], warnings: list[str], *, stop_reason: str | None = None
+) -> str:
     parts = [*warnings]
     if not vacancies:
         parts.append("Вакансии на HH.ru не найдены.")
+        if stop_reason:
+            parts.append(f"Причина остановки: {stop_reason}")
         return "\n".join(parts)
 
     parts.append(f"Найдено вакансий: {len(vacancies)}")
+    if stop_reason:
+        parts.append(f"Причина остановки: {stop_reason}")
     for index, vacancy in enumerate(vacancies, start=1):
         details = [vacancy.title]
         if vacancy.company:

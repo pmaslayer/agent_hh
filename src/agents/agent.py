@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic_ai import Agent, ModelSettings, Tool
+from pydantic_ai import Agent, ModelSettings, Tool, ToolOutput
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.profiles.openai import OpenAIModelProfile
@@ -17,8 +17,11 @@ AGENT_INSTRUCTIONS = """
 Пиши ясно, коротко и по делу.
 Если не хватает данных, задай один уточняющий вопрос.
 Не выдумывай факты и честно говори, когда не знаешь ответ.
-Если пользователь просит найти вакансии на hh.ru, используй специальный инструмент
-search_hh_vacancies.
+
+Если пользователь просит найти вакансии на hh.ru, заверши ответ через search_hh_vacancies.
+Это финальный способ вернуть пользователю список вакансий: не пересказывай и не дополняй результат
+после выполнения search_hh_vacancies.
+
 Для search_hh_vacancies заполняй необязательные параметры только при явной просьбе пользователя:
 - area только при явном регионе, например "в Москве" или "по России".
 - experience только при явном стаже HH-формата: "без опыта", "1-3 года", "3-6 лет", "более 6 лет".
@@ -26,9 +29,7 @@ search_hh_vacancies.
 - limit только при явно указанном числе вакансий.
 Не выводи area, experience, only_remote или limit из общего контекста вакансии;
 слова вроде middle оставляй в query.
-После ответа search_hh_vacancies показывай пользователю только реальные вакансии из результата
-инструмента. Не добавляй обобщающие строки, вакансии без ссылки и не меняй число вакансий
-без явной просьбы пользователя.
+
 Если для другого ответа нужно открыть сайт, проверить актуальную информацию,
 нажать кнопку на странице или заполнить форму, используй браузерный инструмент.
 Не пиши, что действие в браузере выполнено, если инструмент вернул ошибку.
@@ -57,6 +58,7 @@ def _build_openai_chat_model(settings: Settings, model_name: str) -> OpenAIChatM
 def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
     model = _build_model(settings)
     tools = []
+    output_type: type[str] | list[object] = str
     if settings.browser_agent_enabled:
         browser_runner = BrowserTaskRunner(settings)
 
@@ -81,21 +83,20 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                 settings=settings,
             )
 
-        tools.append(
-            Tool(
+        output_type = [
+            str,
+            ToolOutput(
                 search_hh_vacancies,
-                takes_ctx=False,
                 name="search_hh_vacancies",
                 description=(
-                    "Ищет вакансии на hh.ru через сохраненный профиль браузера. Используй для "
-                    "запросов про вакансии HH или hh.ru. Поддерживает query, area, only_remote, "
-                    "experience и limit. Необязательные поля area, only_remote, experience и limit "
-                    "оставляй пустыми, если пользователь явно не попросил такой фильтр. "
-                    "Не добавляй вакансии без ссылки и обобщающие строки сверх результата "
-                    "инструмента."
+                    "Ищет вакансии на hh.ru через сохраненный профиль браузера и возвращает "
+                    "готовый список вакансий. Используй для запросов про вакансии HH или hh.ru. "
+                    "Поддерживает query, area, only_remote, experience и limit. Необязательные "
+                    "поля area, only_remote, experience и limit оставляй пустыми, "
+                    "если пользователь явно не попросил такой фильтр."
                 ),
-            )
-        )
+            ),
+        ]
         tools.append(
             Tool(
                 use_browser,
@@ -112,7 +113,7 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
     return Agent[AgentDependencies, str](
         model,
         deps_type=AgentDependencies,
-        output_type=str,
+        output_type=output_type,
         instructions=AGENT_INSTRUCTIONS.strip(),
         model_settings=ModelSettings(
             temperature=settings.agent_temperature,

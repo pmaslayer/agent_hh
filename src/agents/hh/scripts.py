@@ -1,7 +1,15 @@
 from __future__ import annotations
 
+import json
+
+
+def build_hh_scroll_results_script(options: dict[str, bool | int]) -> str:
+    return HH_SCROLL_RESULTS_SCRIPT.replace("__HH_SCROLL_OPTIONS__", json.dumps(options))
+
+
 HH_SCROLL_RESULTS_SCRIPT = r"""
         async () => {
+            const options = __HH_SCROLL_OPTIONS__;
             const selectors = [
                 '[data-qa="vacancy-serp__vacancy"]',
                 '.vacancy-serp-item',
@@ -10,12 +18,26 @@ HH_SCROLL_RESULTS_SCRIPT = r"""
             ];
             const countCards = () => document.querySelectorAll(selectors.join(', ')).length;
             const wait = (timeoutMs) => new Promise((resolve) => setTimeout(resolve, timeoutMs));
+            const randomInt = (min, max) => {
+                const low = Math.min(min, max);
+                const high = Math.max(min, max);
+                return Math.floor(Math.random() * (high - low + 1)) + low;
+            };
             let previousCount = countCards();
             let stableIterations = 0;
 
-            for (let index = 0; index < 8; index += 1) {
-                window.scrollTo(0, document.body.scrollHeight);
-                await wait(700);
+            for (let index = 0; index < 12; index += 1) {
+                if (options.human_scroll_enabled) {
+                    window.scrollBy(0, randomInt(
+                        options.scroll_step_min_px,
+                        options.scroll_step_max_px,
+                    ));
+                    await wait(randomInt(options.delay_min_ms, options.delay_max_ms));
+                } else {
+                    window.scrollTo(0, document.body.scrollHeight);
+                    await wait(700);
+                }
+
                 const currentCount = countCards();
                 if (currentCount >= 50) break;
                 if (currentCount === previousCount) {
@@ -28,6 +50,43 @@ HH_SCROLL_RESULTS_SCRIPT = r"""
             }
             window.scrollTo(0, 0);
             return countCards();
+        }
+"""
+
+HH_NEXT_PAGE_URL_SCRIPT = r"""
+        () => {
+            const selectors = [
+                'a[data-qa="pager-next"]',
+                'a[rel="next"]',
+                'a[href*="page="][data-qa*="pager"]',
+            ];
+            const normalizeText = (value) => (value || '').trim().replace(/\s+/g, ' ');
+            const nextText = '\u0434\u0430\u043b\u044c\u0448\u0435';
+            const followingText = '\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f';
+            const isDisabled = (element) => (
+                element.getAttribute('aria-disabled') === 'true'
+                || element.getAttribute('disabled') !== null
+                || element.className.includes('disabled')
+            );
+
+            for (const selector of selectors) {
+                for (const link of Array.from(document.querySelectorAll(selector))) {
+                    if (!link.href || isDisabled(link)) continue;
+                    if (selector.includes('page=')) {
+                        const text = normalizeText(link.innerText).toLowerCase();
+                        const label = normalizeText(link.getAttribute('aria-label')).toLowerCase();
+                        const textMatches = text.includes(nextText)
+                            || text.includes(followingText);
+                        const labelMatches = label.includes(nextText)
+                            || label.includes(followingText);
+                        if (!textMatches && !labelMatches) {
+                            continue;
+                        }
+                    }
+                    return link.href;
+                }
+            }
+            return null;
         }
 """
 

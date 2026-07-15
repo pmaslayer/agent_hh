@@ -4,7 +4,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import AliasChoices, Field, SecretStr, ValidationError, field_validator
+from pydantic import (
+    AliasChoices,
+    Field,
+    SecretStr,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+)
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +87,7 @@ class Settings(BaseSettings):
         ge=1,
         validation_alias="HH_SEARCH_TIMEOUT_MS",
     )
-    hh_vacancy_limit: int = Field(default=10, ge=1, le=50, validation_alias="HH_VACANCY_LIMIT")
+    hh_vacancy_limit: int = Field(default=10, ge=1, validation_alias="HH_VACANCY_LIMIT")
     hh_parse_debug_enabled: bool = Field(
         default=False,
         validation_alias="HH_PARSE_DEBUG_ENABLED",
@@ -88,6 +95,30 @@ class Settings(BaseSettings):
     hh_parse_debug_dir: str = Field(
         default="logs/hh-debug",
         validation_alias="HH_PARSE_DEBUG_DIR",
+    )
+    hh_human_scroll_enabled: bool = Field(
+        default=True,
+        validation_alias="HH_HUMAN_SCROLL_ENABLED",
+    )
+    hh_human_delay_min_ms: int = Field(
+        default=2_000,
+        ge=0,
+        validation_alias="HH_HUMAN_DELAY_MIN_MS",
+    )
+    hh_human_delay_max_ms: int = Field(
+        default=5_000,
+        ge=0,
+        validation_alias="HH_HUMAN_DELAY_MAX_MS",
+    )
+    hh_scroll_step_min_px: int = Field(
+        default=450,
+        ge=1,
+        validation_alias="HH_SCROLL_STEP_MIN_PX",
+    )
+    hh_scroll_step_max_px: int = Field(
+        default=900,
+        ge=1,
+        validation_alias="HH_SCROLL_STEP_MAX_PX",
     )
     langfuse_enabled: bool = Field(default=True, validation_alias="LANGFUSE_ENABLED")
     langfuse_public_key: SecretStr | None = Field(
@@ -118,6 +149,26 @@ class Settings(BaseSettings):
     def parse_browser_allowed_domains(cls, value: object) -> object:
         if isinstance(value, str):
             return [part.strip().lower() for part in value.split(",") if part.strip()]
+        return value
+
+    @field_validator("hh_human_delay_max_ms")
+    @classmethod
+    def validate_hh_human_delay_range(cls, value: int, info: ValidationInfo) -> int:
+        delay_min = getattr(info, "data", {}).get("hh_human_delay_min_ms", 0)
+        if value < delay_min:
+            raise ValueError(
+                "HH_HUMAN_DELAY_MAX_MS must be greater than or equal to HH_HUMAN_DELAY_MIN_MS"
+            )
+        return value
+
+    @field_validator("hh_scroll_step_max_px")
+    @classmethod
+    def validate_hh_scroll_step_range(cls, value: int, info: ValidationInfo) -> int:
+        step_min = getattr(info, "data", {}).get("hh_scroll_step_min_px", 1)
+        if value < step_min:
+            raise ValueError(
+                "HH_SCROLL_STEP_MAX_PX must be greater than or equal to HH_SCROLL_STEP_MIN_PX"
+            )
         return value
 
     @field_validator("langfuse_base_url")

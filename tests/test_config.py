@@ -38,6 +38,11 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_vacancy_limit == 10
     assert settings.hh_parse_debug_enabled is False
     assert settings.hh_parse_debug_dir == "logs/hh-debug"
+    assert settings.hh_human_scroll_enabled is True
+    assert settings.hh_human_delay_min_ms == 2_000
+    assert settings.hh_human_delay_max_ms == 5_000
+    assert settings.hh_scroll_step_min_px == 450
+    assert settings.hh_scroll_step_max_px == 900
 
 
 def test_settings_supports_llm_fallback_alias(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -105,18 +110,28 @@ def test_settings_reads_browser_runtime_options(monkeypatch: pytest.MonkeyPatch)
 def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> None:
     set_required_env(monkeypatch)
     monkeypatch.setenv("HH_BROWSER_PROFILE_DIR", ".browser/custom-hh")
-    monkeypatch.setenv("HH_VACANCY_LIMIT", "5")
+    monkeypatch.setenv("HH_VACANCY_LIMIT", "1000")
     monkeypatch.setenv("HH_PARSE_DEBUG_ENABLED", "true")
     monkeypatch.setenv("HH_PARSE_DEBUG_DIR", "logs/custom-hh-debug")
+    monkeypatch.setenv("HH_HUMAN_SCROLL_ENABLED", "false")
+    monkeypatch.setenv("HH_HUMAN_DELAY_MIN_MS", "1000")
+    monkeypatch.setenv("HH_HUMAN_DELAY_MAX_MS", "3000")
+    monkeypatch.setenv("HH_SCROLL_STEP_MIN_PX", "300")
+    monkeypatch.setenv("HH_SCROLL_STEP_MAX_PX", "700")
 
     settings = Settings(_env_file=None)
 
     assert settings.hh_browser_profile_dir == ".browser/custom-hh"
     assert settings.hh_browser_profile_path == Path.cwd() / ".browser" / "custom-hh"
-    assert settings.hh_vacancy_limit == 5
+    assert settings.hh_vacancy_limit == 1000
     assert settings.hh_parse_debug_enabled is True
     assert settings.hh_parse_debug_dir == "logs/custom-hh-debug"
     assert settings.hh_parse_debug_path == Path.cwd() / "logs" / "custom-hh-debug"
+    assert settings.hh_human_scroll_enabled is False
+    assert settings.hh_human_delay_min_ms == 1_000
+    assert settings.hh_human_delay_max_ms == 3_000
+    assert settings.hh_scroll_step_min_px == 300
+    assert settings.hh_scroll_step_max_px == 700
 
 
 def test_load_settings_raises_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:

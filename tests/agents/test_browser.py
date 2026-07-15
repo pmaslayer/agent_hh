@@ -31,13 +31,16 @@ def test_agent_does_not_register_browser_tools_by_default() -> None:
     assert "search_hh_vacancies" not in tools
 
 
-def test_agent_registers_browser_tools_when_enabled() -> None:
+def test_agent_registers_browser_tool_and_hh_output_when_enabled() -> None:
     agent = build_agent(make_settings(BROWSER_AGENT_ENABLED="true"))
 
     tools = agent._function_toolset.tools  # noqa: SLF001
+    output_toolset = agent._output_schema.toolset  # noqa: SLF001
+    output_tools = {tool_def.name for tool_def in output_toolset._tool_defs}  # noqa: SLF001
 
     assert "use_browser" in tools
-    assert "search_hh_vacancies" in tools
+    assert "search_hh_vacancies" not in tools
+    assert "search_hh_vacancies" in output_tools
 
 
 class FakeBodyLocator:

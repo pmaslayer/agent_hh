@@ -7,9 +7,9 @@ from src.agents.hh.filters import build_search_url
 
 @pytest.mark.parametrize(
     ("raw_limit", "expected_limit"),
-    [(None, 10), (1, 10), (9, 10), (10, 10), (50, 50), (100, 50)],
+    [(None, 10), (1, 10), (9, 10), (10, 10), (50, 50), (100, 100), (101, 101), (1000, 1000)],
 )
-def test_hh_search_request_clamps_limit(raw_limit: int | None, expected_limit: int) -> None:
+def test_hh_search_request_normalizes_limit(raw_limit: int | None, expected_limit: int) -> None:
     assert HhSearchRequest(query="python", limit=raw_limit).limit == expected_limit
 
 

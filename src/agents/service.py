@@ -7,11 +7,53 @@ from typing import Any, Protocol
 from pydantic_ai import ModelHTTPError, ModelMessagesTypeAdapter
 from pydantic_core import to_jsonable_python
 
-from src.agents.exceptions import AgentReplyError, AgentReplyTimeoutError
+from src.agents.exceptions import AgentReplyError
 from src.agents.schemas import AgentDependencies, AgentReply, AgentRequest
 from src.common import TelegramUserData
 
 logger = logging.getLogger(__name__)
+
+HH_VACANCY_TOOL_NAME = "search_hh_vacancies"
+HH_VACANCY_REPORT_HEADER = (
+    "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439:"
+)
+
+
+def _find_latest_hh_vacancy_tool_result(history_json: list[dict[str, Any]]) -> str | None:
+    for message in reversed(history_json):
+        if not isinstance(message, dict):
+            continue
+        parts = message.get("parts")
+        if not isinstance(parts, list):
+            continue
+        for part in reversed(parts):
+            result = _extract_hh_vacancy_tool_content(part)
+            if result is not None:
+                return result
+    return None
+
+
+def _extract_hh_vacancy_tool_content(part: object) -> str | None:
+    if not isinstance(part, dict):
+        return None
+    if part.get("part_kind") != "tool-return":
+        return None
+    if part.get("tool_name") != HH_VACANCY_TOOL_NAME:
+        return None
+    if part.get("outcome", "success") != "success":
+        return None
+
+    content = part.get("content")
+    if isinstance(content, str):
+        text = content.strip()
+    elif isinstance(content, list):
+        text = "\n".join(str(item).strip() for item in content if str(item).strip())
+    else:
+        return None
+
+    if HH_VACANCY_REPORT_HEADER not in text or "https://hh.ru/vacancy/" not in text:
+        return None
+    return text
 
 
 class AgentResult(Protocol):
@@ -59,7 +101,6 @@ class AgentReplyService:
         self._agent = agent
         self._conversations = conversations
         self._max_history_messages = max_history_messages
-        self._request_timeout_seconds = request_timeout_seconds
         self._locks: dict[int, asyncio.Lock] = {}
 
     async def answer(self, request: AgentRequest) -> AgentReply:
@@ -88,16 +129,11 @@ class AgentReplyService:
             )
 
             try:
-                result = await asyncio.wait_for(
-                    self._agent.run(
-                        request.text,
-                        deps=deps,
-                        message_history=message_history,
-                    ),
-                    timeout=self._request_timeout_seconds,
+                result = await self._agent.run(
+                    request.text,
+                    deps=deps,
+                    message_history=message_history,
                 )
-            except TimeoutError as exc:
-                raise AgentReplyTimeoutError("Модель не ответила за отведённое время.") from exc
             except ModelHTTPError as exc:
                 logger.error(
                     "Ошибка API провайдера модели: status_code=%s model_name=%s body=%r",
@@ -111,6 +147,7 @@ class AgentReplyService:
                 raise AgentReplyError("Не удалось получить ответ от модели.") from exc
 
             history_json = self._serialize_history(result.all_messages())
+            hh_tool_reply = _find_latest_hh_vacancy_tool_result(history_json)
             try:
                 await self._conversations.save_history(request.chat_id, request.user, history_json)
             except Exception:  # noqa: BLE001
@@ -120,6 +157,8 @@ class AgentReplyService:
                 history_json = []
 
             reply_text = str(result.output).strip()
+            if not reply_text:
+                reply_text = hh_tool_reply
             if not reply_text:
                 reply_text = "Модель вернула пустой ответ. Попробуйте переформулировать вопрос."
             return AgentReply(text=reply_text, history_json=history_json)
