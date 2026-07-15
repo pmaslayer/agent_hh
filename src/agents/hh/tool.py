@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Any
 
 from src.agents.hh.debug import (
+    HhDebugRun,
+    create_debug_run,
     extract_vacancies_debug,
     render_debug_report,
     save_debug_artifacts,
@@ -65,6 +67,8 @@ class HhSearchWorkflow:
         url = build_search_url(request, warnings)
         limit = request.limit or self._vacancy_limit
 
+        debug_run = await self._create_debug_run(request, url, limit)
+
         vacancies: list[HhVacancy] = []
         visited_urls: set[str] = set()
         next_url: str | None = url
@@ -86,7 +90,7 @@ class HhSearchWorkflow:
                 return LOGIN_HINT
 
             await load_more_vacancy_cards(page, self._collection_policy)
-            page_vacancies = await self._extract_page_vacancies(page, warnings, limit)
+            page_vacancies = await self._extract_page_vacancies(page, warnings, limit, debug_run)
             previous_count = len(vacancies)
             vacancies = deduplicate_by_url(
                 [*vacancies, *page_vacancies],
@@ -127,14 +131,15 @@ class HhSearchWorkflow:
         page: Any,
         warnings: list[str],
         limit: int,
+        debug_run: HhDebugRun | None,
     ) -> list[HhVacancy]:
-        if self._parse_debug_enabled and self._parse_debug_dir is not None:
+        if debug_run is not None:
             snapshot = await extract_vacancies_debug(page)
             source_html = await get_page_content(page)
             await save_debug_artifacts(
                 render_debug_report(snapshot, warnings, url=page.url, limit=limit),
                 source_html,
-                self._parse_debug_dir,
+                debug_run,
             )
             return deduplicate_by_url(
                 [
@@ -152,6 +157,21 @@ class HhSearchWorkflow:
             )[:limit]
 
         return await extract_vacancies(page, limit=limit)
+
+    async def _create_debug_run(
+        self,
+        request: HhSearchRequest,
+        url: str,
+        limit: int,
+    ) -> HhDebugRun | None:
+        if not self._parse_debug_enabled or self._parse_debug_dir is None:
+            return None
+        return await create_debug_run(
+            self._parse_debug_dir,
+            request,
+            start_url=url,
+            limit=limit,
+        )
 
 
 async def search_hh_vacancies(
