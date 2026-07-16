@@ -17,6 +17,13 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
+def resolve_project_path(path_value: str) -> Path:
+    path = Path(path_value).expanduser()
+    if path.is_absolute():
+        return path
+    return PROJECT_ROOT / path
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -293,24 +300,15 @@ class Settings(BaseSettings):
 
     @property
     def hh_browser_profile_path(self) -> Path:
-        profile_dir = Path(self.hh_browser_profile_dir).expanduser()
-        if profile_dir.is_absolute():
-            return profile_dir
-        return PROJECT_ROOT / profile_dir
+        return resolve_project_path(self.hh_browser_profile_dir)
 
     @property
     def browser_debug_path(self) -> Path:
-        debug_dir = Path(self.browser_debug_dir).expanduser()
-        if debug_dir.is_absolute():
-            return debug_dir
-        return PROJECT_ROOT / debug_dir
+        return resolve_project_path(self.browser_debug_dir)
 
     @property
     def hh_parse_debug_path(self) -> Path:
-        debug_dir = Path(self.hh_parse_debug_dir).expanduser()
-        if debug_dir.is_absolute():
-            return debug_dir
-        return PROJECT_ROOT / debug_dir
+        return resolve_project_path(self.hh_parse_debug_dir)
 
     @property
     def effective_hh_search_timeout_ms(self) -> int:
