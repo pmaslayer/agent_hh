@@ -19,6 +19,7 @@ def test_hh_search_url_omits_filters_when_request_does_not_set_them() -> None:
     url = build_search_url(HhSearchRequest(query="middle python"), warnings)
 
     assert "text=middle+python" in url
+    assert "order_by=publication_time" in url
     assert "area=" not in url
     assert "experience=" not in url
     assert "schedule=" not in url
@@ -36,6 +37,7 @@ def test_hh_search_url_applies_explicit_filters() -> None:
     assert "area=1" in url
     assert "schedule=remote" in url
     assert "experience=between1And3" in url
+    assert "order_by=publication_time" in url
     assert warnings == []
 
 

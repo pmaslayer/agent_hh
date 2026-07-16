@@ -29,7 +29,7 @@ EXPERIENCE_CODES = {
 
 
 def build_search_url(request: HhSearchRequest, warnings: list[str]) -> str:
-    params = {"text": request.query}
+    params = {"text": request.query, "order_by": "publication_time"}
     if request.only_remote is True:
         params["schedule"] = "remote"
 
