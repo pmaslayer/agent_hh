@@ -41,6 +41,20 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_human_scroll_enabled is True
     assert settings.hh_human_delay_min_ms == 2_000
     assert settings.hh_human_delay_max_ms == 5_000
+    assert settings.hh_use_ui_search is True
+    assert settings.hh_click_next_page is True
+    assert settings.hh_manual_check_enabled is True
+    assert settings.hh_manual_check_timeout_ms == 600_000
+    assert settings.hh_manual_check_poll_ms == 2_000
+    assert settings.hh_results_first_scroll_delay_min_ms == 3_500
+    assert settings.hh_results_first_scroll_delay_max_ms == 8_000
+    assert settings.hh_mid_page_pause_chance == 0.45
+    assert settings.hh_mid_page_delay_min_ms == 3_000
+    assert settings.hh_mid_page_delay_max_ms == 7_000
+    assert settings.hh_page_dwell_chance == 0.35
+    assert settings.hh_page_dwell_delay_min_ms == 8_000
+    assert settings.hh_page_dwell_delay_max_ms == 18_000
+    assert settings.hh_reverse_scroll_chance == 0.18
     assert settings.hh_scroll_step_min_px == 450
     assert settings.hh_scroll_step_max_px == 900
 
@@ -116,6 +130,20 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("HH_HUMAN_SCROLL_ENABLED", "false")
     monkeypatch.setenv("HH_HUMAN_DELAY_MIN_MS", "1000")
     monkeypatch.setenv("HH_HUMAN_DELAY_MAX_MS", "3000")
+    monkeypatch.setenv("HH_USE_UI_SEARCH", "false")
+    monkeypatch.setenv("HH_CLICK_NEXT_PAGE", "false")
+    monkeypatch.setenv("HH_MANUAL_CHECK_ENABLED", "false")
+    monkeypatch.setenv("HH_MANUAL_CHECK_TIMEOUT_MS", "120000")
+    monkeypatch.setenv("HH_MANUAL_CHECK_POLL_MS", "1500")
+    monkeypatch.setenv("HH_RESULTS_FIRST_SCROLL_DELAY_MIN_MS", "4000")
+    monkeypatch.setenv("HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS", "6000")
+    monkeypatch.setenv("HH_MID_PAGE_PAUSE_CHANCE", "0.5")
+    monkeypatch.setenv("HH_MID_PAGE_DELAY_MIN_MS", "3500")
+    monkeypatch.setenv("HH_MID_PAGE_DELAY_MAX_MS", "6500")
+    monkeypatch.setenv("HH_PAGE_DWELL_CHANCE", "0.25")
+    monkeypatch.setenv("HH_PAGE_DWELL_DELAY_MIN_MS", "9000")
+    monkeypatch.setenv("HH_PAGE_DWELL_DELAY_MAX_MS", "15000")
+    monkeypatch.setenv("HH_REVERSE_SCROLL_CHANCE", "0.2")
     monkeypatch.setenv("HH_SCROLL_STEP_MIN_PX", "300")
     monkeypatch.setenv("HH_SCROLL_STEP_MAX_PX", "700")
 
@@ -130,8 +158,52 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     assert settings.hh_human_scroll_enabled is False
     assert settings.hh_human_delay_min_ms == 1_000
     assert settings.hh_human_delay_max_ms == 3_000
+    assert settings.hh_use_ui_search is False
+    assert settings.hh_click_next_page is False
+    assert settings.hh_manual_check_enabled is False
+    assert settings.hh_manual_check_timeout_ms == 120_000
+    assert settings.hh_manual_check_poll_ms == 1_500
+    assert settings.hh_results_first_scroll_delay_min_ms == 4_000
+    assert settings.hh_results_first_scroll_delay_max_ms == 6_000
+    assert settings.hh_mid_page_pause_chance == 0.5
+    assert settings.hh_mid_page_delay_min_ms == 3_500
+    assert settings.hh_mid_page_delay_max_ms == 6_500
+    assert settings.hh_page_dwell_chance == 0.25
+    assert settings.hh_page_dwell_delay_min_ms == 9_000
+    assert settings.hh_page_dwell_delay_max_ms == 15_000
+    assert settings.hh_reverse_scroll_chance == 0.2
     assert settings.hh_scroll_step_min_px == 300
     assert settings.hh_scroll_step_max_px == 700
+
+
+@pytest.mark.parametrize(
+    ("min_name", "max_name", "message"),
+    [
+        (
+            "HH_RESULTS_FIRST_SCROLL_DELAY_MIN_MS",
+            "HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS",
+            "HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS",
+        ),
+        ("HH_MID_PAGE_DELAY_MIN_MS", "HH_MID_PAGE_DELAY_MAX_MS", "HH_MID_PAGE_DELAY_MAX_MS"),
+        (
+            "HH_PAGE_DWELL_DELAY_MIN_MS",
+            "HH_PAGE_DWELL_DELAY_MAX_MS",
+            "HH_PAGE_DWELL_DELAY_MAX_MS",
+        ),
+    ],
+)
+def test_settings_validates_new_hh_delay_ranges(
+    monkeypatch: pytest.MonkeyPatch,
+    min_name: str,
+    max_name: str,
+    message: str,
+) -> None:
+    set_required_env(monkeypatch)
+    monkeypatch.setenv(min_name, "2000")
+    monkeypatch.setenv(max_name, "1000")
+
+    with pytest.raises(ValueError, match=message):
+        Settings(_env_file=None)
 
 
 def test_load_settings_raises_clear_error(monkeypatch: pytest.MonkeyPatch) -> None:

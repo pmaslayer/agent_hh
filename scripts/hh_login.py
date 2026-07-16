@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from typing import Any
 
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
@@ -28,7 +29,35 @@ async def run_login() -> None:
 
 async def _open_login_page_and_wait(page: Any) -> None:
     await page.goto("https://hh.ru/account/login", wait_until="domcontentloaded")
-    await asyncio.to_thread(input)
+    await _wait_for_login_confirmation(page)
+
+
+async def _wait_for_login_confirmation(
+    page: Any,
+    *,
+    input_func: Callable[[], str] = input,
+) -> None:
+    try:
+        await asyncio.to_thread(input_func)
+    except EOFError:
+        print(
+            "Консольный ввод недоступен. Окно Chromium останется открытым: "
+            "войдите в HH, затем закройте окно браузера вручную."
+        )
+        await _wait_for_page_close(page)
+
+
+async def _wait_for_page_close(page: Any) -> None:
+    wait_for_event = getattr(page, "wait_for_event", None)
+    if wait_for_event is not None:
+        await wait_for_event("close")
+        return
+
+    while True:
+        is_closed = getattr(page, "is_closed", None)
+        if callable(is_closed) and is_closed():
+            return
+        await asyncio.sleep(1)
 
 
 def main() -> int:

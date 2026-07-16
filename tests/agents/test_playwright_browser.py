@@ -20,6 +20,10 @@ class FakePage:
     def __init__(self) -> None:
         self.url = "https://example.test/current"
         self.screenshot_calls: list[dict[str, Any]] = []
+        self.bring_to_front_calls = 0
+
+    async def bring_to_front(self) -> None:
+        self.bring_to_front_calls += 1
 
     async def content(self) -> str:
         return "<html><body>debug</body></html>"
@@ -133,13 +137,18 @@ async def test_browser_service_runs_hh_persistent_context(work_path: Path) -> No
     chromium = FakeChromium()
     service = make_service(work_path, chromium=chromium)
 
+    restored_page = chromium.persistent_context.pages[0]
+
     async def callback(page: FakePage) -> str:
-        assert page is chromium.persistent_context.pages[0]
+        assert page is chromium.persistent_context.pages[1]
+        assert page is not restored_page
+        assert page.bring_to_front_calls == 1
         return "hh"
 
     result = await service.run_with_hh_page(callback)
 
     assert result == "hh"
+    assert chromium.persistent_context.created_pages == 1
     assert chromium.persistent_calls == [
         {"user_data_dir": str(work_path / "profile"), "headless": True}
     ]

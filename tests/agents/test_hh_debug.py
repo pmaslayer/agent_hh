@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
+from src.agents.hh.models import HhCollectionPolicy
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
 
@@ -140,6 +141,7 @@ async def test_hh_debug_saves_multiple_pages_inside_single_run_directory(tmp_pat
         browser_runner=FakeHhBrowserRunner(page),
         parse_debug_enabled=True,
         parse_debug_dir=tmp_path,
+        collection_policy=HhCollectionPolicy(use_ui_search=False),
     )
 
     await workflow.run_on_page(page, HhSearchRequest(query="python", limit=20))

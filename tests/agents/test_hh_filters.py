@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 from src.agents.hh import HhSearchRequest
-from src.agents.hh.filters import build_search_url
+from src.agents.hh.filters import build_clean_results_url, build_search_url
 
 
 @pytest.mark.parametrize(
@@ -66,3 +66,45 @@ def test_hh_search_url_keeps_search_when_filters_are_unsupported() -> None:
         "Регион не применен: Неизвестный регион.",
         "Опыт не применен: unknown.",
     ]
+
+
+def test_hh_clean_results_url_removes_profile_area_when_area_is_not_explicit() -> None:
+    warnings: list[str] = []
+
+    url = build_clean_results_url(
+        "https://hh.ru/search/vacancy?text=python&area=41&from=suggest_post",
+        HhSearchRequest(query="python"),
+        warnings,
+    )
+
+    assert url == "https://hh.ru/search/vacancy?text=python&order_by=publication_time"
+    assert warnings == []
+
+
+def test_hh_clean_results_url_keeps_explicit_area() -> None:
+    warnings: list[str] = []
+
+    url = build_clean_results_url(
+        "https://hh.ru/search/vacancy?text=python&area=41",
+        HhSearchRequest(query="python", area="\u041c\u043e\u0441\u043a\u0432\u0430"),
+        warnings,
+    )
+
+    assert url == "https://hh.ru/search/vacancy?text=python&order_by=publication_time&area=1"
+    assert warnings == []
+
+
+def test_hh_clean_results_url_keeps_explicit_remote_and_experience() -> None:
+    warnings: list[str] = []
+
+    url = build_clean_results_url(
+        "https://hh.ru/search/vacancy?text=python&area=41&schedule=fullDay&experience=noExperience",
+        HhSearchRequest(query="python", only_remote=True, experience="1-3"),
+        warnings,
+    )
+
+    assert (
+        url
+        == "https://hh.ru/search/vacancy?text=python&order_by=publication_time&schedule=remote&experience=between1And3"
+    )
+    assert warnings == []

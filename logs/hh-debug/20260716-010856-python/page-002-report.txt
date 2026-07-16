@@ -1,8 +1,0 @@
-HH debug report
-URL: https://hh.ru/search/vacancy?text=python+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&order_by=publication_time&page=1&search_session_id=b1a0c6e8-8c95-49ea-985c-808075a66925&hhtmFrom=vacancy_search_list
-cards_found: 0
-rows_before_filter: 0
-rows_after_filter: 0
-limit: 100
-rows_returned_to_llm: 0
-DOM cards were not found.

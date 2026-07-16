@@ -110,6 +110,76 @@ class Settings(BaseSettings):
         ge=0,
         validation_alias="HH_HUMAN_DELAY_MAX_MS",
     )
+    hh_use_ui_search: bool = Field(
+        default=True,
+        validation_alias="HH_USE_UI_SEARCH",
+    )
+    hh_click_next_page: bool = Field(
+        default=True,
+        validation_alias="HH_CLICK_NEXT_PAGE",
+    )
+    hh_manual_check_enabled: bool = Field(
+        default=True,
+        validation_alias="HH_MANUAL_CHECK_ENABLED",
+    )
+    hh_manual_check_timeout_ms: int = Field(
+        default=600_000,
+        ge=1,
+        validation_alias="HH_MANUAL_CHECK_TIMEOUT_MS",
+    )
+    hh_manual_check_poll_ms: int = Field(
+        default=2_000,
+        ge=1,
+        validation_alias="HH_MANUAL_CHECK_POLL_MS",
+    )
+    hh_results_first_scroll_delay_min_ms: int = Field(
+        default=3_500,
+        ge=0,
+        validation_alias="HH_RESULTS_FIRST_SCROLL_DELAY_MIN_MS",
+    )
+    hh_results_first_scroll_delay_max_ms: int = Field(
+        default=8_000,
+        ge=0,
+        validation_alias="HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS",
+    )
+    hh_mid_page_pause_chance: float = Field(
+        default=0.45,
+        ge=0,
+        le=1,
+        validation_alias="HH_MID_PAGE_PAUSE_CHANCE",
+    )
+    hh_mid_page_delay_min_ms: int = Field(
+        default=3_000,
+        ge=0,
+        validation_alias="HH_MID_PAGE_DELAY_MIN_MS",
+    )
+    hh_mid_page_delay_max_ms: int = Field(
+        default=7_000,
+        ge=0,
+        validation_alias="HH_MID_PAGE_DELAY_MAX_MS",
+    )
+    hh_page_dwell_chance: float = Field(
+        default=0.35,
+        ge=0,
+        le=1,
+        validation_alias="HH_PAGE_DWELL_CHANCE",
+    )
+    hh_page_dwell_delay_min_ms: int = Field(
+        default=8_000,
+        ge=0,
+        validation_alias="HH_PAGE_DWELL_DELAY_MIN_MS",
+    )
+    hh_page_dwell_delay_max_ms: int = Field(
+        default=18_000,
+        ge=0,
+        validation_alias="HH_PAGE_DWELL_DELAY_MAX_MS",
+    )
+    hh_reverse_scroll_chance: float = Field(
+        default=0.18,
+        ge=0,
+        le=1,
+        validation_alias="HH_REVERSE_SCROLL_CHANCE",
+    )
     hh_scroll_step_min_px: int = Field(
         default=450,
         ge=1,
@@ -158,6 +228,38 @@ class Settings(BaseSettings):
         if value < delay_min:
             raise ValueError(
                 "HH_HUMAN_DELAY_MAX_MS must be greater than or equal to HH_HUMAN_DELAY_MIN_MS"
+            )
+        return value
+
+    @field_validator("hh_results_first_scroll_delay_max_ms")
+    @classmethod
+    def validate_hh_results_first_scroll_delay_range(cls, value: int, info: ValidationInfo) -> int:
+        delay_min = getattr(info, "data", {}).get("hh_results_first_scroll_delay_min_ms", 0)
+        if value < delay_min:
+            raise ValueError(
+                "HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS must be greater than or equal to "
+                "HH_RESULTS_FIRST_SCROLL_DELAY_MIN_MS"
+            )
+        return value
+
+    @field_validator("hh_mid_page_delay_max_ms")
+    @classmethod
+    def validate_hh_mid_page_delay_range(cls, value: int, info: ValidationInfo) -> int:
+        delay_min = getattr(info, "data", {}).get("hh_mid_page_delay_min_ms", 0)
+        if value < delay_min:
+            raise ValueError(
+                "HH_MID_PAGE_DELAY_MAX_MS must be greater than or equal to HH_MID_PAGE_DELAY_MIN_MS"
+            )
+        return value
+
+    @field_validator("hh_page_dwell_delay_max_ms")
+    @classmethod
+    def validate_hh_page_dwell_delay_range(cls, value: int, info: ValidationInfo) -> int:
+        delay_min = getattr(info, "data", {}).get("hh_page_dwell_delay_min_ms", 0)
+        if value < delay_min:
+            raise ValueError(
+                "HH_PAGE_DWELL_DELAY_MAX_MS must be greater than or equal to "
+                "HH_PAGE_DWELL_DELAY_MIN_MS"
             )
         return value
 

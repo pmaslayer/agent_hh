@@ -67,8 +67,23 @@ class HhVacancy(BaseModel):
 
 class HhCollectionPolicy(BaseModel):
     human_scroll_enabled: bool = True
+    use_ui_search: bool = True
+    click_next_page: bool = True
+    manual_check_enabled: bool = True
+    manual_check_visible_browser: bool = True
+    manual_check_timeout_ms: int = Field(default=600_000, ge=1)
+    manual_check_poll_ms: int = Field(default=2_000, ge=1)
     delay_min_ms: int = Field(default=2_000, ge=0)
     delay_max_ms: int = Field(default=5_000, ge=0)
+    results_first_scroll_delay_min_ms: int = Field(default=3_500, ge=0)
+    results_first_scroll_delay_max_ms: int = Field(default=8_000, ge=0)
+    mid_page_pause_chance: float = Field(default=0.45, ge=0, le=1)
+    mid_page_delay_min_ms: int = Field(default=3_000, ge=0)
+    mid_page_delay_max_ms: int = Field(default=7_000, ge=0)
+    page_dwell_chance: float = Field(default=0.35, ge=0, le=1)
+    page_dwell_delay_min_ms: int = Field(default=8_000, ge=0)
+    page_dwell_delay_max_ms: int = Field(default=18_000, ge=0)
+    reverse_scroll_chance: float = Field(default=0.18, ge=0, le=1)
     scroll_step_min_px: int = Field(default=450, ge=1)
     scroll_step_max_px: int = Field(default=900, ge=1)
 
@@ -76,6 +91,19 @@ class HhCollectionPolicy(BaseModel):
     def validate_ranges(self) -> HhCollectionPolicy:
         if self.delay_max_ms < self.delay_min_ms:
             raise ValueError("delay_max_ms must be greater than or equal to delay_min_ms")
+        if self.results_first_scroll_delay_max_ms < self.results_first_scroll_delay_min_ms:
+            raise ValueError(
+                "results_first_scroll_delay_max_ms must be greater than or equal to "
+                "results_first_scroll_delay_min_ms"
+            )
+        if self.mid_page_delay_max_ms < self.mid_page_delay_min_ms:
+            raise ValueError(
+                "mid_page_delay_max_ms must be greater than or equal to mid_page_delay_min_ms"
+            )
+        if self.page_dwell_delay_max_ms < self.page_dwell_delay_min_ms:
+            raise ValueError(
+                "page_dwell_delay_max_ms must be greater than or equal to page_dwell_delay_min_ms"
+            )
         if self.scroll_step_max_px < self.scroll_step_min_px:
             raise ValueError(
                 "scroll_step_max_px must be greater than or equal to scroll_step_min_px"

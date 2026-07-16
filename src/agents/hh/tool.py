@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import random
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +10,7 @@ from src.agents.hh.debug import (
     render_debug_report,
     save_debug_artifacts,
 )
-from src.agents.hh.filters import build_search_url
+from src.agents.hh.filters import build_clean_results_url, build_search_url
 from src.agents.hh.models import (
     HhBrowserRunner,
     HhCollectionPolicy,
@@ -21,11 +20,17 @@ from src.agents.hh.models import (
 )
 from src.agents.hh.page import (
     LOGIN_HINT,
+    click_next_results_page,
     get_body_text,
     get_next_results_page_url,
     get_page_content,
     load_more_vacancy_cards,
+    maybe_wait_page_dwell,
     requires_manual_login,
+    search_via_hh_ui,
+    wait_before_first_scroll,
+    wait_for_manual_check_resolution,
+    wait_like_user,
 )
 from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.utils import deduplicate_by_url
@@ -71,24 +76,67 @@ class HhSearchWorkflow:
 
         vacancies: list[HhVacancy] = []
         visited_urls: set[str] = set()
-        next_url: str | None = url
+        next_url: str | None = None if self._collection_policy.use_ui_search else url
+        current_page_loaded = self._collection_policy.use_ui_search
         stop_reason = "Выдача закончилась."
-        while next_url:
-            if next_url in visited_urls:
-                stop_reason = "Следующая страница уже была обработана."
-                break
 
-            await page.goto(
-                next_url,
-                wait_until="domcontentloaded",
-                timeout=self._browser_runner.hh_timeout_ms,
+        if self._collection_policy.use_ui_search:
+            search_message = await search_via_hh_ui(
+                page,
+                request.query,
+                self._collection_policy,
+                self._browser_runner.hh_timeout_ms,
+                url,
             )
-            visited_urls.add(next_url)
+            if search_message is not None:
+                return search_message
+            manual_check_message = await self._wait_for_manual_check(page)
+            if manual_check_message is not None:
+                return manual_check_message
+            clean_url = build_clean_results_url(str(getattr(page, "url", "")), request, warnings)
+            if clean_url != str(getattr(page, "url", "")):
+                await page.goto(
+                    clean_url,
+                    wait_until="domcontentloaded",
+                    timeout=self._browser_runner.hh_timeout_ms,
+                )
+                manual_check_message = await self._wait_for_manual_check(page)
+                if manual_check_message is not None:
+                    return manual_check_message
+        while current_page_loaded or next_url:
+            if next_url is not None:
+                if next_url in visited_urls:
+                    stop_reason = "Следующая страница уже была обработана."
+                    break
+
+                await page.goto(
+                    next_url,
+                    wait_until="domcontentloaded",
+                    timeout=self._browser_runner.hh_timeout_ms,
+                )
+                manual_check_message = await self._wait_for_manual_check(page)
+                if manual_check_message is not None:
+                    return manual_check_message
+                visited_urls.add(next_url)
+                next_url = None
+            else:
+                current_url = str(getattr(page, "url", ""))
+                if current_url in visited_urls:
+                    stop_reason = "Следующая страница уже была обработана."
+                    break
+                if current_url:
+                    visited_urls.add(current_url)
+                current_page_loaded = False
+
+            manual_check_message = await self._wait_for_manual_check(page)
+            if manual_check_message is not None:
+                return manual_check_message
 
             page_text = await get_body_text(page)
             if requires_manual_login(page.url, page_text):
                 return LOGIN_HINT
 
+            await wait_before_first_scroll(page, self._collection_policy)
             await load_more_vacancy_cards(page, self._collection_policy)
             page_vacancies = await self._extract_page_vacancies(page, warnings, limit, debug_run)
             previous_count = len(vacancies)
@@ -103,28 +151,25 @@ class HhSearchWorkflow:
                 stop_reason = "Новые уникальные вакансии не появились."
                 break
 
+            await maybe_wait_page_dwell(page, self._collection_policy)
+            await wait_like_user(page, self._collection_policy)
+            if self._collection_policy.click_next_page:
+                clicked_next = await click_next_results_page(page, self._collection_policy)
+                if clicked_next:
+                    current_page_loaded = True
+                    continue
+
             next_url = await get_next_results_page_url(page)
             if not next_url:
                 stop_reason = "Следующая страница не найдена."
                 break
 
-            await self._wait_between_pages(page)
+            await wait_like_user(page, self._collection_policy)
 
         return render_report(vacancies, warnings, stop_reason=stop_reason)
 
-    async def _wait_between_pages(self, page: Any) -> None:
-        if not self._collection_policy.human_scroll_enabled:
-            return
-        delay_ms = random.randint(
-            self._collection_policy.delay_min_ms,
-            self._collection_policy.delay_max_ms,
-        )
-        if delay_ms <= 0:
-            return
-        wait_for_timeout = getattr(page, "wait_for_timeout", None)
-        if wait_for_timeout is None:
-            return
-        await wait_for_timeout(delay_ms)
+    async def _wait_for_manual_check(self, page: Any) -> str | None:
+        return await wait_for_manual_check_resolution(page, self._collection_policy)
 
     async def _extract_page_vacancies(
         self,
@@ -203,8 +248,23 @@ async def search_hh_vacancies(
             parse_debug_dir=settings.hh_parse_debug_path,
             collection_policy=HhCollectionPolicy(
                 human_scroll_enabled=settings.hh_human_scroll_enabled,
+                use_ui_search=settings.hh_use_ui_search,
+                click_next_page=settings.hh_click_next_page,
+                manual_check_enabled=settings.hh_manual_check_enabled,
+                manual_check_visible_browser=not settings.browser_headless,
+                manual_check_timeout_ms=settings.hh_manual_check_timeout_ms,
+                manual_check_poll_ms=settings.hh_manual_check_poll_ms,
                 delay_min_ms=settings.hh_human_delay_min_ms,
                 delay_max_ms=settings.hh_human_delay_max_ms,
+                results_first_scroll_delay_min_ms=settings.hh_results_first_scroll_delay_min_ms,
+                results_first_scroll_delay_max_ms=settings.hh_results_first_scroll_delay_max_ms,
+                mid_page_pause_chance=settings.hh_mid_page_pause_chance,
+                mid_page_delay_min_ms=settings.hh_mid_page_delay_min_ms,
+                mid_page_delay_max_ms=settings.hh_mid_page_delay_max_ms,
+                page_dwell_chance=settings.hh_page_dwell_chance,
+                page_dwell_delay_min_ms=settings.hh_page_dwell_delay_min_ms,
+                page_dwell_delay_max_ms=settings.hh_page_dwell_delay_max_ms,
+                reverse_scroll_chance=settings.hh_reverse_scroll_chance,
                 scroll_step_min_px=settings.hh_scroll_step_min_px,
                 scroll_step_max_px=settings.hh_scroll_step_max_px,
             ),

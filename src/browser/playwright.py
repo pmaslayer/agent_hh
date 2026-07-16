@@ -92,7 +92,10 @@ class PlaywrightBrowserService:
                 headless=self._config.headless,
             )
             try:
-                page = context.pages[0] if context.pages else await context.new_page()
+                page = await context.new_page()
+                bring_to_front = getattr(page, "bring_to_front", None)
+                if bring_to_front is not None:
+                    await bring_to_front()
                 return await callback(page)
             except Exception as exc:
                 await self._save_debug_artifacts(page, exc, label="hh")

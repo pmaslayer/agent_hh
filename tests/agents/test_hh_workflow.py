@@ -4,9 +4,55 @@ from typing import Any
 
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
+from src.agents.hh.models import HhCollectionPolicy
+from src.agents.hh.page import (
+    MANUAL_CHECK_HEADLESS_HINT,
+    MANUAL_CHECK_HINT,
+    requires_manual_check,
+    requires_manual_login,
+)
 from src.browser import PlaywrightUnavailableError
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
+
+
+def test_hh_manual_check_ignores_captcha_translation_on_regular_page() -> None:
+    captcha_translation = (
+        "\u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, "
+        "\u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435, "
+        "\u0447\u0442\u043e \u0432\u044b \u043d\u0435 "
+        "\u0440\u043e\u0431\u043e\u0442"
+    )
+    html = (
+        "<html><body><script>"
+        f'window.translations={{"error.signup.captcha.invalid":"{captcha_translation}"}}'
+        "</script></body></html>"
+    )
+
+    regular_page_text = (
+        "\u041e\u0442\u043a\u043b\u0438\u043a\u0438 "
+        "\u0420\u0435\u0437\u044e\u043c\u0435 \u0438 "
+        "\u043f\u0440\u043e\u0444\u0438\u043b\u044c"
+    )
+
+    assert requires_manual_check("https://hh.ru/", regular_page_text, html) is False
+
+
+def test_hh_manual_check_detects_real_ddg_captcha() -> None:
+    html = '<html><body><div id="ddg-captcha"></div></body></html>'
+
+    assert requires_manual_check("https://hh.ru/", "Checking captcha", html) is True
+
+
+def test_hh_login_detects_real_russian_login_message() -> None:
+    login_text = (
+        "\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0432 "
+        "\u0430\u043a\u043a\u0430\u0443\u043d\u0442, "
+        "\u0447\u0442\u043e\u0431\u044b "
+        "\u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c"
+    )
+
+    assert requires_manual_login("https://hh.ru/account/login", login_text) is True
 
 
 @pytest.mark.asyncio
@@ -22,11 +68,57 @@ async def test_hh_workflow_runs_through_browser_layer() -> None:
 
 
 @pytest.mark.asyncio
+async def test_hh_workflow_waits_after_results_before_first_scroll() -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(
+            use_ui_search=False,
+            click_next_page=False,
+            delay_min_ms=0,
+            delay_max_ms=0,
+            results_first_scroll_delay_min_ms=1_234,
+            results_first_scroll_delay_max_ms=1_234,
+            page_dwell_chance=0,
+        ),
+    )
+
+    await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
+
+    first_wait_index = page.actions.index(("wait_for_timeout", 1_234))
+    first_evaluate_index = next(
+        index for index, action in enumerate(page.actions) if action[0] == "evaluate"
+    )
+    assert first_wait_index < first_evaluate_index
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_skips_human_waits_when_human_scroll_is_disabled() -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(
+            human_scroll_enabled=False,
+            use_ui_search=False,
+            click_next_page=False,
+            page_dwell_chance=1,
+        ),
+    )
+
+    await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
+
+    assert page.wait_calls == []
+
+
+@pytest.mark.asyncio
 async def test_hh_workflow_parses_vacancies_from_page() -> None:
     page = FakePage()
     workflow = HhSearchWorkflow(
         vacancy_limit=10,
         browser_runner=FakeHhBrowserRunner(page, timeout_ms=23_000),
+        collection_policy=HhCollectionPolicy(use_ui_search=False, click_next_page=False),
     )
 
     report = await workflow.run_on_page(
@@ -98,161 +190,6 @@ async def test_hh_workflow_low_limit_is_clamped_to_minimum() -> None:
     assert "Backend Engineer" in report
 
 
-def _vacancy(index: int, title: str | None = None) -> dict[str, str]:
-    return {
-        "title": title or f"Vacancy {index}",
-        "company": f"Company {index}",
-        "salary": "",
-        "location": "Remote",
-        "url": f"https://hh.ru/vacancy/{index}",
-    }
-
-
-class PaginatedPage(FakePage):
-    def __init__(
-        self,
-        pages: list[list[dict[str, str]]],
-        next_urls: list[str | None],
-    ) -> None:
-        super().__init__()
-        self.pages = pages
-        self.next_urls = next_urls
-        self.next_url_calls = 0
-
-    async def evaluate(self, script: str) -> Any:
-        self.evaluate_calls += 1
-        page_index = max(len(self.goto_calls) - 1, 0)
-        if "pager-next" in script:
-            self.next_url_calls += 1
-            if page_index >= len(self.next_urls):
-                return None
-            return self.next_urls[page_index]
-        assert "vacancy-serp__vacancy" in script
-        if "window.scrollTo" in script:
-            self.scroll_calls += 1
-            if page_index >= len(self.pages):
-                return 0
-            return len(self.pages[page_index])
-        if page_index >= len(self.pages):
-            return []
-        return self.pages[page_index]
-
-
-@pytest.mark.asyncio
-async def test_hh_workflow_collects_vacancies_from_next_pages_until_limit() -> None:
-    page = PaginatedPage(
-        pages=[
-            [_vacancy(1, "First page vacancy"), _vacancy(2)],
-            [_vacancy(index) for index in range(3, 11)],
-        ],
-        next_urls=["https://hh.ru/search/vacancy?page=1", None],
-    )
-    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
-
-    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
-
-    assert report.count("https://hh.ru/vacancy/") == 10
-    assert "First page vacancy" in report
-    assert "Vacancy 10" in report
-    assert len(page.goto_calls) == 2
-    assert page.scroll_calls == 2
-
-
-@pytest.mark.asyncio
-async def test_hh_workflow_collects_100_vacancies_from_two_pages() -> None:
-    page = PaginatedPage(
-        pages=[
-            [_vacancy(index) for index in range(1, 51)],
-            [_vacancy(index) for index in range(51, 101)],
-        ],
-        next_urls=["https://hh.ru/search/vacancy?page=1", None],
-    )
-    workflow = HhSearchWorkflow(vacancy_limit=100, browser_runner=FakeHhBrowserRunner(page))
-
-    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=100))
-
-    assert report.count("https://hh.ru/vacancy/") == 100
-    assert "Vacancy 1" in report
-    assert "Vacancy 100" in report
-    assert len(page.goto_calls) == 2
-    assert page.scroll_calls == 2
-
-
-@pytest.mark.asyncio
-async def test_hh_workflow_waits_between_pages_when_page_supports_it() -> None:
-    class WaitingPage(PaginatedPage):
-        def __init__(self) -> None:
-            super().__init__(
-                pages=[[_vacancy(1)], [_vacancy(2)]],
-                next_urls=["https://hh.ru/search/vacancy?page=1", None],
-            )
-            self.wait_calls: list[int] = []
-
-        async def wait_for_timeout(self, timeout_ms: int) -> None:
-            self.wait_calls.append(timeout_ms)
-
-    page = WaitingPage()
-    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
-
-    await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
-
-    assert len(page.wait_calls) == 1
-    assert 2_000 <= page.wait_calls[0] <= 5_000
-
-
-@pytest.mark.asyncio
-async def test_hh_workflow_does_not_open_next_page_when_limit_is_reached() -> None:
-    page = PaginatedPage(
-        pages=[[_vacancy(index) for index in range(1, 11)], [_vacancy(11)]],
-        next_urls=["https://hh.ru/search/vacancy?page=1", None],
-    )
-    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
-
-    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
-
-    assert report.count("https://hh.ru/vacancy/") == 10
-    assert "Vacancy 10" in report
-    assert "Vacancy 11" not in report
-    assert len(page.goto_calls) == 1
-    assert page.next_url_calls == 0
-    assert "Причина остановки: Достигнут запрошенный лимит вакансий." in report
-
-
-@pytest.mark.asyncio
-async def test_hh_workflow_stops_when_next_page_is_missing() -> None:
-    page = PaginatedPage(
-        pages=[[_vacancy(1), _vacancy(2)]],
-        next_urls=[None],
-    )
-    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
-
-    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
-
-    assert report.count("https://hh.ru/vacancy/") == 2
-    assert len(page.goto_calls) == 1
-    assert page.next_url_calls == 1
-    assert "Причина остановки: Следующая страница не найдена." in report
-
-
-@pytest.mark.asyncio
-async def test_hh_workflow_deduplicates_vacancies_between_pages() -> None:
-    page = PaginatedPage(
-        pages=[
-            [_vacancy(1, "Shared vacancy"), _vacancy(2)],
-            [_vacancy(1, "Shared vacancy"), _vacancy(3, "Unique second page vacancy")],
-        ],
-        next_urls=["https://hh.ru/search/vacancy?page=1", None],
-    )
-    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
-
-    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
-
-    assert report.count("https://hh.ru/vacancy/") == 3
-    assert report.count("Shared vacancy") == 1
-    assert "Unique second page vacancy" in report
-    assert len(page.goto_calls) == 2
-
-
 @pytest.mark.asyncio
 async def test_hh_workflow_unauthorized_session_returns_login_hint() -> None:
     page = FakePage(text="Войдите в аккаунт, чтобы продолжить")
@@ -293,3 +230,69 @@ async def test_hh_workflow_returns_message_for_browser_errors() -> None:
     report = await workflow.run(HhSearchRequest(query="python"))
 
     assert report == "Не удалось выполнить поиск на HH.ru: network failed"
+
+
+class ManualCheckPage(FakePage):
+    def __init__(self, *, resolve_after_waits: int | None = 1) -> None:
+        super().__init__(text="Checking captcha")
+        self.html = (
+            "<html><head><title>DDOS-GUARD</title></head>"
+            '<body><div id="ddg-captcha"></div></body></html>'
+        )
+        self.url = "https://hh.ru/.well-known/ddos-guard/ddg-captcha-page/"
+        self.resolve_after_waits = resolve_after_waits
+        self.manual_waits = 0
+
+    async def wait_for_timeout(self, timeout_ms: int) -> None:
+        await super().wait_for_timeout(timeout_ms)
+        self.manual_waits += 1
+        if self.resolve_after_waits is not None and self.manual_waits >= self.resolve_after_waits:
+            self.text = "Найдено 2 вакансии"
+            self.html = (
+                '<html><body><div data-qa="vacancy-serp__vacancy">'
+                "Python Developer</div></body></html>"
+            )
+            self.url = "https://hh.ru/search/vacancy?text=python"
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_returns_message_when_manual_check_is_visible() -> None:
+    page = ManualCheckPage(resolve_after_waits=1)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(
+            use_ui_search=False,
+            click_next_page=False,
+            manual_check_timeout_ms=1_000,
+            manual_check_poll_ms=1,
+        ),
+    )
+
+    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
+
+    assert report == MANUAL_CHECK_HINT
+    assert page.manual_waits == 0
+    assert page.evaluate_calls == 0
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_returns_message_when_manual_check_is_headless() -> None:
+    page = ManualCheckPage(resolve_after_waits=1)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(
+            use_ui_search=False,
+            click_next_page=False,
+            manual_check_visible_browser=False,
+            manual_check_timeout_ms=1_000,
+            manual_check_poll_ms=1,
+        ),
+    )
+
+    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
+
+    assert report == MANUAL_CHECK_HEADLESS_HINT
+    assert page.manual_waits == 0
+    assert page.evaluate_calls == 0

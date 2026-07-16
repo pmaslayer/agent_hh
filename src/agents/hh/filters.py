@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from src.agents.hh.models import HhSearchRequest
 
@@ -10,7 +10,6 @@ AREA_CODES = {
     "спб": "2",
     "россия": "113",
 }
-
 EXPERIENCE_CODES = {
     "нет опыта": "noExperience",
     "без опыта": "noExperience",
@@ -30,31 +29,43 @@ EXPERIENCE_CODES = {
 
 def build_search_url(request: HhSearchRequest, warnings: list[str]) -> str:
     params = {"text": request.query, "order_by": "publication_time"}
-    if request.only_remote is True:
-        params["schedule"] = "remote"
-
-    area_code = resolve_area(request.area)
-    if area_code:
-        params["area"] = area_code
-    elif request.area:
-        warnings.append(f"Регион не применен: {request.area}.")
-
-    experience_code = resolve_experience(request.experience)
-    if experience_code:
-        params["experience"] = experience_code
-    elif request.experience:
-        warnings.append(f"Опыт не применен: {request.experience}.")
+    params.update(_explicit_filter_params(request, warnings))
 
     return f"https://hh.ru/search/vacancy?{urlencode(params)}"
+
+
+def build_clean_results_url(
+    current_url: str,
+    request: HhSearchRequest,
+    warnings: list[str],
+) -> str:
+    parsed_url = urlsplit(current_url)
+    current_params = dict(parse_qsl(parsed_url.query, keep_blank_values=False))
+    params = {
+        "text": current_params.get("text") or request.query,
+        "order_by": "publication_time",
+    }
+    params.update(_explicit_filter_params(request, warnings))
+    query = urlencode(params)
+    return urlunsplit(("https", "hh.ru", "/search/vacancy", query, ""))
 
 
 def resolve_area(area: str | None) -> str | None:
     if not area:
         return None
-    normalized = area.strip().lower()
+    raw_area = area.strip()
+    normalized = raw_area.lower()
     if normalized.isdigit():
         return normalized
-    return AREA_CODES.get(normalized)
+    restored = _restore_utf8_mojibake(raw_area).lower()
+    return AREA_CODES.get(normalized) or AREA_CODES.get(restored)
+
+
+def _restore_utf8_mojibake(value: str) -> str:
+    try:
+        return value.encode("cp1251").decode("utf-8")
+    except UnicodeError:
+        return value
 
 
 def resolve_experience(experience: str | None) -> str | None:
@@ -64,3 +75,27 @@ def resolve_experience(experience: str | None) -> str | None:
     if experience in EXPERIENCE_CODES.values():
         return experience
     return EXPERIENCE_CODES.get(experience.strip().lower()) or EXPERIENCE_CODES.get(normalized)
+
+
+def _explicit_filter_params(request: HhSearchRequest, warnings: list[str]) -> dict[str, str]:
+    params: dict[str, str] = {}
+    if request.only_remote is True:
+        params["schedule"] = "remote"
+
+    area_code = resolve_area(request.area)
+    if area_code:
+        params["area"] = area_code
+    elif request.area:
+        _append_warning_once(warnings, f"Регион не применен: {request.area}.")
+
+    experience_code = resolve_experience(request.experience)
+    if experience_code:
+        params["experience"] = experience_code
+    elif request.experience:
+        _append_warning_once(warnings, f"Опыт не применен: {request.experience}.")
+    return params
+
+
+def _append_warning_once(warnings: list[str], message: str) -> None:
+    if message not in warnings:
+        warnings.append(message)
