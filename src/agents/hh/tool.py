@@ -70,7 +70,7 @@ class HhSearchWorkflow:
     async def run_on_page(self, page: Any, request: HhSearchRequest) -> str:
         warnings: list[str] = []
         url = build_search_url(request, warnings)
-        limit = request.limit or self._vacancy_limit
+        limit = request.limit
 
         debug_run = await self._create_debug_run(request, url, limit)
 
@@ -143,10 +143,12 @@ class HhSearchWorkflow:
             vacancies = deduplicate_by_url(
                 [*vacancies, *page_vacancies],
                 lambda vacancy: vacancy.url,
-            )[:limit]
-            if len(vacancies) >= limit:
-                stop_reason = "Достигнут запрошенный лимит вакансий."
-                break
+            )
+            if limit is not None:
+                vacancies = vacancies[:limit]
+                if len(vacancies) >= limit:
+                    stop_reason = "Достигнут запрошенный лимит вакансий."
+                    break
             if len(vacancies) == previous_count:
                 stop_reason = "Новые уникальные вакансии не появились."
                 break
@@ -175,7 +177,7 @@ class HhSearchWorkflow:
         self,
         page: Any,
         warnings: list[str],
-        limit: int,
+        limit: int | None,
         debug_run: HhDebugRun | None,
     ) -> list[HhVacancy]:
         if debug_run is not None:
@@ -186,7 +188,7 @@ class HhSearchWorkflow:
                 source_html,
                 debug_run,
             )
-            return deduplicate_by_url(
+            vacancies = deduplicate_by_url(
                 [
                     HhVacancy(
                         title=row.title.value,
@@ -199,7 +201,10 @@ class HhSearchWorkflow:
                     if row.included
                 ],
                 lambda vacancy: vacancy.url,
-            )[:limit]
+            )
+            if limit is None:
+                return vacancies
+            return vacancies[:limit]
 
         return await extract_vacancies(page, limit=limit)
 
@@ -207,7 +212,7 @@ class HhSearchWorkflow:
         self,
         request: HhSearchRequest,
         url: str,
-        limit: int,
+        limit: int | None,
     ) -> HhDebugRun | None:
         if not self._parse_debug_enabled or self._parse_debug_dir is None:
             return None
@@ -249,18 +254,21 @@ async def search_hh_vacancies(
     area: str | None = None,
     only_remote: bool | None = None,
     experience: str | None = None,
-    limit: int | None = None,
+    published_period: str | int | None = None,
+    limit: int | str | None = None,
     *,
     workflow: HhWorkflow | None = None,
     settings: Settings | None = None,
 ) -> str:
     """Найти вакансии на hh.ru через сохранённый профиль браузера."""
+    request_limit = settings.hh_vacancy_limit if limit is None and settings is not None else limit
     request = HhSearchRequest(
         query=query,
         area=area,
         only_remote=only_remote,
         experience=experience,
-        limit=limit,
+        published_period=published_period,
+        limit=request_limit,
     )
     if workflow is None:
         if settings is None:

@@ -10,6 +10,29 @@ AREA_CODES = {
     "спб": "2",
     "россия": "113",
 }
+
+PUBLISHED_PERIOD_DAYS = {
+    1: 1,
+    3: 3,
+    7: 7,
+    "1": 1,
+    "3": 3,
+    "7": 7,
+    "day": 1,
+    "за сутки": 1,
+    "three_days": 3,
+    "three days": 3,
+    "за три дня": 3,
+    "week": 7,
+    "за неделю": 7,
+}
+PUBLISHED_PERIOD_ALL_TIME = {
+    "all_time",
+    "all time",
+    "за все время",
+    "за всё время",
+}
+
 EXPERIENCE_CODES = {
     "нет опыта": "noExperience",
     "без опыта": "noExperience",
@@ -77,10 +100,34 @@ def resolve_experience(experience: str | None) -> str | None:
     return EXPERIENCE_CODES.get(experience.strip().lower()) or EXPERIENCE_CODES.get(normalized)
 
 
+def resolve_published_period(
+    published_period: str | int | None,
+    warnings: list[str],
+) -> int | None:
+    if published_period is None:
+        return None
+    if isinstance(published_period, str):
+        normalized_period = " ".join(published_period.strip().lower().split())
+        if not normalized_period or normalized_period in PUBLISHED_PERIOD_ALL_TIME:
+            return None
+        period_days = PUBLISHED_PERIOD_DAYS.get(normalized_period)
+    else:
+        normalized_period = published_period
+        period_days = PUBLISHED_PERIOD_DAYS.get(published_period)
+    if period_days is not None:
+        return period_days
+    _append_warning_once(warnings, f"Период публикации не применен: {published_period}.")
+    return None
+
+
 def _explicit_filter_params(request: HhSearchRequest, warnings: list[str]) -> dict[str, str]:
     params: dict[str, str] = {}
     if request.only_remote is True:
         params["schedule"] = "remote"
+
+    published_period_days = resolve_published_period(request.published_period, warnings)
+    if published_period_days is not None:
+        params["period"] = str(published_period_days)
 
     area_code = resolve_area(request.area)
     if area_code:

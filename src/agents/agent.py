@@ -26,8 +26,13 @@ AGENT_INSTRUCTIONS = """
 - area только при явном регионе, например "в Москве" или "по России".
 - experience только при явном стаже HH-формата: "без опыта", "1-3 года", "3-6 лет", "более 6 лет".
 - only_remote только при явном запросе удаленной работы.
-- limit только при явно указанном числе вакансий.
-Не выводи area, experience, only_remote или limit из общего контекста вакансии;
+- published_period только при явном периоде публикации: "за сутки" -> "day",
+  "за три дня" -> "three_days", "за неделю" -> "week", "за всё время" -> "all_time".
+  Если период не указан, оставляй пустым.
+- limit: если пользователь явно указал число вакансий, передавай это число. Если просит
+  "все вакансии", "весь список", "до конца выдачи" или похожее, передавай строку
+  "all". Если числа и просьбы найти все нет, оставляй пустым.
+Не выводи area, experience, only_remote, published_period или limit из общего контекста вакансии;
 слова вроде middle оставляй в query.
 
 Если для другого ответа нужно открыть сайт, проверить актуальную информацию,
@@ -71,7 +76,8 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
             area: str | None = None,
             only_remote: bool | None = None,
             experience: str | None = None,
-            limit: int | None = None,
+            published_period: str | int | None = None,
+            limit: int | str | None = None,
         ) -> str:
             """Найти вакансии на hh.ru через сохраненную браузерную сессию."""
             return await run_hh_search(
@@ -79,6 +85,7 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                 area=area,
                 only_remote=only_remote,
                 experience=experience,
+                published_period=published_period,
                 limit=limit,
                 settings=settings,
             )
@@ -91,9 +98,15 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                 description=(
                     "Ищет вакансии на hh.ru через сохраненный профиль браузера и возвращает "
                     "готовый список вакансий. Используй для запросов про вакансии HH или hh.ru. "
-                    "Поддерживает query, area, only_remote, experience и limit. Необязательные "
-                    "поля area, only_remote, experience и limit оставляй пустыми, "
-                    "если пользователь явно не попросил такой фильтр."
+                    "Поддерживает query, area, only_remote, "
+                    "experience, published_period и limit. Необязательные "
+                    "поля area, only_remote, experience, published_period и limit "
+                    "оставляй пустыми, если пользователь явно "
+                    "не попросил такой фильтр. Для периода публикации "
+                    'передавай published_period="day", "three_days", '
+                    '"week" или "all_time". Для просьбы найти все '
+                    "вакансии "
+                    'или пройти до конца выдачи передавай limit="all".'
                 ),
             ),
         ]

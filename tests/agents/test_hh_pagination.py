@@ -33,8 +33,8 @@ class PaginatedPage(FakePage):
 
     async def goto(self, url: str, *, wait_until: str, **kwargs: int) -> None:
         await super().goto(url, wait_until=wait_until, **kwargs)
-        if "page=1" in url:
-            self.current_page_index = 1
+        if "page=" in url:
+            self.current_page_index = int(url.split("page=", 1)[1].split("&", 1)[0])
 
     def consume_click_next_url(self) -> str | None:
         next_url = super().consume_click_next_url()
@@ -339,3 +339,46 @@ async def test_hh_workflow_deduplicates_vacancies_between_pages() -> None:
     assert report.count("Shared vacancy") == 1
     assert "Unique second page vacancy" in report
     assert len(page.goto_calls) == 2
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_collects_all_pages_without_numeric_limit() -> None:
+    page = PaginatedPage(
+        pages=[
+            [_vacancy(index) for index in range(1, 11)],
+            [_vacancy(index) for index in range(11, 21)],
+            [_vacancy(index) for index in range(21, 26)],
+        ],
+        next_urls=[
+            "https://hh.ru/search/vacancy?page=1",
+            "https://hh.ru/search/vacancy?page=2",
+            None,
+        ],
+    )
+    workflow = _paginated_workflow(page)
+
+    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit="all"))
+
+    assert report.count("https://hh.ru/vacancy/") == 25
+    assert "Vacancy 25" in report
+    assert len(page.goto_calls) == 3
+    assert page.scroll_calls == 3
+    assert "Причина остановки: Следующая страница не найдена." in report
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_all_pages_stops_when_no_new_unique_vacancies() -> None:
+    page = PaginatedPage(
+        pages=[
+            [_vacancy(1), _vacancy(2)],
+            [_vacancy(1), _vacancy(2)],
+        ],
+        next_urls=["https://hh.ru/search/vacancy?page=1", None],
+    )
+    workflow = _paginated_workflow(page)
+
+    report = await workflow.run_on_page(page, HhSearchRequest(query="python", limit="all"))
+
+    assert report.count("https://hh.ru/vacancy/") == 2
+    assert len(page.goto_calls) == 2
+    assert "Причина остановки: Новые уникальные вакансии не появились." in report

@@ -8,6 +8,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from src.agents.hh.filters import resolve_published_period
 from src.agents.hh.models import HhDebugField, HhDebugSnapshot, HhSearchRequest
 from src.agents.hh.scripts import HH_EXTRACT_VACANCIES_DEBUG_SCRIPT
 from src.agents.hh.utils import deduplicate_by_url
@@ -28,12 +29,12 @@ def render_debug_report(
     warnings: list[str],
     *,
     url: str,
-    limit: int,
+    limit: int | None,
 ) -> str:
     included_rows = deduplicate_by_url(
         [row for row in snapshot.rows if row.included], lambda row: row.url.value
     )
-    returned_rows = included_rows[:limit]
+    returned_rows = included_rows if limit is None else included_rows[:limit]
     parts = [
         *warnings,
         "HH debug report",
@@ -41,7 +42,7 @@ def render_debug_report(
         f"cards_found: {snapshot.cards_found}",
         f"rows_before_filter: {snapshot.rows_before_filter}",
         f"rows_after_filter: {snapshot.rows_after_filter}",
-        f"limit: {limit}",
+        f"limit: {limit if limit is not None else 'all'}",
         f"rows_returned_to_llm: {len(returned_rows)}",
     ]
 
@@ -93,7 +94,7 @@ async def create_debug_run(
     request: HhSearchRequest,
     *,
     start_url: str,
-    limit: int,
+    limit: int | None,
 ) -> HhDebugRun:
     started_at = datetime.now()
     run_dir = await asyncio.to_thread(
@@ -101,6 +102,8 @@ async def create_debug_run(
         root_dir,
         _build_run_dir_name(started_at, request.query),
     )
+    published_period_days = resolve_published_period(request.published_period, [])
+    published_period = published_period_days if published_period_days is not None else "all_time"
     meta = "\n".join(
         [
             f"started_at: {started_at.isoformat(timespec='seconds')}",
@@ -108,7 +111,8 @@ async def create_debug_run(
             f"area: {request.area or ''}",
             f"only_remote: {request.only_remote}",
             f"experience: {request.experience or ''}",
-            f"limit: {limit}",
+            f"published_period: {published_period}",
+            f"limit: {limit if limit is not None else 'all'}",
             f"start_url: {start_url}",
             "",
         ]

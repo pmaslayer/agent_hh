@@ -7,12 +7,12 @@ from src.agents.hh.scripts import HH_EXTRACT_VACANCIES_SCRIPT
 from src.agents.hh.utils import deduplicate_by_url
 
 
-async def extract_vacancies(page: Any, *, limit: int) -> list[HhVacancy]:
+async def extract_vacancies(page: Any, *, limit: int | None) -> list[HhVacancy]:
     rows = await page.evaluate(HH_EXTRACT_VACANCIES_SCRIPT)
     return build_vacancies_from_rows(rows, limit=limit)
 
 
-def build_vacancies_from_rows(rows: list[dict[str, Any]], *, limit: int) -> list[HhVacancy]:
+def build_vacancies_from_rows(rows: list[dict[str, Any]], *, limit: int | None) -> list[HhVacancy]:
     vacancies = [
         HhVacancy.model_validate(
             {
@@ -26,7 +26,10 @@ def build_vacancies_from_rows(rows: list[dict[str, Any]], *, limit: int) -> list
         for row in rows
         if row.get("title") and row.get("url")
     ]
-    return deduplicate_by_url(vacancies, lambda vacancy: vacancy.url)[:limit]
+    vacancies = deduplicate_by_url(vacancies, lambda vacancy: vacancy.url)
+    if limit is None:
+        return vacancies
+    return vacancies[:limit]
 
 
 def render_report(

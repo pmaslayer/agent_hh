@@ -64,3 +64,69 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
     assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
         created["config"].hh_profile_dir
     ).endswith(".browser/custom-hh")
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_accepts_all_limit() -> None:
+    class FakeWorkflow:
+        def __init__(self) -> None:
+            self.request: HhSearchRequest | None = None
+
+        async def run(self, request: HhSearchRequest) -> str:
+            self.request = request
+            return "готово"
+
+    workflow = FakeWorkflow()
+
+    result = await search_hh_vacancies(
+        "python",
+        limit="all",
+        workflow=workflow,  # type: ignore[arg-type]
+    )
+
+    assert result == "готово"
+    assert workflow.request == HhSearchRequest(query="python", limit="all")
+    assert workflow.request.limit is None
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_uses_settings_default_limit_when_omitted() -> None:
+    class FakeWorkflow:
+        def __init__(self) -> None:
+            self.request: HhSearchRequest | None = None
+
+        async def run(self, request: HhSearchRequest) -> str:
+            self.request = request
+            return "готово"
+
+    workflow = FakeWorkflow()
+
+    await search_hh_vacancies(
+        "python",
+        workflow=workflow,  # type: ignore[arg-type]
+        settings=make_settings(HH_VACANCY_LIMIT="25"),
+    )
+
+    assert workflow.request == HhSearchRequest(query="python", limit=25)
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_passes_published_period() -> None:
+    class FakeWorkflow:
+        def __init__(self) -> None:
+            self.request: HhSearchRequest | None = None
+
+        async def run(self, request: HhSearchRequest) -> str:
+            self.request = request
+            return "done"
+
+    workflow = FakeWorkflow()
+
+    result = await search_hh_vacancies(
+        "python",
+        published_period="day",
+        workflow=workflow,  # type: ignore[arg-type]
+    )
+
+    assert result == "done"
+    assert workflow.request == HhSearchRequest(query="python", published_period="day")

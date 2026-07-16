@@ -160,3 +160,22 @@ async def test_hh_debug_saves_multiple_pages_inside_single_run_directory(tmp_pat
     assert (run_dir / "page-002-report.txt").exists()
     assert (run_dir / "page-002-source.html").exists()
     assert not (tmp_path / "page-001-report.txt").exists()
+
+
+@pytest.mark.asyncio
+async def test_hh_debug_meta_includes_selected_published_period(tmp_path: Path) -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        parse_debug_enabled=True,
+        parse_debug_dir=tmp_path,
+    )
+
+    await workflow.run_on_page(page, HhSearchRequest(query="python", published_period="week"))
+
+    run_dirs = await asyncio.to_thread(
+        lambda: [path for path in tmp_path.iterdir() if path.is_dir()]
+    )
+    meta = await asyncio.to_thread((run_dirs[0] / "meta.txt").read_text, encoding="utf-8")
+    assert "published_period: 7" in meta

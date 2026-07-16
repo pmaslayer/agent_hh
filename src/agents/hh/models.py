@@ -13,7 +13,8 @@ class HhSearchRequest(BaseModel):
     area: str | None = None
     only_remote: bool | None = None
     experience: str | None = None
-    limit: int | None = Field(default=None, validate_default=True)
+    published_period: str | int | None = None
+    limit: int | str | None = Field(default=None, validate_default=True)
 
     @field_validator("query")
     @classmethod
@@ -28,11 +29,23 @@ class HhSearchRequest(BaseModel):
         value = value.strip()
         return value or None
 
+    @field_validator("published_period", mode="before")
+    @classmethod
+    def normalize_published_period(cls, value: str | int | None) -> str | int | None:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            value = " ".join(value.strip().lower().split())
+            return value or None
+        return value
+
     @field_validator("limit", mode="before")
     @classmethod
-    def normalize_limit(cls, value: int | str | None) -> int:
+    def normalize_limit(cls, value: int | str | None) -> int | None:
         if value is None:
             return 10
+        if isinstance(value, str) and value.strip().lower() in {"all", "all_pages", "все"}:
+            return None
         limit = int(value)
         return max(limit, 10)
 

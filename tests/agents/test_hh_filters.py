@@ -7,10 +7,47 @@ from src.agents.hh.filters import build_clean_results_url, build_search_url
 
 @pytest.mark.parametrize(
     ("raw_limit", "expected_limit"),
-    [(None, 10), (1, 10), (9, 10), (10, 10), (50, 50), (100, 100), (101, 101), (1000, 1000)],
+    [
+        (None, 10),
+        ("all", None),
+        ("all_pages", None),
+        ("все", None),
+        (1, 10),
+        (9, 10),
+        (10, 10),
+        (50, 50),
+        (100, 100),
+        (101, 101),
+        (1000, 1000),
+    ],
 )
-def test_hh_search_request_normalizes_limit(raw_limit: int | None, expected_limit: int) -> None:
+def test_hh_search_request_normalizes_limit(
+    raw_limit: int | str | None, expected_limit: int | None
+) -> None:
     assert HhSearchRequest(query="python", limit=raw_limit).limit == expected_limit
+
+
+@pytest.mark.parametrize(
+    ("raw_period", "expected_period"),
+    [
+        (None, None),
+        ("all_time", "all_time"),
+        ("за всё время", "за всё время"),
+        ("  WEEK  ", "week"),
+        ("За   Три Дня", "за три дня"),
+        ("DAY", "day"),
+        (7, 7),
+        (3, 3),
+        (1, 1),
+    ],
+)
+def test_hh_search_request_normalizes_published_period(
+    raw_period: int | str | None, expected_period: int | str | None
+) -> None:
+    assert (
+        HhSearchRequest(query="python", published_period=raw_period).published_period
+        == expected_period
+    )
 
 
 def test_hh_search_url_omits_filters_when_request_does_not_set_them() -> None:
@@ -23,6 +60,7 @@ def test_hh_search_url_omits_filters_when_request_does_not_set_them() -> None:
     assert "area=" not in url
     assert "experience=" not in url
     assert "schedule=" not in url
+    assert "period=" not in url
     assert warnings == []
 
 
@@ -107,4 +145,66 @@ def test_hh_clean_results_url_keeps_explicit_remote_and_experience() -> None:
         url
         == "https://hh.ru/search/vacancy?text=python&order_by=publication_time&schedule=remote&experience=between1And3"
     )
+    assert warnings == []
+
+
+def test_hh_search_url_applies_week_published_period() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(HhSearchRequest(query="python", published_period="week"), warnings)
+
+    assert "period=7" in url
+    assert warnings == []
+
+
+def test_hh_search_url_applies_three_days_published_period() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(HhSearchRequest(query="python", published_period="three_days"), warnings)
+
+    assert "period=3" in url
+    assert warnings == []
+
+
+def test_hh_search_url_applies_day_published_period() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(HhSearchRequest(query="python", published_period="day"), warnings)
+
+    assert "period=1" in url
+    assert warnings == []
+
+
+def test_hh_search_url_ignores_unsupported_published_period_with_warning() -> None:
+    warnings: list[str] = []
+
+    url = build_search_url(HhSearchRequest(query="python", published_period="month"), warnings)
+
+    assert "period=" not in url
+    assert warnings == ["Период публикации не применен: month."]
+
+
+def test_hh_clean_results_url_removes_old_period_when_period_is_not_explicit() -> None:
+    warnings: list[str] = []
+
+    url = build_clean_results_url(
+        "https://hh.ru/search/vacancy?text=python&period=7",
+        HhSearchRequest(query="python"),
+        warnings,
+    )
+
+    assert url == "https://hh.ru/search/vacancy?text=python&order_by=publication_time"
+    assert warnings == []
+
+
+def test_hh_clean_results_url_replaces_old_period_when_period_is_explicit() -> None:
+    warnings: list[str] = []
+
+    url = build_clean_results_url(
+        "https://hh.ru/search/vacancy?text=python&period=7",
+        HhSearchRequest(query="python", published_period=1),
+        warnings,
+    )
+
+    assert url == "https://hh.ru/search/vacancy?text=python&order_by=publication_time&period=1"
     assert warnings == []
