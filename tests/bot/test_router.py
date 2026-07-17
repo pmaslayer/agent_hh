@@ -16,9 +16,13 @@ class FakeMessage:
 
     def __init__(self) -> None:
         self.answers: list[str] = []
+        self.documents: list[object] = []
 
     async def answer(self, text: str) -> None:
         self.answers.append(text)
+
+    async def answer_document(self, document: object) -> None:
+        self.documents.append(document)
 
 
 class FakeBot:
@@ -60,6 +64,8 @@ async def test_handle_help_answers_with_bot_summary() -> None:
     await handle_help(message)  # type: ignore[arg-type]
 
     assert message.answers == [HELP_TEXT]
+    assert "respond_hh_vacancies_from_file" in HELP_TEXT
+    assert "2026.07.18_00-18_python_разработчик.md" in HELP_TEXT
 
 
 @pytest.mark.asyncio
@@ -90,3 +96,43 @@ async def test_handle_text_answers_clear_message_when_agent_times_out() -> None:
         "Модель не успела ответить за отведённое время. Попробуйте короче сформулировать запрос "
         "или повторите позже."
     ]
+
+
+class AttachmentReplyService:
+    async def answer(self, request: object) -> SimpleNamespace:
+        from pathlib import Path
+
+        from src.agents.schemas import AgentAttachment
+
+        return SimpleNamespace(
+            text="Ответ",
+            attachments=[AgentAttachment(path=Path("vacancy/report.md"), filename="report.md")],
+        )
+
+
+class FailingDocumentMessage(FakeTextMessage):
+    async def answer_document(self, document: object) -> None:
+        raise RuntimeError("telegram document failed")
+
+
+@pytest.mark.asyncio
+async def test_handle_text_sends_attachment_after_text() -> None:
+    message = FakeTextMessage()
+
+    await handle_text(message, AttachmentReplyService(), FakeSettings())  # type: ignore[arg-type]
+
+    assert message.answers == ["Ответ"]
+    assert len(message.documents) == 1
+
+
+@pytest.mark.asyncio
+async def test_handle_text_logs_document_send_error(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    message = FailingDocumentMessage()
+
+    with caplog.at_level("ERROR", logger="src.bot.router"):
+        await handle_text(message, AttachmentReplyService(), FakeSettings())  # type: ignore[arg-type]
+
+    assert message.answers == ["Ответ"]
+    assert "Не удалось отправить Telegram-документ" in caplog.text

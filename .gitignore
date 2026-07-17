@@ -19,3 +19,4 @@ tmppytest-agent-hh/
 tmp-*.log
 .codex-*-trace*.json
 .pytest_tmp/
+vacancy/

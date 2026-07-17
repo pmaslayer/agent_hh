@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from src.agents.hh import HhSearchRequest, search_hh_vacancies
+from src.agents.hh import HhSearchRequest, respond_hh_vacancies_from_file, search_hh_vacancies
 
 from tests.agents.hh_helpers import FakePage, make_settings
 
@@ -58,7 +58,7 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         ),
     )
 
-    assert "Найдено вакансий: 2" in result
+    assert result == "Готово: найдено вакансий: 2. Отчёт приложен Markdown-файлом."
     assert created["config"].headless is True
     assert created["config"].hh_timeout_ms == 31_000
     assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
@@ -130,3 +130,172 @@ async def test_search_hh_vacancies_passes_published_period() -> None:
 
     assert result == "done"
     assert workflow.request == HhSearchRequest(query="python", published_period="day")
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
+    class DetailedWorkflow:
+        async def run_detailed(self, request: HhSearchRequest) -> Any:
+            from src.agents.hh.models import HhSearchResult, HhVacancy
+
+            return HhSearchResult(
+                request=request,
+                text="Найдено вакансий: 1",
+                vacancies=[
+                    HhVacancy(
+                        title="Python Developer",
+                        company="ООО Рога",
+                        url="https://hh.ru/vacancy/1",
+                    )
+                ],
+                stop_reason="Достигнут лимит.",
+            )
+
+        async def run(self, request: HhSearchRequest) -> str:
+            return "Найдено вакансий: 1"
+
+    settings = make_settings(HH_VACANCY_STORAGE_DIR=str(tmp_path / "vacancy"))
+    result = await search_hh_vacancies(
+        "python разработчик",
+        workflow=DetailedWorkflow(),  # type: ignore[arg-type]
+        settings=settings,
+    )
+
+    files = list((tmp_path / "vacancy").glob("*.md"))
+    assert result == "Готово: найдено вакансий: 1. Отчёт приложен Markdown-файлом."
+    assert len(files) == 1
+    assert "python_разработчик" in files[0].name
+    assert "Python Developer" in files[0].read_text(encoding="utf-8")
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_does_not_save_empty_report(tmp_path) -> None:
+    class EmptyWorkflow:
+        async def run_detailed(self, request: HhSearchRequest) -> Any:
+            from src.agents.hh.models import HhSearchResult
+
+            return HhSearchResult(
+                request=request,
+                text="Вакансии на HH.ru не найдены.",
+                vacancies=[],
+            )
+
+        async def run(self, request: HhSearchRequest) -> str:
+            return "Вакансии на HH.ru не найдены."
+
+    settings = make_settings(HH_VACANCY_STORAGE_DIR=str(tmp_path / "vacancy"))
+
+    result = await search_hh_vacancies(
+        "python",
+        workflow=EmptyWorkflow(),  # type: ignore[arg-type]
+        settings=settings,
+    )
+
+    assert result == "Вакансии на HH.ru не найдены."
+    assert not (tmp_path / "vacancy").exists()
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_logs_storage_error(
+    tmp_path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    class DetailedWorkflow:
+        async def run_detailed(self, request: HhSearchRequest) -> Any:
+            from src.agents.hh.models import HhSearchResult, HhVacancy
+
+            return HhSearchResult(
+                request=request,
+                text="Найдено вакансий: 1",
+                vacancies=[HhVacancy(title="Python", url="https://hh.ru/vacancy/1")],
+            )
+
+        async def run(self, request: HhSearchRequest) -> str:
+            return "Найдено вакансий: 1"
+
+    blocking_file = tmp_path / "vacancy"
+    blocking_file.write_text("not a directory", encoding="utf-8")
+    settings = make_settings(HH_VACANCY_STORAGE_DIR=str(blocking_file))
+
+    with caplog.at_level("ERROR", logger="src.agents.hh.tool"):
+        result = await search_hh_vacancies(
+            "python",
+            workflow=DetailedWorkflow(),  # type: ignore[arg-type]
+            settings=settings,
+        )
+
+    assert result == "Найдено вакансий: 1"
+    assert "Не удалось сохранить Markdown-отчёт HH-вакансий" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_respond_hh_vacancies_from_file_finds_report_name_in_storage(tmp_path) -> None:
+    class FakeWorkflow:
+        def __init__(self) -> None:
+            self.report_path: str | None = None
+
+        async def run(self, report_path: str) -> str:
+            self.report_path = report_path
+            return "done"
+
+    storage_dir = tmp_path / "vacancy"
+    storage_dir.mkdir()
+    report = storage_dir / "2026.07.18_00-18_python_developer.md"
+    report.write_text("- URL: https://hh.ru/vacancy/1", encoding="utf-8")
+    workflow = FakeWorkflow()
+
+    result = await respond_hh_vacancies_from_file(
+        report.name,
+        workflow=workflow,  # type: ignore[arg-type]
+        settings=make_settings(HH_VACANCY_STORAGE_DIR=str(storage_dir)),
+    )
+
+    assert result == "done"
+    assert workflow.report_path == str(report)
+
+
+@pytest.mark.asyncio
+async def test_respond_hh_vacancies_from_file_adds_md_for_storage_name(tmp_path) -> None:
+    class FakeWorkflow:
+        def __init__(self) -> None:
+            self.report_path: str | None = None
+
+        async def run(self, report_path: str) -> str:
+            self.report_path = report_path
+            return "done"
+
+    storage_dir = tmp_path / "vacancy"
+    storage_dir.mkdir()
+    report = storage_dir / "report.md"
+    report.write_text("- URL: https://hh.ru/vacancy/1", encoding="utf-8")
+    workflow = FakeWorkflow()
+
+    result = await respond_hh_vacancies_from_file(
+        "report",
+        workflow=workflow,  # type: ignore[arg-type]
+        settings=make_settings(HH_VACANCY_STORAGE_DIR=str(storage_dir)),
+    )
+
+    assert result == "done"
+    assert workflow.report_path == str(report)
+
+
+@pytest.mark.asyncio
+async def test_respond_hh_vacancies_from_file_reports_checked_paths(tmp_path) -> None:
+    class FakeWorkflow:
+        async def run(self, report_path: str) -> str:
+            return "should not run"
+
+    storage_dir = tmp_path / "vacancy"
+
+    result = await respond_hh_vacancies_from_file(
+        "missing",
+        workflow=FakeWorkflow(),  # type: ignore[arg-type]
+        settings=make_settings(HH_VACANCY_STORAGE_DIR=str(storage_dir)),
+    )
+
+    assert "Markdown-отчёт HH не найден" in result
+    assert "missing" in result
+    assert "missing.md" in result
+    assert str(storage_dir / "missing") in result
+    assert str(storage_dir / "missing.md") in result

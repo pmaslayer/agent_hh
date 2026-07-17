@@ -29,6 +29,7 @@ def test_agent_does_not_register_browser_tools_by_default() -> None:
 
     assert "use_browser" not in tools
     assert "search_hh_vacancies" not in tools
+    assert "respond_hh_vacancies_from_file" not in tools
 
 
 def test_agent_registers_browser_tool_and_hh_output_when_enabled() -> None:
@@ -40,7 +41,9 @@ def test_agent_registers_browser_tool_and_hh_output_when_enabled() -> None:
 
     assert "use_browser" in tools
     assert "search_hh_vacancies" not in tools
+    assert "respond_hh_vacancies_from_file" not in tools
     assert "search_hh_vacancies" in output_tools
+    assert "respond_hh_vacancies_from_file" in output_tools
 
 
 class FakeBodyLocator:

@@ -7,13 +7,18 @@ from typing import Any, Protocol
 from pydantic_ai import ModelHTTPError, ModelMessagesTypeAdapter
 from pydantic_core import to_jsonable_python
 
+from src.agents.artifacts import (
+    begin_attachment_collection,
+    end_attachment_collection,
+    get_current_attachments,
+)
 from src.agents.exceptions import AgentReplyError
 from src.agents.schemas import AgentDependencies, AgentReply, AgentRequest
 from src.common import TelegramUserData
 
 logger = logging.getLogger(__name__)
 
-HH_VACANCY_TOOL_NAME = "search_hh_vacancies"
+HH_VACANCY_TOOL_NAMES = {"search_hh_vacancies", "respond_hh_vacancies_from_file"}
 HH_VACANCY_REPORT_HEADER = (
     "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439:"
 )
@@ -38,7 +43,7 @@ def _extract_hh_vacancy_tool_content(part: object) -> str | None:
         return None
     if part.get("part_kind") != "tool-return":
         return None
-    if part.get("tool_name") != HH_VACANCY_TOOL_NAME:
+    if part.get("tool_name") not in HH_VACANCY_TOOL_NAMES:
         return None
     if part.get("outcome", "success") != "success":
         return None
@@ -51,7 +56,9 @@ def _extract_hh_vacancy_tool_content(part: object) -> str | None:
     else:
         return None
 
-    if HH_VACANCY_REPORT_HEADER not in text or "https://hh.ru/vacancy/" not in text:
+    is_search_report = HH_VACANCY_REPORT_HEADER in text and "https://hh.ru/vacancy/" in text
+    is_response_report = "обработка откликов HH.ru завершена" in text
+    if not is_search_report and not is_response_report:
         return None
     return text
 
@@ -128,12 +135,14 @@ class AgentReplyService:
                 first_name=request.user.first_name if request.user else None,
             )
 
+            attachment_token = begin_attachment_collection()
             try:
                 result = await self._agent.run(
                     request.text,
                     deps=deps,
                     message_history=message_history,
                 )
+                attachments = get_current_attachments()
             except ModelHTTPError as exc:
                 logger.error(
                     "Ошибка API провайдера модели: status_code=%s model_name=%s body=%r",
@@ -145,6 +154,8 @@ class AgentReplyService:
                 raise AgentReplyError("Не удалось получить ответ от модели.") from exc
             except Exception as exc:  # noqa: BLE001
                 raise AgentReplyError("Не удалось получить ответ от модели.") from exc
+            finally:
+                end_attachment_collection(attachment_token)
 
             history_json = self._serialize_history(result.all_messages())
             hh_tool_reply = _find_latest_hh_vacancy_tool_result(history_json)
@@ -161,7 +172,7 @@ class AgentReplyService:
                 reply_text = hh_tool_reply
             if not reply_text:
                 reply_text = "Модель вернула пустой ответ. Попробуйте переформулировать вопрос."
-            return AgentReply(text=reply_text, history_json=history_json)
+            return AgentReply(text=reply_text, attachments=attachments, history_json=history_json)
 
     async def reset(self, chat_id: int) -> None:
         lock = self._lock_for(chat_id)

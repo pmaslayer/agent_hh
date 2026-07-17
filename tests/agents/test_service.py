@@ -275,3 +275,44 @@ async def test_agent_reply_service_answers_busy_when_chat_is_locked() -> None:
     assert "предыдущее сообщение" in reply.text
     first.cancel()
     await asyncio.gather(first, return_exceptions=True)
+
+
+class AttachmentAgent:
+    async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
+        from pathlib import Path
+
+        from src.agents.artifacts import add_attachment
+
+        add_attachment(Path("vacancy/report.md"), filename="report.md")
+        return FakeResult(output="Ответ с файлом")
+
+
+@pytest.mark.asyncio
+async def test_agent_reply_service_returns_collected_attachments() -> None:
+    service = AgentReplyService(
+        agent=AttachmentAgent(),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Найди вакансии"))
+
+    assert reply.text == "Ответ с файлом"
+    assert len(reply.attachments) == 1
+    assert str(reply.attachments[0].path).endswith("vacancy\\report.md") or str(
+        reply.attachments[0].path
+    ).endswith("vacancy/report.md")
+    assert reply.attachments[0].filename == "report.md"
+
+
+@pytest.mark.asyncio
+async def test_agent_reply_service_regular_answer_has_no_attachments() -> None:
+    service = AgentReplyService(
+        agent=FakeAgent(),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Привет"))
+
+    assert reply.attachments == []

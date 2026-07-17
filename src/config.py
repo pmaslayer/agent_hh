@@ -103,6 +103,10 @@ class Settings(BaseSettings):
         default="logs/hh-debug",
         validation_alias="HH_PARSE_DEBUG_DIR",
     )
+    hh_vacancy_storage_dir: str = Field(
+        default="vacancy",
+        validation_alias="HH_VACANCY_STORAGE_DIR",
+    )
     hh_human_scroll_enabled: bool = Field(
         default=True,
         validation_alias="HH_HUMAN_SCROLL_ENABLED",
@@ -309,6 +313,10 @@ class Settings(BaseSettings):
     @property
     def hh_parse_debug_path(self) -> Path:
         return resolve_project_path(self.hh_parse_debug_dir)
+
+    @property
+    def hh_vacancy_storage_path(self) -> Path:
+        return resolve_project_path(self.hh_vacancy_storage_dir)
 
     @property
     def effective_hh_search_timeout_ms(self) -> int:

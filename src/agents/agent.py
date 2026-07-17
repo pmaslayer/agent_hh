@@ -7,6 +7,7 @@ from pydantic_ai.profiles.openai import OpenAIModelProfile
 from pydantic_ai.providers.openai import OpenAIProvider
 
 from src.agents.browser import BrowserTaskRunner
+from src.agents.hh import respond_hh_vacancies_from_file as run_hh_response
 from src.agents.hh import search_hh_vacancies as run_hh_search
 from src.agents.schemas import AgentDependencies
 from src.config import Settings
@@ -21,6 +22,15 @@ AGENT_INSTRUCTIONS = """
 Если пользователь просит найти вакансии на hh.ru, заверши ответ через search_hh_vacancies.
 Это финальный способ вернуть пользователю список вакансий: не пересказывай и не дополняй результат
 после выполнения search_hh_vacancies.
+
+Если пользователь просит откликнуться на вакансии из уже созданного markdown-файла HH,
+заверши ответ через respond_hh_vacancies_from_file.
+Используй этот инструмент, когда пользователь дал полный путь,
+относительный путь или просто имя markdown-отчёта,
+наприме `vacancy/2026.07.17_19-19_python.md` или `2026.07.18_00-18_python_разработчик.md`.
+Не требуй полный путь вручную: если дано только имя файла, инструмент сам проверит папку `vacancy/`.
+Не используй его для поиска вакансий и не пытайся выбирать резюме,
+писать сопроводительные письма или проходить дополнительные формы.
 
 Для search_hh_vacancies заполняй необязательные параметры только при явной просьбе пользователя:
 - area только при явном регионе, например "в Москве" или "по России".
@@ -90,6 +100,10 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                 settings=settings,
             )
 
+        async def respond_hh_vacancies_from_file(report_path: str) -> str:
+            """Откликнуться на вакансии HH.ru из сохраненного markdown-отчета."""
+            return await run_hh_response(report_path, settings=settings)
+
         output_type = [
             str,
             ToolOutput(
@@ -107,6 +121,20 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                     '"week" или "all_time". Для просьбы найти все '
                     "вакансии "
                     'или пройти до конца выдачи передавай limit="all".'
+                ),
+            ),
+            ToolOutput(
+                respond_hh_vacancies_from_file,
+                name="respond_hh_vacancies_from_file",
+                description=(
+                    "Откликается на вакансии HH.ru из уже сохранённого markdown-файла отчёта. "
+                    "Используй, когда пользователь просит откликнуться по готовому "
+                    "`.md` файлу и передал полный путь, "
+                    "относительный путь или имя файла из `vacancy/`. "
+                    "Инструмент безопасно пропускает вакансии, "
+                    "где HH просит выбрать резюме, "
+                    "написать письмо, "
+                    "пройти тест, ответить на вопросы или заполнить форму."
                 ),
             ),
         ]

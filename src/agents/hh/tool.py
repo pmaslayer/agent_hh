@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import logging
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from src.agents.artifacts import add_attachment
 from src.agents.hh.debug import (
     HhDebugRun,
     create_debug_run,
@@ -15,6 +18,7 @@ from src.agents.hh.models import (
     HhBrowserRunner,
     HhCollectionPolicy,
     HhSearchRequest,
+    HhSearchResult,
     HhVacancy,
     HhWorkflow,
 )
@@ -33,9 +37,13 @@ from src.agents.hh.page import (
     wait_like_user,
 )
 from src.agents.hh.parser import extract_vacancies, render_report
+from src.agents.hh.response import HhVacancyResponseWorkflow
+from src.agents.hh.storage import HhVacancyReportStorage
 from src.agents.hh.utils import deduplicate_by_url
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
 from src.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class HhSearchWorkflow:
@@ -55,22 +63,44 @@ class HhSearchWorkflow:
         self._collection_policy = collection_policy or HhCollectionPolicy()
 
     async def run(self, request: HhSearchRequest) -> str:
+        return (await self.run_detailed(request)).text
+
+    async def run_detailed(self, request: HhSearchRequest) -> HhSearchResult:
+        started_at = datetime.now().astimezone()
         try:
             return await self._browser_runner.run_with_hh_page(
-                lambda page: self.run_on_page(page, request)
+                lambda page: self.run_on_page_detailed(page, request, started_at=started_at)
             )
         except PlaywrightUnavailableError:
-            return (
-                "Поиск на HH.ru недоступен: пакет Playwright не установлен. "
-                "Установите зависимости и выполните `python -m playwright install chromium`."
+            return HhSearchResult(
+                request=request,
+                text=(
+                    "Поиск на HH.ru недоступен: пакет Playwright не установлен. "
+                    "Установите зависимости и выполните `python -m playwright install chromium`."
+                ),
+                started_at=started_at,
             )
         except Exception as exc:  # noqa: BLE001
-            return f"Не удалось выполнить поиск на HH.ru: {exc}"
+            return HhSearchResult(
+                request=request,
+                text=f"Не удалось выполнить поиск на HH.ru: {exc}",
+                started_at=started_at,
+            )
 
     async def run_on_page(self, page: Any, request: HhSearchRequest) -> str:
+        return (await self.run_on_page_detailed(page, request)).text
+
+    async def run_on_page_detailed(
+        self,
+        page: Any,
+        request: HhSearchRequest,
+        *,
+        started_at: datetime | None = None,
+    ) -> HhSearchResult:
         warnings: list[str] = []
         url = build_search_url(request, warnings)
         limit = request.limit
+        started_at = started_at or datetime.now().astimezone()
 
         debug_run = await self._create_debug_run(request, url, limit)
 
@@ -89,10 +119,10 @@ class HhSearchWorkflow:
                 url,
             )
             if search_message is not None:
-                return search_message
+                return self._message_result(request, search_message, warnings, started_at)
             manual_check_message = await self._wait_for_manual_check(page)
             if manual_check_message is not None:
-                return manual_check_message
+                return self._message_result(request, manual_check_message, warnings, started_at)
             clean_url = build_clean_results_url(str(getattr(page, "url", "")), request, warnings)
             if clean_url != str(getattr(page, "url", "")):
                 await page.goto(
@@ -102,7 +132,7 @@ class HhSearchWorkflow:
                 )
                 manual_check_message = await self._wait_for_manual_check(page)
                 if manual_check_message is not None:
-                    return manual_check_message
+                    return self._message_result(request, manual_check_message, warnings, started_at)
         while current_page_loaded or next_url:
             if next_url is not None:
                 if next_url in visited_urls:
@@ -116,7 +146,7 @@ class HhSearchWorkflow:
                 )
                 manual_check_message = await self._wait_for_manual_check(page)
                 if manual_check_message is not None:
-                    return manual_check_message
+                    return self._message_result(request, manual_check_message, warnings, started_at)
                 visited_urls.add(next_url)
                 next_url = None
             else:
@@ -130,11 +160,11 @@ class HhSearchWorkflow:
 
             manual_check_message = await self._wait_for_manual_check(page)
             if manual_check_message is not None:
-                return manual_check_message
+                return self._message_result(request, manual_check_message, warnings, started_at)
 
             page_text = await get_body_text(page)
             if requires_manual_login(page.url, page_text):
-                return LOGIN_HINT
+                return self._message_result(request, LOGIN_HINT, warnings, started_at)
 
             await wait_before_first_scroll(page, self._collection_policy)
             await load_more_vacancy_cards(page, self._collection_policy)
@@ -168,7 +198,29 @@ class HhSearchWorkflow:
 
             await wait_like_user(page, self._collection_policy)
 
-        return render_report(vacancies, warnings, stop_reason=stop_reason)
+        report = render_report(vacancies, warnings, stop_reason=stop_reason)
+        return HhSearchResult(
+            request=request,
+            text=report,
+            vacancies=vacancies,
+            warnings=warnings,
+            stop_reason=stop_reason,
+            started_at=started_at,
+        )
+
+    def _message_result(
+        self,
+        request: HhSearchRequest,
+        message: str,
+        warnings: list[str],
+        started_at: datetime,
+    ) -> HhSearchResult:
+        return HhSearchResult(
+            request=request,
+            text=message,
+            warnings=warnings,
+            started_at=started_at,
+        )
 
     async def _wait_for_manual_check(self, page: Any) -> str | None:
         return await wait_for_manual_check_resolution(page, self._collection_policy)
@@ -281,4 +333,79 @@ async def search_hh_vacancies(
             parse_debug_dir=settings.hh_parse_debug_path,
             collection_policy=_collection_policy_from_settings(settings),
         )
-    return await workflow.run(request)
+
+    if hasattr(workflow, "run_detailed"):
+        result = await workflow.run_detailed(request)  # type: ignore[attr-defined]
+    else:
+        text = await workflow.run(request)
+        result = HhSearchResult(request=request, text=text)
+
+    if settings is not None and result.vacancies:
+        try:
+            storage = HhVacancyReportStorage(settings.hh_vacancy_storage_path)
+            path = storage.save(result)
+        except Exception:  # noqa: BLE001
+            logger.exception("Не удалось сохранить Markdown-отчёт HH-вакансий.")
+        else:
+            if path is not None:
+                add_attachment(path, filename=path.name)
+                return _format_markdown_attachment_reply(len(result.vacancies))
+
+    return result.text
+
+
+async def respond_hh_vacancies_from_file(
+    report_path: str,
+    *,
+    workflow: HhVacancyResponseWorkflow | None = None,
+    settings: Settings | None = None,
+) -> str:
+    """Откликнуться на вакансии HH.ru из сохранённого markdown-отчёта."""
+    if settings is not None:
+        try:
+            report_path = str(
+                _resolve_hh_report_path(
+                    report_path,
+                    storage_path=settings.hh_vacancy_storage_path,
+                )
+            )
+        except ValueError as exc:
+            return str(exc)
+    if workflow is None:
+        if settings is None:
+            raise RuntimeError("Для запуска HH workflow нужны настройки приложения.")
+        browser_service = PlaywrightBrowserService(BrowserRuntimeConfig.from_settings(settings))
+        workflow = HhVacancyResponseWorkflow(
+            browser_runner=browser_service,
+            response_debug_enabled=settings.hh_parse_debug_enabled,
+            response_debug_dir=settings.hh_parse_debug_path,
+        )
+    return await workflow.run(report_path)
+
+
+def _resolve_hh_report_path(report_path: str, *, storage_path: Path) -> Path:
+    raw_path = Path(report_path).expanduser()
+    candidates: list[Path] = []
+
+    def add_candidate(path: Path) -> None:
+        if path not in candidates:
+            candidates.append(path)
+
+    add_candidate(raw_path)
+    if raw_path.suffix == "":
+        add_candidate(raw_path.with_suffix(".md"))
+    if raw_path.name == str(raw_path):
+        add_candidate(storage_path / raw_path)
+        if raw_path.suffix == "":
+            add_candidate(storage_path / raw_path.with_suffix(".md"))
+
+    for candidate in candidates:
+        if candidate.exists() and candidate.is_file():
+            return candidate
+
+    checked = "\n".join(f"- {candidate}" for candidate in candidates)
+    raise ValueError(f"Markdown-отчёт HH не найден. Проверенные пути:\n{checked}")
+
+
+def _format_markdown_attachment_reply(vacancy_count: int) -> str:
+    return f"Готово: найдено вакансий: {vacancy_count}. Отчёт приложен Markdown-файлом."

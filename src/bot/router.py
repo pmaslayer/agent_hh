@@ -5,7 +5,7 @@ import logging
 from aiogram import F, Router
 from aiogram.enums import ChatAction
 from aiogram.filters import Command, CommandStart
-from aiogram.types import Message
+from aiogram.types import FSInputFile, Message
 
 from src.agents import AgentReplyError, AgentReplyService, AgentReplyTimeoutError, AgentRequest
 from src.bot.utils import answer_long_rich_message
@@ -40,8 +40,19 @@ HELP_TEXT = (
     '- limit - количество результатов. Минимум 10. Если попросить "все вакансии", '
     "бот пройдет выдачу до конца.\n"
     "\n"
-    "Пример:\n"
-    "Найди на hh.ru 10 удалённых вакансий Python developer в Москве с опытом 1-3 года за неделю."
+    "Пример поиска:\n"
+    "Найди на hh.ru 10 удалённых вакансий Python developer в Москве с опытом 1-3 года за неделю.\n"
+    "\n"
+    "Отклики по готовому отчёту:\n"
+    "После поиска бот прикладывает markdown-файл. "
+    "Можно попросить откликнуться по полному пути, "
+    "относительному пути или просто по имени файла из папки vacancy/.\n"
+    "Инструмент respond_hh_vacancies_from_file пропускает вакансии, "
+    "где HH просит выбрать резюме, написать письмо, "
+    "пройти тест или ответить на вопросы.\n"
+    "\n"
+    "Пример отклика:\n"
+    "Откликнись по отчёту 2026.07.18_00-18_python_разработчик.md"
 )
 
 
@@ -110,6 +121,13 @@ async def handle_text(
         reply.text,
         chunk_size=settings.telegram_message_chunk_size,
     )
+    for attachment in getattr(reply, "attachments", []):
+        try:
+            await message.answer_document(
+                FSInputFile(attachment.path, filename=attachment.filename or attachment.path.name)
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("Не удалось отправить Telegram-документ: %s", attachment.path)
 
 
 @router.message()

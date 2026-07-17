@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -76,6 +77,15 @@ class HhVacancy(BaseModel):
     @classmethod
     def normalize_url(cls, value: str) -> str:
         return vacancy_url_key(value)
+
+
+class HhSearchResult(BaseModel):
+    request: HhSearchRequest
+    text: str
+    vacancies: list[HhVacancy] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    stop_reason: str | None = None
+    started_at: datetime | None = None
 
 
 class HhCollectionPolicy(BaseModel):
