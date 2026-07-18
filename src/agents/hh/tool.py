@@ -37,6 +37,7 @@ from src.agents.hh.page import (
     wait_like_user,
 )
 from src.agents.hh.parser import extract_vacancies, render_report
+from src.agents.hh.policy import collection_policy_from_settings
 from src.agents.hh.response import HhVacancyResponseWorkflow
 from src.agents.hh.storage import HhVacancyReportStorage
 from src.agents.hh.utils import deduplicate_by_url
@@ -276,31 +277,6 @@ class HhSearchWorkflow:
         )
 
 
-def _collection_policy_from_settings(settings: Settings) -> HhCollectionPolicy:
-    return HhCollectionPolicy(
-        human_scroll_enabled=settings.hh_human_scroll_enabled,
-        use_ui_search=settings.hh_use_ui_search,
-        click_next_page=settings.hh_click_next_page,
-        manual_check_enabled=settings.hh_manual_check_enabled,
-        manual_check_visible_browser=not settings.browser_headless,
-        manual_check_timeout_ms=settings.hh_manual_check_timeout_ms,
-        manual_check_poll_ms=settings.hh_manual_check_poll_ms,
-        delay_min_ms=settings.hh_human_delay_min_ms,
-        delay_max_ms=settings.hh_human_delay_max_ms,
-        results_first_scroll_delay_min_ms=settings.hh_results_first_scroll_delay_min_ms,
-        results_first_scroll_delay_max_ms=settings.hh_results_first_scroll_delay_max_ms,
-        mid_page_pause_chance=settings.hh_mid_page_pause_chance,
-        mid_page_delay_min_ms=settings.hh_mid_page_delay_min_ms,
-        mid_page_delay_max_ms=settings.hh_mid_page_delay_max_ms,
-        page_dwell_chance=settings.hh_page_dwell_chance,
-        page_dwell_delay_min_ms=settings.hh_page_dwell_delay_min_ms,
-        page_dwell_delay_max_ms=settings.hh_page_dwell_delay_max_ms,
-        reverse_scroll_chance=settings.hh_reverse_scroll_chance,
-        scroll_step_min_px=settings.hh_scroll_step_min_px,
-        scroll_step_max_px=settings.hh_scroll_step_max_px,
-    )
-
-
 async def search_hh_vacancies(
     query: str,
     area: str | None = None,
@@ -331,7 +307,7 @@ async def search_hh_vacancies(
             browser_runner=browser_service,
             parse_debug_enabled=settings.hh_parse_debug_enabled,
             parse_debug_dir=settings.hh_parse_debug_path,
-            collection_policy=_collection_policy_from_settings(settings),
+            collection_policy=collection_policy_from_settings(settings),
         )
 
     if hasattr(workflow, "run_detailed"):
@@ -379,6 +355,7 @@ async def respond_hh_vacancies_from_file(
             browser_runner=browser_service,
             response_debug_enabled=settings.hh_parse_debug_enabled,
             response_debug_dir=settings.hh_parse_debug_path,
+            collection_policy=collection_policy_from_settings(settings),
         )
     return await workflow.run(report_path)
 

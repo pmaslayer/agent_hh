@@ -7,13 +7,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
-from src.agents.hh.models import HhBrowserRunner
+from src.agents.hh.models import HhBrowserRunner, HhCollectionPolicy
 from src.agents.hh.page import (
     LOGIN_HINT,
     get_body_text,
     get_page_content,
-    requires_manual_check,
     requires_manual_login,
+    wait_for_manual_check_resolution,
+    wait_like_user,
+)
+from src.agents.hh.policy import (
+    click_visible_locator,
+    find_visible_locator_by_role,
+    find_visible_locator_by_selectors,
+    find_visible_locator_by_text,
 )
 from src.agents.hh.response_debug import save_hh_response_debug_artifact
 from src.agents.hh.utils import vacancy_url_key
@@ -64,6 +71,10 @@ _RESPONSE_BUTTON_NOT_FOUND_REASON = (
     "\u043a\u043d\u043e\u043f\u043a\u0430 \u043e\u0442\u043a\u043b\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430 "
     "\u043f\u043e\u0441\u043b\u0435 \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b"
 )
+_VISIBLE_RESPONSE_BUTTON_NOT_FOUND_REASON = (
+    "\u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u0432\u0438\u0434\u0438\u043c\u044b\u0439 \u043a\u043b\u0438\u043a\u0430\u0431\u0435\u043b\u044c\u043d\u044b\u0439 "
+    "\u044d\u043a\u0437\u0435\u043c\u043f\u043b\u044f\u0440 \u043a\u043d\u043e\u043f\u043a\u0438 \u043e\u0442\u043a\u043b\u0438\u043a\u0430"
+)
 
 
 @dataclass(frozen=True)
@@ -100,10 +111,12 @@ class HhVacancyResponseWorkflow:
         browser_runner: HhBrowserRunner,
         response_debug_enabled: bool = False,
         response_debug_dir: Path | None = None,
+        collection_policy: HhCollectionPolicy | None = None,
     ) -> None:
         self._browser_runner = browser_runner
         self._response_debug_enabled = response_debug_enabled
         self._response_debug_dir = response_debug_dir
+        self._collection_policy = collection_policy or HhCollectionPolicy()
 
     async def run(self, report_path: str) -> str:
         try:
@@ -132,6 +145,7 @@ class HhVacancyResponseWorkflow:
                     page,
                     url,
                     timeout_ms=self._browser_runner.hh_timeout_ms,
+                    collection_policy=self._collection_policy,
                 )
             except HhResponseStop as exc:
                 result.stop_reason = str(exc)
@@ -196,10 +210,17 @@ def extract_hh_vacancy_urls_from_markdown(report_path: str) -> list[str]:
     return urls
 
 
-async def respond_to_hh_vacancy_on_page(page: Any, url: str, *, timeout_ms: int) -> HhResponseItem:
+async def respond_to_hh_vacancy_on_page(
+    page: Any,
+    url: str,
+    *,
+    timeout_ms: int,
+    collection_policy: HhCollectionPolicy | None = None,
+) -> HhResponseItem:
+    collection_policy = collection_policy or HhCollectionPolicy()
     await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
     await _wait_for_load_state(page, timeout_ms)
-    await _raise_if_manual_stop_needed(page)
+    await _raise_if_manual_stop_needed(page, collection_policy)
 
     before_text = await _normalized_body_text(page)
     if _contains_any(before_text, _SUCCESS_MARKERS):
@@ -211,14 +232,19 @@ async def respond_to_hh_vacancy_on_page(page: Any, url: str, *, timeout_ms: int)
     if _contains_any(before_text, _MANUAL_FORM_MARKERS):
         return HhResponseItem(url, "skipped", _MANUAL_STEP_REASON)
 
-    locator = await _find_response_locator_with_waits(page, timeout_ms)
+    locator = await _find_response_locator_with_waits(page, timeout_ms, collection_policy)
     if locator is None:
-        return HhResponseItem(url, "skipped", _RESPONSE_BUTTON_NOT_FOUND_REASON)
+        reason = (
+            _VISIBLE_RESPONSE_BUTTON_NOT_FOUND_REASON
+            if await _page_contains_response_button_marker(page)
+            else _RESPONSE_BUTTON_NOT_FOUND_REASON
+        )
+        return HhResponseItem(url, "skipped", reason)
 
-    await _click(locator, timeout_ms)
+    await _click(page, locator, timeout_ms, collection_policy)
     await _wait_for_load_state(page, timeout_ms)
     await _wait_short(page)
-    await _raise_if_manual_stop_needed(page)
+    await _raise_if_manual_stop_needed(page, collection_policy)
 
     after_text = await _normalized_body_text(page)
     if _contains_any(after_text, _SUCCESS_MARKERS):
@@ -238,10 +264,10 @@ async def respond_to_hh_vacancy_on_page(page: Any, url: str, *, timeout_ms: int)
             "\u043f\u043e\u0441\u043b\u0435 \u043a\u043b\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u044f\u0432\u043d\u044b\u0439 \u0441\u0442\u0430\u0442\u0443\u0441 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438",
         )
 
-    await _click(confirm_locator, timeout_ms)
+    await _click(page, confirm_locator, timeout_ms, collection_policy)
     await _wait_for_load_state(page, timeout_ms)
     await _wait_short(page)
-    await _raise_if_manual_stop_needed(page)
+    await _raise_if_manual_stop_needed(page, collection_policy)
 
     confirmed_text = await _normalized_body_text(page)
     if _contains_any(confirmed_text, _SUCCESS_MARKERS):
@@ -298,21 +324,18 @@ async def _find_confirm_response_locator(page: Any) -> Any | None:
 
 
 async def _find_locator_by_selectors(page: Any, selectors: tuple[str, ...]) -> Any | None:
-    for selector in selectors:
-        locator = await _visible_first_locator(page, selector)
-        if locator is not None:
-            return locator
-    return None
+    locator, _ = await find_visible_locator_by_selectors(page, selectors)
+    return locator
 
 
 async def _find_locator_by_text(page: Any, texts: tuple[str, ...]) -> Any | None:
     for text in texts:
         for role in ("button", "link"):
-            role_locator = await _visible_role(page, role, text)
+            role_locator = await find_visible_locator_by_role(page, role, text)
             if role_locator is not None:
                 return role_locator
 
-        text_locator = await _visible_text_locator(page, text)
+        text_locator = await find_visible_locator_by_text(page, text)
         if text_locator is not None:
             return text_locator
 
@@ -322,45 +345,17 @@ async def _find_locator_by_text(page: Any, texts: tuple[str, ...]) -> Any | None
             f'text="{text}"',
             f"text={text}",
         ):
-            locator = await _visible_first_locator(page, selector)
+            locator, _ = await find_visible_locator_by_selectors(page, (selector,))
             if locator is not None:
                 return locator
     return None
 
 
-async def _visible_text_locator(page: Any, text: str) -> Any | None:
-    get_by_text = getattr(page, "get_by_text", None)
-    if get_by_text is None:
-        return None
-    try:
-        locator = get_by_text(text, exact=True)
-        first = getattr(locator, "first", None)
-        if callable(first):
-            locator = first()
-        if await _is_visible(locator):
-            return locator
-    except Exception:  # noqa: BLE001
-        return None
-    return None
-
-
-async def _visible_role(page: Any, role: str, name: str) -> Any | None:
-    get_by_role = getattr(page, "get_by_role", None)
-    if get_by_role is None:
-        return None
-    try:
-        locator = get_by_role(role, name=name, exact=True)
-        first = getattr(locator, "first", None)
-        if callable(first):
-            locator = first()
-        if await _is_visible(locator):
-            return locator
-    except Exception:  # noqa: BLE001
-        return None
-    return None
-
-
-async def _find_response_locator_with_waits(page: Any, timeout_ms: int) -> Any | None:
+async def _find_response_locator_with_waits(
+    page: Any,
+    timeout_ms: int,
+    collection_policy: HhCollectionPolicy,
+) -> Any | None:
     wait_budget_ms = max(3_000, min(timeout_ms, 12_000))
     poll_ms = 500
     attempts = max(1, wait_budget_ms // poll_ms)
@@ -371,38 +366,22 @@ async def _find_response_locator_with_waits(page: Any, timeout_ms: int) -> Any |
         await _wait_for_dynamic_response_controls(
             page, timeout_ms
         ) if attempt == 0 else await _wait_short(page)
-        await _raise_if_manual_stop_needed(page)
+        await _raise_if_manual_stop_needed(page, collection_policy)
         page_text = await _normalized_body_text(page)
         if _contains_any(page_text, _SUCCESS_MARKERS + _MANUAL_FORM_MARKERS):
             break
     return await _find_response_locator(page)
 
 
-async def _visible_first_locator(page: Any, selector: str) -> Any | None:
-    try:
-        locator = page.locator(selector)
-        first = getattr(locator, "first", None)
-        if callable(first):
-            locator = first()
-        if await _is_visible(locator):
-            return locator
-    except Exception:  # noqa: BLE001
-        return None
-    return None
-
-
-async def _is_visible(locator: Any) -> bool:
-    is_visible = getattr(locator, "is_visible", None)
-    if is_visible is None:
-        return True
-    return bool(await is_visible())
-
-
-async def _click(locator: Any, timeout_ms: int) -> None:
-    try:
-        await locator.click(timeout=timeout_ms)
-    except TypeError:
-        await locator.click()
+async def _click(
+    page: Any,
+    locator: Any,
+    timeout_ms: int,
+    collection_policy: HhCollectionPolicy,
+) -> None:
+    await wait_like_user(page, collection_policy)
+    await click_visible_locator(locator, timeout_ms)
+    await wait_like_user(page, collection_policy)
 
 
 async def _wait_for_load_state(page: Any, timeout_ms: int) -> None:
@@ -433,17 +412,29 @@ async def _wait_short(page: Any) -> None:
     await wait_for_timeout(500)
 
 
-async def _raise_if_manual_stop_needed(page: Any) -> None:
+async def _raise_if_manual_stop_needed(
+    page: Any,
+    collection_policy: HhCollectionPolicy,
+) -> None:
     page_text = await get_body_text(page)
-    page_html = await get_page_content(page)
     url = str(getattr(page, "url", ""))
     if requires_manual_login(url, page_text):
         raise HhResponseStop(LOGIN_HINT)
-    if requires_manual_check(url, page_text, page_html):
-        raise HhResponseStop(
-            "HH.ru \u043f\u0440\u043e\u0441\u0438\u0442 \u043f\u0440\u043e\u0439\u0442\u0438 \u0440\u0443\u0447\u043d\u0443\u044e \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443 \u0438\u043b\u0438 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 DDOS-GUARD. "
-            "\u041f\u0440\u043e\u0439\u0434\u0438\u0442\u0435 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443 \u0447\u0435\u0440\u0435\u0437 `python -m scripts.hh_login` \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435 \u043e\u0442\u043a\u043b\u0438\u043a\u0438."
-        )
+    manual_check_message = await wait_for_manual_check_resolution(page, collection_policy)
+    if manual_check_message is not None:
+        raise HhResponseStop(manual_check_message)
+
+
+async def _page_contains_response_button_marker(page: Any) -> bool:
+    page_html = (await get_page_content(page)).lower()
+    markers = (
+        "vacancy-response-link-top",
+        "vacancy-response-link",
+        "/applicant/vacancy_response",
+        "vacancy-response",
+        "vacancy-serp__vacancy_response",
+    )
+    return any(marker in page_html for marker in markers)
 
 
 async def _normalized_body_text(page: Any) -> str:
