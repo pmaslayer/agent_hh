@@ -38,6 +38,8 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_vacancy_limit == 10
     assert settings.hh_parse_debug_enabled is False
     assert settings.hh_parse_debug_dir == "logs/hh-debug"
+    assert settings.hh_answers_bank_path_value == "hh-answers.md"
+    assert settings.hh_answers_bank_path == Path.cwd() / "hh-answers.md"
     assert settings.hh_human_scroll_enabled is True
     assert settings.hh_human_delay_min_ms == 2_000
     assert settings.hh_human_delay_max_ms == 5_000
@@ -127,6 +129,7 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("HH_VACANCY_LIMIT", "1000")
     monkeypatch.setenv("HH_PARSE_DEBUG_ENABLED", "true")
     monkeypatch.setenv("HH_PARSE_DEBUG_DIR", "logs/custom-hh-debug")
+    monkeypatch.setenv("HH_ANSWERS_BANK_PATH", "config/custom-hh-answers.md")
     monkeypatch.setenv("HH_HUMAN_SCROLL_ENABLED", "false")
     monkeypatch.setenv("HH_HUMAN_DELAY_MIN_MS", "1000")
     monkeypatch.setenv("HH_HUMAN_DELAY_MAX_MS", "3000")
@@ -155,6 +158,8 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     assert settings.hh_parse_debug_enabled is True
     assert settings.hh_parse_debug_dir == "logs/custom-hh-debug"
     assert settings.hh_parse_debug_path == Path.cwd() / "logs" / "custom-hh-debug"
+    assert settings.hh_answers_bank_path_value == "config/custom-hh-answers.md"
+    assert settings.hh_answers_bank_path == Path.cwd() / "config" / "custom-hh-answers.md"
     assert settings.hh_human_scroll_enabled is False
     assert settings.hh_human_delay_min_ms == 1_000
     assert settings.hh_human_delay_max_ms == 3_000
@@ -222,6 +227,8 @@ def test_load_settings_raises_clear_error(monkeypatch: pytest.MonkeyPatch) -> No
 
     monkeypatch.chdir(Path(__file__).parent)
     get_settings.cache_clear()
-    with pytest.raises(RuntimeError, match="Не хватает переменных окружения"):
+    with pytest.raises(
+        RuntimeError, match="РќРµ С…РІР°С‚Р°РµС‚ РїРµСЂРµРјРµРЅРЅС‹С… РѕРєСЂСѓР¶РµРЅРёСЏ"
+    ):
         load_settings()
     get_settings.cache_clear()

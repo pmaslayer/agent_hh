@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 from pydantic_ai import Agent, ModelSettings, Tool, ToolOutput
-from pydantic_ai.models.fallback import FallbackModel
-from pydantic_ai.models.openai import OpenAIChatModel
-from pydantic_ai.profiles.openai import OpenAIModelProfile
-from pydantic_ai.providers.openai import OpenAIProvider
 
 from src.agents.browser import BrowserTaskRunner
 from src.agents.hh import respond_hh_vacancies_from_file as run_hh_response
 from src.agents.hh import search_hh_vacancies as run_hh_search
+from src.agents.llm import build_openrouter_model
 from src.agents.schemas import AgentDependencies
 from src.config import Settings
 
@@ -51,27 +48,8 @@ AGENT_INSTRUCTIONS = """
 """
 
 
-def _build_model(settings: Settings) -> OpenAIChatModel | FallbackModel:
-    primary_model = _build_openai_chat_model(settings, settings.openrouter_model)
-    if not settings.openrouter_fallback_model:
-        return primary_model
-    fallback_model = _build_openai_chat_model(settings, settings.openrouter_fallback_model)
-    return FallbackModel(primary_model, fallback_model)
-
-
-def _build_openai_chat_model(settings: Settings, model_name: str) -> OpenAIChatModel:
-    return OpenAIChatModel(
-        model_name,
-        provider=OpenAIProvider(
-            base_url=settings.openrouter_base_url,
-            api_key=settings.openrouter_api_key.get_secret_value(),
-        ),
-        profile=OpenAIModelProfile(openai_chat_supports_max_completion_tokens=False),
-    )
-
-
 def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
-    model = _build_model(settings)
+    model = build_openrouter_model(settings)
     tools = []
     output_type: type[str] | list[object] = str
     if settings.browser_agent_enabled:
@@ -131,10 +109,10 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                     "Используй, когда пользователь просит откликнуться по готовому "
                     "`.md` файлу и передал полный путь, "
                     "относительный путь или имя файла из `vacancy/`. "
-                    "Инструмент безопасно пропускает вакансии, "
-                    "где HH просит выбрать резюме, "
-                    "написать письмо, "
-                    "пройти тест, ответить на вопросы или заполнить форму."
+                    "Инструмент заполняет сопроводительное письмо "
+                    "и текстовые вопросы работодателя. "
+                    "Он безопасно пропускает вакансии, где HH просит выбрать резюме, "
+                    "пройти тест или заполнить нетекстовую форму."
                 ),
             ),
         ]

@@ -41,6 +41,11 @@ class FakeResponseLocator:
         self.page.actions.append(("is_visible", self.action_selector))
         if self.selector == "body":
             return True
+        if (
+            " >> " in self.selector
+            and self.selector.split(" >> ", 1)[0] in self.page.visible_selectors
+        ):
+            return self.index not in self.page.hidden_locator_indexes.get(self.selector, set())
         if self.selector in self.page.visible_selectors:
             return self.index not in self.page.hidden_locator_indexes.get(self.selector, set())
         for selector, wait_count in self.page.visible_selectors_after_waits.items():
@@ -81,8 +86,29 @@ class FakeResponseLocator:
         else:
             self.page.text = self.page.after_click_text
 
+    async def fill(self, value: str) -> None:
+        self.page.actions.append(("fill", self.action_selector, value))
+        self.page.filled_values[self.action_selector] = value
+
+    async def get_attribute(self, name: str) -> str | None:
+        self.page.actions.append(("get_attribute", self.action_selector, name))
+        return self.page.locator_attributes.get(
+            (self.action_selector, name)
+        ) or self.page.locator_attributes.get((self.selector, name))
+
+    def locator(self, selector: str) -> FakeResponseLocator:
+        parent_selector = (
+            self.selector if self.index is None else f"{self.selector} >> nth={self.index}"
+        )
+        return FakeResponseLocator(self.page, f"{parent_selector} >> {selector}")
+
     async def inner_text(self, **kwargs: int) -> str:
         assert kwargs["timeout"] == 5_000
+        values = self.page.locator_texts.get(self.selector)
+        if values is not None:
+            index = self.index or 0
+            if index < len(values):
+                return values[index]
         return self.page.text
 
 
@@ -93,14 +119,17 @@ class FakeResponsePage:
         text: str = "Python developer",
         after_click_text: str = "Отклик отправлен",
         after_confirm_text: str = "Отклик отправлен",
+        clean_vacancy_text: str | None = None,
     ) -> None:
         self.url = "about:blank"
         self.text = text
         self.after_click_text = after_click_text
         self.after_confirm_text = after_confirm_text
+        self.clean_vacancy_text = clean_vacancy_text
         self.html = "<html><body>vacancy</body></html>"
         self.goto_urls: list[str] = []
         self.actions: list[tuple[Any, ...]] = []
+        self.filled_values: dict[str, str] = {}
         self.visible_selectors = {'a[data-qa="vacancy-response-link-top"]'}
         self.visible_selectors_after_waits: dict[str, int] = {}
         self.visible_roles: set[str] = set()
@@ -109,6 +138,8 @@ class FakeResponsePage:
         self.wait_timeout_calls = 0
         self.selector_counts: dict[str, int] = {}
         self.hidden_locator_indexes: dict[str, set[int]] = {}
+        self.locator_texts: dict[str, list[str]] = {}
+        self.locator_attributes: dict[tuple[str, str], str] = {}
 
     async def goto(self, url: str, *, wait_until: str, **kwargs: int) -> None:
         self.goto_urls.append(url)
@@ -136,6 +167,10 @@ class FakeResponsePage:
 
     async def content(self) -> str:
         return self.html
+
+    async def evaluate(self, script: str, arg: object | None = None) -> str:
+        self.actions.append(("evaluate", script, arg))
+        return self.clean_vacancy_text or ""
 
 
 class FakeResponseRunner:
@@ -216,20 +251,6 @@ async def test_hh_response_workflow_clicks_button_after_waiting(tmp_path: Path) 
 
     assert page.wait_timeout_calls >= 2
     assert ("click", 'a[data-qa="vacancy-response-link-top"]', {"timeout": 12_000}) in page.actions
-    assert "- Успешно: 1" in result
-
-
-@pytest.mark.asyncio
-async def test_hh_response_workflow_clicks_current_href_response_button(tmp_path: Path) -> None:
-    report = tmp_path / "report.md"
-    report.write_text("- URL: https://hh.ru/vacancy/1\n", encoding="utf-8")
-    page = FakeResponsePage()
-    page.visible_selectors = {'a[href*="/applicant/vacancy_response"]'}
-    workflow = HhVacancyResponseWorkflow(browser_runner=FakeResponseRunner(page))
-
-    result = await workflow.run(str(report))
-
-    assert ("click", 'a[href*="/applicant/vacancy_response"]', {"timeout": 12_000}) in page.actions
     assert "- Успешно: 1" in result
 
 
@@ -387,20 +408,6 @@ async def test_hh_response_workflow_skips_manual_step_before_click(tmp_path: Pat
     assert "- Пропущено: 1" in result
     assert "HH требует ручной шаг" in result
     assert not any(action[0] == "click" for action in page.actions)
-
-
-@pytest.mark.asyncio
-async def test_hh_response_workflow_skips_cover_letter_form_after_click(tmp_path: Path) -> None:
-    report = tmp_path / "report.md"
-    report.write_text("- URL: https://hh.ru/vacancy/1\n", encoding="utf-8")
-    page = FakeResponsePage(after_click_text="Сопроводительное письмо Отправить отклик")
-    workflow = HhVacancyResponseWorkflow(browser_runner=FakeResponseRunner(page))
-
-    result = await workflow.run(str(report))
-
-    assert "- Успешно: 0" in result
-    assert "- Пропущено: 1" in result
-    assert "HH требует ручной шаг" in result
 
 
 @pytest.mark.asyncio

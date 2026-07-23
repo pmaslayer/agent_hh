@@ -107,6 +107,14 @@ class Settings(BaseSettings):
         default="vacancy",
         validation_alias="HH_VACANCY_STORAGE_DIR",
     )
+    hh_resume_path_value: str | None = Field(
+        default=None,
+        validation_alias="HH_RESUME_PATH",
+    )
+    hh_answers_bank_path_value: str = Field(
+        default="hh-answers.md",
+        validation_alias="HH_ANSWERS_BANK_PATH",
+    )
     hh_human_scroll_enabled: bool = Field(
         default=True,
         validation_alias="HH_HUMAN_SCROLL_ENABLED",
@@ -319,6 +327,19 @@ class Settings(BaseSettings):
         return resolve_project_path(self.hh_vacancy_storage_dir)
 
     @property
+    def hh_resume_path(self) -> Path | None:
+        if self.hh_resume_path_value is None:
+            return None
+        value = self.hh_resume_path_value.strip()
+        if not value:
+            return None
+        return resolve_project_path(value)
+
+    @property
+    def hh_answers_bank_path(self) -> Path:
+        return resolve_project_path(self.hh_answers_bank_path_value)
+
+    @property
     def effective_hh_search_timeout_ms(self) -> int:
         return self.hh_search_timeout_ms or self.browser_timeout_ms
 
@@ -344,4 +365,6 @@ def load_settings() -> Settings:
             if error.get("type") == "missing"
         ]
         details = f": {', '.join(missing)}" if missing else ""
-        raise RuntimeError(f"Не хватает переменных окружения{details}.") from exc
+        raise RuntimeError(
+            f"РќРµ С…РІР°С‚Р°РµС‚ РїРµСЂРµРјРµРЅРЅС‹С… РѕРєСЂСѓР¶РµРЅРёСЏ{details}."
+        ) from exc

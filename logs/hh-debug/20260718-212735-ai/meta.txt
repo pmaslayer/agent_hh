@@ -1,8 +1,0 @@
-started_at: 2026-07-18T21:27:35
-query: ai разработчик
-area: 
-only_remote: None
-experience: 
-published_period: all_time
-limit: 10
-start_url: https://hh.ru/search/vacancy?text=ai+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&order_by=publication_time

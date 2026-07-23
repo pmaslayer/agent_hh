@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 from __future__ import annotations
 
 import logging
@@ -6,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from src.agents.artifacts import add_attachment
+from src.agents.hh.answer_bank import load_hh_answer_bank
+from src.agents.hh.cover_letter import build_hh_cover_letter_generator
 from src.agents.hh.debug import (
     HhDebugRun,
     create_debug_run,
@@ -14,6 +17,7 @@ from src.agents.hh.debug import (
     save_debug_artifacts,
 )
 from src.agents.hh.filters import build_clean_results_url, build_search_url
+from src.agents.hh.match import build_hh_vacancy_analyzer
 from src.agents.hh.models import (
     HhBrowserRunner,
     HhCollectionPolicy,
@@ -39,6 +43,7 @@ from src.agents.hh.page import (
 from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.policy import collection_policy_from_settings
 from src.agents.hh.response import HhVacancyResponseWorkflow
+from src.agents.hh.response_questions import build_hh_question_answer_generator
 from src.agents.hh.storage import HhVacancyReportStorage
 from src.agents.hh.utils import deduplicate_by_url
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
@@ -76,15 +81,15 @@ class HhSearchWorkflow:
             return HhSearchResult(
                 request=request,
                 text=(
-                    "Поиск на HH.ru недоступен: пакет Playwright не установлен. "
-                    "Установите зависимости и выполните `python -m playwright install chromium`."
+                    "\u041f\u043e\u0438\u0441\u043a \u043d\u0430 HH.ru \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d: \u043f\u0430\u043a\u0435\u0442 Playwright \u043d\u0435 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d. "
+                    "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0435 \u0437\u0430\u0432\u0438\u0441\u0438\u043c\u043e\u0441\u0442\u0438 \u0438 \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u0435 `python -m playwright install chromium`."
                 ),
                 started_at=started_at,
             )
         except Exception as exc:  # noqa: BLE001
             return HhSearchResult(
                 request=request,
-                text=f"Не удалось выполнить поиск на HH.ru: {exc}",
+                text=f"\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u044c \u043f\u043e\u0438\u0441\u043a \u043d\u0430 HH.ru: {exc}",
                 started_at=started_at,
             )
 
@@ -109,7 +114,7 @@ class HhSearchWorkflow:
         visited_urls: set[str] = set()
         next_url: str | None = None if self._collection_policy.use_ui_search else url
         current_page_loaded = self._collection_policy.use_ui_search
-        stop_reason = "Выдача закончилась."
+        stop_reason = "\u0412\u044b\u0434\u0430\u0447\u0430 \u0437\u0430\u043a\u043e\u043d\u0447\u0438\u043b\u0430\u0441\u044c."
 
         if self._collection_policy.use_ui_search:
             search_message = await search_via_hh_ui(
@@ -137,7 +142,7 @@ class HhSearchWorkflow:
         while current_page_loaded or next_url:
             if next_url is not None:
                 if next_url in visited_urls:
-                    stop_reason = "Следующая страница уже была обработана."
+                    stop_reason = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0443\u0436\u0435 \u0431\u044b\u043b\u0430 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0430\u043d\u0430."
                     break
 
                 await page.goto(
@@ -153,7 +158,7 @@ class HhSearchWorkflow:
             else:
                 current_url = str(getattr(page, "url", ""))
                 if current_url in visited_urls:
-                    stop_reason = "Следующая страница уже была обработана."
+                    stop_reason = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0443\u0436\u0435 \u0431\u044b\u043b\u0430 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0430\u043d\u0430."
                     break
                 if current_url:
                     visited_urls.add(current_url)
@@ -178,10 +183,10 @@ class HhSearchWorkflow:
             if limit is not None:
                 vacancies = vacancies[:limit]
                 if len(vacancies) >= limit:
-                    stop_reason = "Достигнут запрошенный лимит вакансий."
+                    stop_reason = "\u0414\u043e\u0441\u0442\u0438\u0433\u043d\u0443\u0442 \u0437\u0430\u043f\u0440\u043e\u0448\u0435\u043d\u043d\u044b\u0439 \u043b\u0438\u043c\u0438\u0442 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439."
                     break
             if len(vacancies) == previous_count:
-                stop_reason = "Новые уникальные вакансии не появились."
+                stop_reason = "\u041d\u043e\u0432\u044b\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0438\u0441\u044c."
                 break
 
             await maybe_wait_page_dwell(page, self._collection_policy)
@@ -194,7 +199,7 @@ class HhSearchWorkflow:
 
             next_url = await get_next_results_page_url(page)
             if not next_url:
-                stop_reason = "Следующая страница не найдена."
+                stop_reason = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430."
                 break
 
             await wait_like_user(page, self._collection_policy)
@@ -288,7 +293,7 @@ async def search_hh_vacancies(
     workflow: HhWorkflow | None = None,
     settings: Settings | None = None,
 ) -> str:
-    """Найти вакансии на hh.ru через сохранённый профиль браузера."""
+    """\u041d\u0430\u0439\u0442\u0438 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 \u043d\u0430 hh.ru \u0447\u0435\u0440\u0435\u0437 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 \u043f\u0440\u043e\u0444\u0438\u043b\u044c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430."""
     request_limit = settings.hh_vacancy_limit if limit is None and settings is not None else limit
     request = HhSearchRequest(
         query=query,
@@ -300,7 +305,9 @@ async def search_hh_vacancies(
     )
     if workflow is None:
         if settings is None:
-            raise RuntimeError("Для запуска HH workflow нужны настройки приложения.")
+            raise RuntimeError(
+                "\u0414\u043b\u044f \u0437\u0430\u043f\u0443\u0441\u043a\u0430 HH workflow \u043d\u0443\u0436\u043d\u044b \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f."
+            )
         browser_service = PlaywrightBrowserService(BrowserRuntimeConfig.from_settings(settings))
         workflow = HhSearchWorkflow(
             vacancy_limit=settings.hh_vacancy_limit,
@@ -321,7 +328,9 @@ async def search_hh_vacancies(
             storage = HhVacancyReportStorage(settings.hh_vacancy_storage_path)
             path = storage.save(result)
         except Exception:  # noqa: BLE001
-            logger.exception("Не удалось сохранить Markdown-отчёт HH-вакансий.")
+            logger.exception(
+                "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c Markdown-\u043e\u0442\u0447\u0451\u0442 HH-\u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439."
+            )
         else:
             if path is not None:
                 add_attachment(path, filename=path.name)
@@ -336,7 +345,7 @@ async def respond_hh_vacancies_from_file(
     workflow: HhVacancyResponseWorkflow | None = None,
     settings: Settings | None = None,
 ) -> str:
-    """Откликнуться на вакансии HH.ru из сохранённого markdown-отчёта."""
+    """\u041e\u0442\u043a\u043b\u0438\u043a\u043d\u0443\u0442\u044c\u0441\u044f \u043d\u0430 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 HH.ru \u0438\u0437 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u043e\u0433\u043e markdown-\u043e\u0442\u0447\u0451\u0442\u0430."""
     if settings is not None:
         try:
             report_path = str(
@@ -349,13 +358,32 @@ async def respond_hh_vacancies_from_file(
             return str(exc)
     if workflow is None:
         if settings is None:
-            raise RuntimeError("Для запуска HH workflow нужны настройки приложения.")
+            raise RuntimeError(
+                "\u0414\u043b\u044f \u0437\u0430\u043f\u0443\u0441\u043a\u0430 HH workflow \u043d\u0443\u0436\u043d\u044b \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f."
+            )
+        resume_path = settings.hh_resume_path
+        if resume_path is None:
+            return "\u0414\u043b\u044f \u0430\u043d\u0430\u043b\u0438\u0437\u0430 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439 \u0437\u0430\u0434\u0430\u0439\u0442\u0435 HH_RESUME_PATH \u0438 \u0443\u043a\u0430\u0436\u0438\u0442\u0435 \u043f\u0443\u0442\u044c \u043a \u0444\u0430\u0439\u043b\u0443 \u0440\u0435\u0437\u044e\u043c\u0435."
+        if not resume_path.exists():
+            return f"\u0424\u0430\u0439\u043b \u0440\u0435\u0437\u044e\u043c\u0435 \u0438\u0437 HH_RESUME_PATH \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d: {resume_path}"
+        if not resume_path.is_file():
+            return f"\u041f\u0443\u0442\u044c HH_RESUME_PATH \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0444\u0430\u0439\u043b\u043e\u043c: {resume_path}"
+        if not resume_path.read_text(encoding="utf-8").strip():
+            return "\u0414\u043b\u044f \u0430\u043d\u0430\u043b\u0438\u0437\u0430 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439 \u0437\u0430\u0434\u0430\u0439\u0442\u0435 HH_RESUME_PATH \u0438 \u0443\u043a\u0430\u0436\u0438\u0442\u0435 \u043f\u0443\u0442\u044c \u043a \u0444\u0430\u0439\u043b\u0443 \u0440\u0435\u0437\u044e\u043c\u0435."
+
         browser_service = PlaywrightBrowserService(BrowserRuntimeConfig.from_settings(settings))
         workflow = HhVacancyResponseWorkflow(
             browser_runner=browser_service,
             response_debug_enabled=settings.hh_parse_debug_enabled,
             response_debug_dir=settings.hh_parse_debug_path,
             collection_policy=collection_policy_from_settings(settings),
+            vacancy_analyzer=build_hh_vacancy_analyzer(settings),
+            cover_letter_generator=build_hh_cover_letter_generator(settings),
+            question_answer_generator=build_hh_question_answer_generator(
+                settings,
+                answer_bank=load_hh_answer_bank(settings.hh_answers_bank_path),
+            ),
+            resume_path=resume_path,
         )
     return await workflow.run(report_path)
 
@@ -381,8 +409,10 @@ def _resolve_hh_report_path(report_path: str, *, storage_path: Path) -> Path:
             return candidate
 
     checked = "\n".join(f"- {candidate}" for candidate in candidates)
-    raise ValueError(f"Markdown-отчёт HH не найден. Проверенные пути:\n{checked}")
+    raise ValueError(
+        f"Markdown-\u043e\u0442\u0447\u0451\u0442 HH \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d. \u041f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043d\u044b\u0435 \u043f\u0443\u0442\u0438:\n{checked}"
+    )
 
 
 def _format_markdown_attachment_reply(vacancy_count: int) -> str:
-    return f"Готово: найдено вакансий: {vacancy_count}. Отчёт приложен Markdown-файлом."
+    return f"\u0413\u043e\u0442\u043e\u0432\u043e: \u043d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439: {vacancy_count}. \u041e\u0442\u0447\u0451\u0442 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d Markdown-\u0444\u0430\u0439\u043b\u043e\u043c."

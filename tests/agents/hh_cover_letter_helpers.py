@@ -1,0 +1,15 @@
+from __future__ import annotations
+
+from src.agents.hh.cover_letter import HhCoverLetter
+
+
+class FakeCoverLetterGenerator:
+    def __init__(self, text: str | Exception = "Cover letter text.") -> None:
+        self.text = text
+        self.calls: list[tuple[str, str]] = []
+
+    async def generate(self, *, resume_text: str, vacancy_text: str) -> HhCoverLetter:
+        self.calls.append((resume_text, vacancy_text))
+        if isinstance(self.text, Exception):
+            raise self.text
+        return HhCoverLetter(text=self.text)
