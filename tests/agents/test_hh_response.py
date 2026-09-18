@@ -86,7 +86,8 @@ class FakeResponseLocator:
         else:
             self.page.text = self.page.after_click_text
 
-    async def fill(self, value: str) -> None:
+    async def fill(self, value: str, **kwargs: int) -> None:
+        assert kwargs["timeout"] == 12_000
         self.page.actions.append(("fill", self.action_selector, value))
         self.page.filled_values[self.action_selector] = value
 

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-import random
 import re
 from typing import Any
 
 from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.scripts import HH_NEXT_PAGE_URL_SCRIPT, build_hh_scroll_results_script
+from src.agents.hh.scripts import HH_CARD_SELECTORS, HH_NEXT_PAGE_URL_SCRIPT
+from src.browser.human_behavior import HumanBehavior
 
 PUBLISHED_PERIOD_LABELS = {
     1: "За сутки",
@@ -127,20 +127,11 @@ async def _wait_fixed_interval(page: Any, timeout_ms: int) -> None:
 
 
 async def load_more_vacancy_cards(page: Any, policy: HhCollectionPolicy | None = None) -> None:
-    policy = policy or HhCollectionPolicy()
-    options = {
-        "human_scroll_enabled": policy.human_scroll_enabled,
-        "delay_min_ms": policy.delay_min_ms,
-        "delay_max_ms": policy.delay_max_ms,
-        "scroll_step_min_px": policy.scroll_step_min_px,
-        "scroll_step_max_px": policy.scroll_step_max_px,
-        "mid_page_pause_chance": policy.mid_page_pause_chance,
-        "mid_page_delay_min_ms": policy.mid_page_delay_min_ms,
-        "mid_page_delay_max_ms": policy.mid_page_delay_max_ms,
-        "reverse_scroll_chance": policy.reverse_scroll_chance,
-    }
     try:
-        await page.evaluate(build_hh_scroll_results_script(options))
+        await HumanBehavior(policy or HhCollectionPolicy()).scroll_results(
+            page,
+            card_selectors=HH_CARD_SELECTORS,
+        )
     except Exception:  # noqa: BLE001
         return
 
@@ -156,23 +147,11 @@ async def get_next_results_page_url(page: Any) -> str | None:
     return next_url or None
 
 
-async def wait_like_user(page: Any, policy: HhCollectionPolicy) -> None:
-    await _wait_random_range(page, policy, policy.delay_min_ms, policy.delay_max_ms)
-
-
-async def wait_before_first_scroll(page: Any, policy: HhCollectionPolicy) -> None:
-    await _wait_random_range(
-        page,
-        policy,
-        policy.results_first_scroll_delay_min_ms,
-        policy.results_first_scroll_delay_max_ms,
-    )
-
-
 async def select_published_period(
     page: Any,
     period_days: int,
     timeout_ms: int,
+    policy: HhCollectionPolicy | None = None,
 ) -> str | None:
     """Выбирает период выдачи через интерфейс HH и подтверждает выбранное значение."""
     label = PUBLISHED_PERIOD_LABELS.get(period_days)
@@ -188,11 +167,11 @@ async def select_published_period(
         is_visible = getattr(menu, "is_visible", None)
         if callable(is_visible) and not await is_visible():
             raise RuntimeError("меню периода не видно")
-        await _call_optional(menu, "click")
+        await HumanBehavior(policy or HhCollectionPolicy()).click(page, menu, timeout_ms)
 
         pattern = _period_label_pattern(period_days)
         option = await _find_visible_period_option(page, pattern, timeout_ms)
-        await _call_optional(option, "click")
+        await HumanBehavior(policy or HhCollectionPolicy()).click(page, option, timeout_ms)
         try:
             await _call_optional(
                 page,
@@ -247,36 +226,6 @@ async def _period_is_selected(menu: Any, pattern: re.Pattern[str], timeout_ms: i
     return False
 
 
-async def maybe_wait_page_dwell(page: Any, policy: HhCollectionPolicy) -> None:
-    if not policy.human_scroll_enabled:
-        return
-    if random.random() >= policy.page_dwell_chance:
-        return
-    await _wait_random_range(
-        page,
-        policy,
-        policy.page_dwell_delay_min_ms,
-        policy.page_dwell_delay_max_ms,
-    )
-
-
-async def _wait_random_range(
-    page: Any,
-    policy: HhCollectionPolicy,
-    delay_min_ms: int,
-    delay_max_ms: int,
-) -> None:
-    if not policy.human_scroll_enabled:
-        return
-    wait_for_timeout = getattr(page, "wait_for_timeout", None)
-    if wait_for_timeout is None:
-        return
-    delay_ms = random.randint(delay_min_ms, delay_max_ms)
-    if delay_ms <= 0:
-        return
-    await wait_for_timeout(delay_ms)
-
-
 async def search_via_hh_ui(
     page: Any,
     query: str,
@@ -289,25 +238,19 @@ async def search_via_hh_ui(
     if manual_check_message is not None:
         return manual_check_message
 
-    await wait_like_user(page, policy)
+    await HumanBehavior(policy).wait_like_user(page)
     try:
         search_input = await _find_search_input(page)
     except Exception:  # noqa: BLE001
         return await _open_results_fallback(page, fallback_url, policy, timeout_ms)
-    await wait_like_user(page, policy)
-    await _call_optional(search_input, "click")
-    await _call_optional(search_input, "fill", "")
-    await _call_optional(
-        search_input,
-        "type",
-        query,
-        delay=random.randint(45, 140),
-    )
+    await HumanBehavior(policy).click(page, search_input, timeout_ms)
+    await HumanBehavior.clear_text(search_input, timeout_ms)
+    await HumanBehavior(policy).type_text(search_input, query)
     await _call_optional(search_input, "press", "Enter")
     if await _wait_for_results_signal(page, policy, timeout_ms):
         return await wait_for_manual_check_resolution(page, policy)
 
-    if await _click_search_button(page):
+    if await _click_search_button(page, policy, timeout_ms):
         if await _wait_for_results_signal(page, policy, timeout_ms):
             return await wait_for_manual_check_resolution(page, policy)
 
@@ -341,7 +284,9 @@ async def _open_results_fallback(
     return None
 
 
-async def click_next_results_page(page: Any, policy: HhCollectionPolicy) -> bool:
+async def click_next_results_page(
+    page: Any, policy: HhCollectionPolicy, timeout_ms: int = 30_000
+) -> bool:
     for selector in ('a[data-qa="pager-next"]', 'a[rel="next"]'):
         try:
             locator = page.locator(selector)
@@ -352,8 +297,7 @@ async def click_next_results_page(page: Any, policy: HhCollectionPolicy) -> bool
             if callable(is_visible) and not await is_visible():
                 continue
             before_url = str(getattr(page, "url", ""))
-            await _call_optional(locator, "scroll_into_view_if_needed")
-            await _call_optional(locator, "click")
+            await HumanBehavior(policy).click(page, locator, timeout_ms)
             await _call_optional(page, "wait_for_load_state", "domcontentloaded")
             after_url = str(getattr(page, "url", ""))
             if after_url and after_url != before_url:
@@ -386,7 +330,7 @@ async def _find_search_input(page: Any) -> Any:
     raise RuntimeError("HH search input was not found")
 
 
-async def _click_search_button(page: Any) -> bool:
+async def _click_search_button(page: Any, policy: HhCollectionPolicy, timeout_ms: int) -> bool:
     selectors = (
         'button[data-qa="search-button"]',
         'button[data-qa="vacancysearch__keywords-search-button"]',
@@ -402,7 +346,7 @@ async def _click_search_button(page: Any) -> bool:
             is_visible = getattr(locator, "is_visible", None)
             if callable(is_visible) and not await is_visible():
                 continue
-            await _call_optional(locator, "click")
+            await HumanBehavior(policy).click(page, locator, timeout_ms)
             return True
         except Exception:  # noqa: BLE001
             continue

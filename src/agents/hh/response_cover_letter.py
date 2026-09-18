@@ -4,9 +4,11 @@ from pathlib import Path
 from typing import Any
 
 from src.agents.hh.cover_letter import HhCoverLetterGenerator
+from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.policy import find_visible_locator_by_selectors
 from src.agents.hh.response_debug import save_hh_cover_letter_debug_artifact
 from src.agents.hh.response_report import HhResponseItem
+from src.browser.human_behavior import HumanBehavior
 
 COVER_LETTER_FAILURE_REASON = (
     "\u043d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c "
@@ -36,6 +38,8 @@ async def fill_cover_letter_form(
     vacancy_text: str | None,
     cover_letter_generator: HhCoverLetterGenerator | None,
     debug_dir: Path | None,
+    collection_policy: HhCollectionPolicy | None = None,
+    timeout_ms: int = 30_000,
 ) -> HhResponseItem | None:
     if cover_letter_generator is None or resume_text is None or vacancy_text is None:
         return HhResponseItem(url, "skipped", COVER_LETTER_FAILURE_REASON)
@@ -56,7 +60,9 @@ async def fill_cover_letter_form(
             )
         return HhResponseItem(url, "skipped", COVER_LETTER_FAILURE_REASON)
 
-    await _fill(locator, cover_letter.text)
+    await HumanBehavior(collection_policy or HhCollectionPolicy()).fill_text(
+        page, locator, cover_letter.text, timeout_ms
+    )
     if debug_dir is not None:
         await save_hh_cover_letter_debug_artifact(
             url=url,
@@ -80,10 +86,3 @@ async def find_cover_letter_locator(page: Any, page_text: str) -> Any | None:
 
 def contains_cover_letter_marker(text: str) -> bool:
     return any(marker.lower() in text for marker in COVER_LETTER_MARKERS)
-
-
-async def _fill(locator: Any, value: str) -> None:
-    fill = getattr(locator, "fill", None)
-    if fill is None:
-        raise RuntimeError("locator does not support fill")
-    await fill(value)

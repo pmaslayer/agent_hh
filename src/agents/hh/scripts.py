@@ -1,81 +1,18 @@
 from __future__ import annotations
 
-import json
+from src.browser.human_behavior import build_scroll_results_script
+
+HH_CARD_SELECTORS = (
+    '[data-qa="vacancy-serp__vacancy"]',
+    ".vacancy-serp-item",
+    '[class*="vacancy-card"]',
+    '[data-qa*="vacancy-serp__vacancy"]',
+)
 
 
 def build_hh_scroll_results_script(options: dict[str, bool | float | int]) -> str:
-    return HH_SCROLL_RESULTS_SCRIPT.replace("__HH_SCROLL_OPTIONS__", json.dumps(options))
+    return build_scroll_results_script(options, card_selectors=HH_CARD_SELECTORS)
 
-
-HH_SCROLL_RESULTS_SCRIPT = r"""
-        async () => {
-            const options = __HH_SCROLL_OPTIONS__;
-            const selectors = [
-                '[data-qa="vacancy-serp__vacancy"]',
-                '.vacancy-serp-item',
-                '[class*="vacancy-card"]',
-                '[data-qa*="vacancy-serp__vacancy"]',
-            ];
-            const countCards = () => document.querySelectorAll(selectors.join(', ')).length;
-            const wait = (timeoutMs) => new Promise((resolve) => setTimeout(resolve, timeoutMs));
-            const randomInt = (min, max) => {
-                const low = Math.min(min, max);
-                const high = Math.max(min, max);
-                return Math.floor(Math.random() * (high - low + 1)) + low;
-            };
-            let previousCount = countCards();
-            let stableIterations = 0;
-            const maxIterations = options.human_scroll_enabled ? randomInt(8, 14) : 12;
-            const middlePauseIteration = Math.floor(maxIterations * randomInt(40, 60) / 100);
-            let didMiddlePause = false;
-
-            for (let index = 0; index < maxIterations; index += 1) {
-                if (options.human_scroll_enabled) {
-                    const direction = Math.random() < options.reverse_scroll_chance ? -1 : 1;
-                    const distance = direction * randomInt(
-                        options.scroll_step_min_px,
-                        options.scroll_step_max_px,
-                    );
-                    window.scrollBy(0, distance);
-
-                    const shouldPauseNearMiddle = !didMiddlePause
-                        && index >= middlePauseIteration
-                        && Math.random() < options.mid_page_pause_chance;
-                    if (shouldPauseNearMiddle) {
-                        didMiddlePause = true;
-                        await wait(randomInt(
-                            options.mid_page_delay_min_ms,
-                            options.mid_page_delay_max_ms,
-                        ));
-                    } else {
-                        await wait(randomInt(options.delay_min_ms, options.delay_max_ms));
-                    }
-                } else {
-                    window.scrollTo(0, document.body.scrollHeight);
-                    await wait(700);
-                }
-
-                const currentCount = countCards();
-                if (currentCount >= 50) break;
-                if (currentCount === previousCount) {
-                    stableIterations += 1;
-                } else {
-                    stableIterations = 0;
-                    previousCount = currentCount;
-                }
-                if (stableIterations >= 2) break;
-            }
-            if (!options.human_scroll_enabled) {
-                window.scrollTo(0, 0);
-            } else if (Math.random() < options.reverse_scroll_chance) {
-                window.scrollBy(0, -randomInt(
-                    options.scroll_step_min_px,
-                    options.scroll_step_max_px,
-                ));
-            }
-            return countCards();
-        }
-"""
 
 HH_NEXT_PAGE_URL_SCRIPT = r"""
         () => {

@@ -7,6 +7,7 @@ import pytest
 from pydantic_ai.models.fallback import FallbackModel
 from src.agents.agent import build_agent
 from src.agents.browser import BrowserAgentDeps, click_element, fill_element, inspect_page, open_url
+from src.browser.human_behavior import HumanBehaviorPolicy
 from src.config import Settings
 
 
@@ -138,6 +139,33 @@ async def test_browser_actions_use_page_refs_timeouts_and_step_limit() -> None:
 
     limited = await inspect_page(ctx)  # type: ignore[arg-type]
     assert "Достигнут лимит" in limited
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_browser_actions_use_independent_human_policy(enabled: bool) -> None:
+    from unittest.mock import AsyncMock
+
+    page = FakePage()
+    page.wait_for_timeout = AsyncMock()  # type: ignore[attr-defined]
+    deps = BrowserAgentDeps(page=page, allowed_domains=[], max_steps=2, timeout_ms=12_000)
+    other = BrowserAgentDeps(page=page, allowed_domains=[], max_steps=2, timeout_ms=12_000)
+    assert type(deps.human_behavior_policy) is HumanBehaviorPolicy
+    assert deps.human_behavior_policy is not other.human_behavior_policy
+    assert (deps.human_behavior_policy.delay_min_ms, deps.human_behavior_policy.delay_max_ms) == (
+        2_000,
+        5_000,
+    )
+    deps.human_behavior_policy = HumanBehaviorPolicy(
+        human_scroll_enabled=enabled, delay_min_ms=10, delay_max_ms=10
+    )
+    deps.element_refs = {0: "input"}
+    ctx = SimpleNamespace(deps=deps)
+    await click_element(ctx, 0)  # type: ignore[arg-type]
+    await fill_element(ctx, 0, "Ответ")  # type: ignore[arg-type]
+    assert page.wait_for_timeout.await_count == (4 if enabled else 0)
+    assert all(call.args == (10,) for call in page.wait_for_timeout.await_args_list)
+    assert page.element_locator.filled_with == "Ответ:12000"
 
 
 @pytest.mark.asyncio

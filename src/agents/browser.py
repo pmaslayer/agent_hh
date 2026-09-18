@@ -11,6 +11,7 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import UsageLimits
 
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
+from src.browser.human_behavior import HumanBehavior, HumanBehaviorPolicy
 from src.config import Settings
 
 BROWSER_AGENT_INSTRUCTIONS = (
@@ -30,6 +31,7 @@ class BrowserAgentDeps:
     timeout_ms: int
     steps: int = 0
     element_refs: dict[int, str] = field(default_factory=dict)
+    human_behavior_policy: HumanBehaviorPolicy = field(default_factory=HumanBehaviorPolicy)
 
 
 class BrowserTaskRunner:
@@ -155,7 +157,9 @@ async def click_element(ctx: RunContext[BrowserAgentDeps], element_ref: int) -> 
     if selector is None:
         return "Элемент не найден. Сначала вызови inspect_page."
 
-    await ctx.deps.page.locator(selector).first.click(timeout=ctx.deps.timeout_ms)
+    await HumanBehavior(ctx.deps.human_behavior_policy).click(
+        ctx.deps.page, ctx.deps.page.locator(selector).first, ctx.deps.timeout_ms
+    )
     await ctx.deps.page.wait_for_load_state("domcontentloaded", timeout=ctx.deps.timeout_ms)
     return f"Клик выполнен по element_ref={element_ref}. Текущий URL: {ctx.deps.page.url}"
 
@@ -169,7 +173,9 @@ async def fill_element(ctx: RunContext[BrowserAgentDeps], element_ref: int, valu
     if selector is None:
         return "Поле не найдено. Сначала вызови inspect_page."
 
-    await ctx.deps.page.locator(selector).first.fill(value, timeout=ctx.deps.timeout_ms)
+    await HumanBehavior(ctx.deps.human_behavior_policy).fill_text(
+        ctx.deps.page, ctx.deps.page.locator(selector).first, value, ctx.deps.timeout_ms
+    )
     return f"Поле element_ref={element_ref} заполнено."
 
 

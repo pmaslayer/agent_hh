@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.response import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import (
     QUESTION_ANSWER_INSTRUCTIONS,
@@ -273,19 +274,19 @@ async def test_hh_response_workflow_fills_questions_and_cover_letter(tmp_path: P
         question_answer_generator=question_generator,
         cover_letter_generator=cover_generator,
         resume_path=resume,
+        collection_policy=HhCollectionPolicy(delay_min_ms=10, delay_max_ms=10),
     )
 
     result = await workflow.run(str(report))
 
     assert ("fill", QUESTION_FIELD_SELECTOR, "Question answer") in page.actions
     assert ("fill", 'textarea[data-qa*="letter"]', "Cover letter") in page.actions
+    assert page.actions.count(("wait_for_timeout", 10)) == 8
     assert "- \u0423\u0441\u043f\u0435\u0448\u043d\u043e: 1" in result
 
 
 @pytest.mark.asyncio
-async def test_hh_response_workflow_does_not_send_when_question_llm_fails(
-    tmp_path: Path,
-) -> None:
+async def test_hh_response_workflow_does_not_send_when_question_llm_fails(tmp_path: Path) -> None:
     report, resume = _write_report_and_resume(tmp_path)
     page = _question_page("Why Python?", question_count=1)
     generator = FakeQuestionAnswerGenerator(RuntimeError("bad llm"))
@@ -350,6 +351,7 @@ async def test_hh_response_workflow_selects_radio_questions(tmp_path: Path) -> N
         browser_runner=FakeResponseRunner(page),
         question_answer_generator=generator,
         resume_path=resume,
+        collection_policy=HhCollectionPolicy(delay_min_ms=10, delay_max_ms=10),
     )
 
     result = await workflow.run(str(report))
@@ -357,14 +359,15 @@ async def test_hh_response_workflow_selects_radio_questions(tmp_path: Path) -> N
     assert (
         "click",
         '[data-qa="task-body"] >> nth=0 >> [data-qa="cell-text-content"]',
-        {},
+        {"timeout": 12_000},
     ) in page.actions
     assert (
         "click",
         '[data-qa="task-body"] >> nth=1 >> [data-qa="cell-text-content"]',
-        {},
+        {"timeout": 12_000},
     ) in page.actions
     assert "???????? ??????: ??, ???, ?? ????" in generator.calls[0][2][0]
+    assert page.actions.count(("wait_for_timeout", 10)) == 8
     assert "- \u0423\u0441\u043f\u0435\u0448\u043d\u043e: 1" in result
 
 
@@ -452,9 +455,7 @@ async def test_hh_response_workflow_skips_task_radio_question_form(
 
 
 @pytest.mark.asyncio
-async def test_hh_response_workflow_skips_question_text_field_mismatch(
-    tmp_path: Path,
-) -> None:
+async def test_hh_response_workflow_skips_question_text_field_mismatch(tmp_path: Path) -> None:
     report, resume = _write_report_and_resume(tmp_path)
     page = _question_page("Questions", question_count=2, field_count=1)
     page.locator_texts[QUESTION_SELECTOR] = ["First?", "Second?"]

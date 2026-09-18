@@ -13,9 +13,7 @@ from src.agents.hh.page import (
     get_body_text,
     requires_manual_login,
     wait_for_manual_check_resolution,
-    wait_like_user,
 )
-from src.agents.hh.policy import click_visible_locator
 from src.agents.hh.response_controls import (
     find_locator_by_selectors,
     find_locator_by_text,
@@ -40,6 +38,7 @@ from src.agents.hh.response_report import (
 from src.agents.hh.response_urls import extract_hh_vacancy_urls_from_markdown
 from src.agents.hh.vacancy_text import extract_clean_hh_vacancy_text
 from src.browser import PlaywrightUnavailableError
+from src.browser.human_behavior import HumanBehavior
 
 _RESPONSE_SELECTORS = (
     'a[data-qa="vacancy-response-link-top"]',
@@ -266,7 +265,7 @@ async def respond_to_hh_vacancy_on_page(
         return HhResponseItem(url, "skipped", reason)
 
     response_href = await locator_href(locator)
-    await _click(page, locator, timeout_ms, collection_policy)
+    await HumanBehavior(collection_policy).click(page, locator, timeout_ms)
     await _wait_for_load_state(page, timeout_ms)
     await _wait_short(page)
     await _raise_if_manual_stop_needed(page, collection_policy)
@@ -296,6 +295,8 @@ async def respond_to_hh_vacancy_on_page(
         vacancy_text=vacancy_text,
         question_answer_generator=question_answer_generator,
         debug_dir=match_debug_dir,
+        collection_policy=collection_policy,
+        timeout_ms=timeout_ms,
     )
     if question_item is not None:
         return question_item
@@ -309,6 +310,8 @@ async def respond_to_hh_vacancy_on_page(
             vacancy_text=vacancy_text,
             cover_letter_generator=cover_letter_generator,
             debug_dir=match_debug_dir,
+            collection_policy=collection_policy,
+            timeout_ms=timeout_ms,
         )
         if cover_letter_item is not None:
             return cover_letter_item
@@ -321,7 +324,7 @@ async def respond_to_hh_vacancy_on_page(
             "\u043f\u043e\u0441\u043b\u0435 \u043a\u043b\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u044f\u0432\u043d\u044b\u0439 \u0441\u0442\u0430\u0442\u0443\u0441 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438",
         )
 
-    await _click(page, confirm_locator, timeout_ms, collection_policy)
+    await HumanBehavior(collection_policy).click(page, confirm_locator, timeout_ms)
     await _wait_for_load_state(page, timeout_ms)
     await _wait_short(page)
     await _raise_if_manual_stop_needed(page, collection_policy)
@@ -435,17 +438,6 @@ async def _find_response_locator_with_waits(
         if _contains_any(page_text, _SUCCESS_MARKERS + _MANUAL_FORM_MARKERS):
             break
     return await _find_response_locator(page)
-
-
-async def _click(
-    page: Any,
-    locator: Any,
-    timeout_ms: int,
-    collection_policy: HhCollectionPolicy,
-) -> None:
-    await wait_like_user(page, collection_policy)
-    await click_visible_locator(locator, timeout_ms)
-    await wait_like_user(page, collection_policy)
 
 
 async def _wait_for_load_state(page: Any, timeout_ms: int) -> None:

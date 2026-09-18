@@ -37,13 +37,10 @@ from src.agents.hh.page import (
     get_next_results_page_url,
     get_page_content,
     load_more_vacancy_cards,
-    maybe_wait_page_dwell,
     requires_manual_login,
     search_via_hh_ui,
     select_published_period,
-    wait_before_first_scroll,
     wait_for_manual_check_resolution,
-    wait_like_user,
 )
 from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.policy import collection_policy_from_settings
@@ -52,6 +49,7 @@ from src.agents.hh.response_questions import build_hh_question_answer_generator
 from src.agents.hh.storage import HhVacancyReportStorage
 from src.agents.hh.utils import deduplicate_by_url
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
+from src.browser.human_behavior import HumanBehavior
 from src.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -180,6 +178,7 @@ class HhSearchWorkflow:
                     page,
                     published_period_days,
                     self._browser_runner.hh_timeout_ms,
+                    self._collection_policy,
                 )
                 if period_message is not None:
                     if debug_run is not None:
@@ -196,7 +195,7 @@ class HhSearchWorkflow:
             if requires_manual_login(page.url, page_text):
                 return self._message_result(request, LOGIN_HINT, warnings, started_at)
 
-            await wait_before_first_scroll(page, self._collection_policy)
+            await HumanBehavior(self._collection_policy).wait_before_first_scroll(page)
             await load_more_vacancy_cards(page, self._collection_policy)
             page_vacancies = await self._extract_page_vacancies(page, warnings, limit, debug_run)
             previous_count = len(vacancies)
@@ -213,10 +212,11 @@ class HhSearchWorkflow:
                 stop_reason = "\u041d\u043e\u0432\u044b\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0438\u0441\u044c."
                 break
 
-            await maybe_wait_page_dwell(page, self._collection_policy)
-            await wait_like_user(page, self._collection_policy)
+            await HumanBehavior(self._collection_policy).maybe_wait_page_dwell(page)
             if self._collection_policy.click_next_page:
-                clicked_next = await click_next_results_page(page, self._collection_policy)
+                clicked_next = await click_next_results_page(
+                    page, self._collection_policy, self._browser_runner.hh_timeout_ms
+                )
                 if clicked_next:
                     current_page_loaded = True
                     continue
@@ -226,7 +226,7 @@ class HhSearchWorkflow:
                 stop_reason = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430."
                 break
 
-            await wait_like_user(page, self._collection_policy)
+            await HumanBehavior(self._collection_policy).wait_like_user(page)
 
         report = render_report(vacancies, warnings, stop_reason=stop_reason)
         return HhSearchResult(

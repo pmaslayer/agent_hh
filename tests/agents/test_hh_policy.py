@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from src.agents.hh.policy import click_visible_locator, find_visible_locator_by_selectors
+from src.agents.hh.policy import find_visible_locator_by_selectors
+from src.browser.human_behavior import HumanBehavior, HumanBehaviorPolicy
 
 
 class FakePolicyLocator:
@@ -86,7 +87,9 @@ async def test_policy_handles_locator_without_count_and_nth() -> None:
 async def test_policy_scrolls_before_click_when_supported() -> None:
     locator = FakePolicyLocator("a", visible=True)
 
-    await click_visible_locator(locator, 12_000)
+    await HumanBehavior(HumanBehaviorPolicy(human_scroll_enabled=False)).click(
+        object(), locator, 12_000
+    )
 
     assert locator.actions == [
         ("scroll_into_view_if_needed", "a"),

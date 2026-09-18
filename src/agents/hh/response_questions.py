@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from pydantic_ai import Agent, ModelSettings
 
 from src.agents.hh.answer_bank import HhAnswerBankEntry
+from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.response_debug import save_hh_question_answer_debug_artifact
 from src.agents.hh.response_question_controls import (
     HhRadioQuestionGroup,
@@ -28,6 +29,7 @@ from src.agents.hh.response_question_prompt import (
 )
 from src.agents.hh.response_report import HhResponseItem
 from src.agents.llm import build_openrouter_model
+from src.browser.human_behavior import HumanBehavior
 from src.config import Settings
 
 QUESTION_ANSWER_FAILURE_REASON = (
@@ -160,6 +162,8 @@ async def fill_question_answer_form(
     vacancy_text: str | None,
     question_answer_generator: HhQuestionAnswerGenerator | None,
     debug_dir: Path | None,
+    collection_policy: HhCollectionPolicy | None = None,
+    timeout_ms: int = 30_000,
 ) -> HhResponseItem | None:
     questions = await find_visible_questions(page)
     if not questions:
@@ -230,6 +234,8 @@ async def fill_question_answer_form(
             question_answer_generator=question_answer_generator,
             debug_dir=debug_dir,
             radio_groups=radio_groups,
+            collection_policy=collection_policy or HhCollectionPolicy(),
+            timeout_ms=timeout_ms,
         )
     if len(questions) != len(fields):
         await _save_question_debug(
@@ -288,7 +294,9 @@ async def fill_question_answer_form(
 
     try:
         for field, answer in zip(fields, generated.answers, strict=True):
-            await _fill(field, answer.answer)
+            await HumanBehavior(collection_policy or HhCollectionPolicy()).fill_text(
+                page, field, answer.answer, timeout_ms
+            )
     except Exception:  # noqa: BLE001
         await _save_question_debug(
             url=url,
@@ -322,6 +330,8 @@ async def _fill_radio_question_form(
     question_answer_generator: HhQuestionAnswerGenerator | None,
     debug_dir: Path | None,
     radio_groups: list[HhRadioQuestionGroup],
+    collection_policy: HhCollectionPolicy,
+    timeout_ms: int,
 ) -> HhResponseItem | None:
     if question_answer_generator is None or resume_text is None or vacancy_text is None:
         return HhResponseItem(url, "skipped", QUESTION_ANSWER_FAILURE_REASON)
@@ -388,7 +398,7 @@ async def _fill_radio_question_form(
 
     try:
         for locator in selected_locators:
-            await _click(locator)
+            await HumanBehavior(collection_policy).click(page, locator, timeout_ms)
     except Exception:  # noqa: BLE001
         await _save_question_debug(
             url=url,
@@ -413,20 +423,6 @@ async def _fill_radio_question_form(
         details=await build_question_field_diagnostics(page),
     )
     return None
-
-
-async def _click(locator: Any) -> None:
-    click = getattr(locator, "click", None)
-    if click is None:
-        raise RuntimeError("locator does not support click")
-    await click()
-
-
-async def _fill(locator: Any, value: str) -> None:
-    fill = getattr(locator, "fill", None)
-    if fill is None:
-        raise RuntimeError("locator does not support fill")
-    await fill(value)
 
 
 async def _save_question_debug(

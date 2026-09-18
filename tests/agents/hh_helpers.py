@@ -56,7 +56,8 @@ class FakeLocator:
                 raise RuntimeError("next page is missing")
             self.page.url = next_url
 
-    async def fill(self, value: str) -> None:
+    async def fill(self, value: str, **kwargs: int) -> None:
+        assert kwargs["timeout"] > 0
         self.page.actions.append(("fill", self.selector, value))
         self.page.search_value = value
 

@@ -6,8 +6,47 @@ import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
 from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.page import MANUAL_CHECK_HINT
+from src.browser.human_behavior import HumanBehavior
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakeLocator, FakePage
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario", ["search", "period", "button", "next"])
+async def test_hh_clicks_pass_shared_policy_and_scenario_timeout(
+    monkeypatch: pytest.MonkeyPatch, scenario: str
+) -> None:
+    from src.agents.hh.page import (
+        click_next_results_page,
+        search_via_hh_ui,
+        select_published_period,
+    )
+
+    policy = HhCollectionPolicy(delay_min_ms=10, delay_max_ms=10)
+    calls = []
+    original = HumanBehavior.click
+
+    async def click(self, page, locator, timeout_ms):
+        calls.append((self.policy, locator.selector, timeout_ms))
+        await original(self, page, locator, timeout_ms)
+
+    monkeypatch.setattr(HumanBehavior, "click", click)
+    if scenario == "period":
+        page = PeriodMenuPage()
+        assert await select_published_period(page, 3, 123, policy) is None
+        expected = ['[data-qa="search-period-menu"]', "text=За 3 дня"]
+    elif scenario == "next":
+        page = FakePage()
+        await click_next_results_page(page, policy, 123)
+        expected = ['a[data-qa="pager-next"]', 'a[rel="next"]']
+    else:
+        page = StuckEnterPage() if scenario == "button" else FakePage()
+        await search_via_hh_ui(page, "Python", policy, 123, "https://hh.ru/search/vacancy")
+        expected = ['input[data-qa="search-input"]']
+        if scenario == "button":
+            expected.append('button[data-qa="search-button"]')
+    assert [selector for _, selector, _ in calls] == expected
+    assert all(used_policy is policy and timeout == 123 for used_policy, _, timeout in calls)
 
 
 class PeriodMenuLocator(FakeLocator):

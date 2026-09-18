@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from src.agents.hh.models import HhCollectionPolicy
+from src.browser.human_behavior import HumanBehavior
 from src.config import Settings
 
 
@@ -101,23 +102,8 @@ async def first_visible_locator(
     )
     if first_visible is None:
         return None, diagnostics
-    await scroll_into_view_if_needed(first_visible)
+    await HumanBehavior.scroll_into_view(first_visible)
     return first_visible, diagnostics
-
-
-async def scroll_into_view_if_needed(locator: Any) -> None:
-    scroll = getattr(locator, "scroll_into_view_if_needed", None)
-    if scroll is None:
-        return
-    await scroll()
-
-
-async def click_visible_locator(locator: Any, timeout_ms: int) -> None:
-    await scroll_into_view_if_needed(locator)
-    try:
-        await locator.click(timeout=timeout_ms)
-    except TypeError:
-        await locator.click()
 
 
 async def is_visible(locator: Any) -> bool:

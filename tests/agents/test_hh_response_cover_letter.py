@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.response import HhVacancyResponseWorkflow
 
 from tests.agents.hh_cover_letter_helpers import FakeCoverLetterGenerator
@@ -56,6 +57,7 @@ async def test_hh_response_workflow_fills_cover_letter_form_after_click(tmp_path
         browser_runner=FakeResponseRunner(page),
         cover_letter_generator=generator,
         resume_path=resume,
+        collection_policy=HhCollectionPolicy(delay_min_ms=10, delay_max_ms=10),
     )
 
     result = await workflow.run(str(report))
@@ -67,6 +69,7 @@ async def test_hh_response_workflow_fills_cover_letter_form_after_click(tmp_path
         {"timeout": 12_000},
     ) in page.actions
     assert generator.calls == [("Python developer", "Python backend developer")]
+    assert page.actions.count(("wait_for_timeout", 10)) == 6
     assert "- Успешно: 1" in result
 
 
