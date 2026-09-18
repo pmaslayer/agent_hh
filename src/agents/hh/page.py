@@ -2,10 +2,17 @@ from __future__ import annotations
 
 import asyncio
 import random
+import re
 from typing import Any
 
 from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.scripts import HH_NEXT_PAGE_URL_SCRIPT, build_hh_scroll_results_script
+
+PUBLISHED_PERIOD_LABELS = {
+    1: "За сутки",
+    3: "За 3 дня",
+    7: "За неделю",
+}
 
 LOGIN_HINT = (
     "HH.ru просит войти в аккаунт. "
@@ -160,6 +167,84 @@ async def wait_before_first_scroll(page: Any, policy: HhCollectionPolicy) -> Non
         policy.results_first_scroll_delay_min_ms,
         policy.results_first_scroll_delay_max_ms,
     )
+
+
+async def select_published_period(
+    page: Any,
+    period_days: int,
+    timeout_ms: int,
+) -> str | None:
+    """Выбирает период выдачи через интерфейс HH и подтверждает выбранное значение."""
+    label = PUBLISHED_PERIOD_LABELS.get(period_days)
+    if label is None:
+        return f"Неизвестный период публикации: {period_days}."
+
+    try:
+        menu = page.locator('[data-qa="search-period-menu"]')
+        first = getattr(menu, "first", None)
+        if callable(first):
+            menu = first()
+        await _call_optional(menu, "wait_for", state="visible", timeout=timeout_ms)
+        is_visible = getattr(menu, "is_visible", None)
+        if callable(is_visible) and not await is_visible():
+            raise RuntimeError("меню периода не видно")
+        await _call_optional(menu, "click")
+
+        pattern = _period_label_pattern(period_days)
+        option = await _find_visible_period_option(page, pattern, timeout_ms)
+        await _call_optional(option, "click")
+        try:
+            await _call_optional(
+                page,
+                "wait_for_load_state",
+                "domcontentloaded",
+                timeout=timeout_ms,
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
+        if not await _period_is_selected(menu, pattern, timeout_ms):
+            raise RuntimeError("выбранный период не отобразился в меню")
+    except Exception as exc:  # noqa: BLE001
+        return (
+            f"Не удалось применить период публикации «{label}» через интерфейс HH.ru: {exc}. "
+            "Вакансии не собраны."
+        )
+    return None
+
+
+def _period_label_pattern(period_days: int) -> re.Pattern[str]:
+    periods = {
+        1: r"(?:сутки|(?:последни[ей]\s+)?(?:24\s+часа|день))",
+        3: r"(?:последние\s+)?(?:3|три)\s+дня",
+        7: r"(?:(?:последнюю\s+)?неделю|(?:последние\s+)?7\s+дней)",
+    }
+    return re.compile(r"^\s*(?:за\s+)?" + periods[period_days] + r"\s*$", re.IGNORECASE)
+
+
+async def _find_visible_period_option(page: Any, pattern: re.Pattern[str], timeout_ms: int) -> Any:
+    matches = page.get_by_text(pattern, exact=True)
+    for _ in range(max(1, timeout_ms // 100)):
+        all_matches = getattr(matches, "all", None)
+        candidates = await all_matches() if callable(all_matches) else [matches]
+        for candidate in candidates:
+            if await candidate.is_visible():
+                return candidate
+        await _wait_fixed_interval(page, 100)
+    raise RuntimeError("видимый пункт периода не найден в открытом меню")
+
+
+async def _period_is_selected(menu: Any, pattern: re.Pattern[str], timeout_ms: int) -> bool:
+    attempts = max(1, min(timeout_ms, 5_000) // 100)
+    for _ in range(attempts):
+        try:
+            menu_text = await _call_optional(menu, "inner_text", timeout=1_000)
+        except Exception:  # noqa: BLE001
+            menu_text = ""
+        if pattern.fullmatch(" ".join(str(menu_text).split())):
+            return True
+        await _wait_fixed_interval(getattr(menu, "page", menu), 100)
+    return False
 
 
 async def maybe_wait_page_dwell(page: Any, policy: HhCollectionPolicy) -> None:

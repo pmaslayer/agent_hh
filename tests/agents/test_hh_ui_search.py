@@ -1,11 +1,129 @@
 from __future__ import annotations
 
+import re
+
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
 from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.page import MANUAL_CHECK_HINT
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakeLocator, FakePage
+
+
+class PeriodMenuLocator(FakeLocator):
+    async def inner_text(self, **kwargs: int) -> str:
+        assert kwargs["timeout"] == 1_000
+        return self.page.period_menu_text
+
+
+class PeriodOptionLocator(FakeLocator):
+    async def all(self) -> list[FakeLocator]:
+        hidden = FakeLocator(self.page, "hidden-period-option")
+        self.page.hidden_selectors.add(hidden.selector)
+        return [hidden, self]
+
+    async def click(self) -> None:
+        await super().click()
+        self.page.period_menu_text = self.selector.removeprefix("text=")
+
+
+class PeriodMenuPage(FakePage):
+    def __init__(self) -> None:
+        super().__init__()
+        self.period_menu_text = "За всё время"
+        self.option_labels = ["За сутки", "За 3 дня", "За неделю"]
+
+    def locator(self, selector: str) -> FakeLocator:
+        self.actions.append(("locator", selector))
+        if selector == '[data-qa="search-period-menu"]':
+            return PeriodMenuLocator(self, selector)
+        return FakeLocator(self, selector)
+
+    def get_by_text(self, text: re.Pattern[str], *, exact: bool) -> PeriodOptionLocator:
+        assert exact is True
+        self.actions.append(("get_by_text", text, exact))
+        label = next(label for label in self.option_labels if text.fullmatch(label))
+        return PeriodOptionLocator(self, f"text={label}")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("label", ["За последние 3 дня", "Последние 3 дня", "За три дня"])
+async def test_hh_workflow_selects_visible_period_with_alternative_label(label: str) -> None:
+    page = PeriodMenuPage()
+    page.option_labels = [label]
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    report = await workflow.run_on_page(
+        page, HhSearchRequest(query="python", published_period="three_days")
+    )
+
+    assert "Python Developer" in report
+    assert page.period_menu_text == label
+    assert ("click", "hidden-period-option") not in page.actions
+
+
+@pytest.mark.asyncio
+async def test_hh_period_failure_saves_open_page(tmp_path) -> None:
+    page = PeriodMenuPage()
+    page.hidden_selectors.add("text=За 3 дня")
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page, timeout_ms=100),
+        parse_debug_enabled=True,
+        parse_debug_dir=tmp_path,
+    )
+
+    report = await workflow.run_on_page(
+        page, HhSearchRequest(query="python", published_period="three_days")
+    )
+
+    assert "Вакансии не собраны" in report
+    source = next(tmp_path.glob("*/page-001-source.html"))
+    assert source.read_text(encoding="utf-8") == page.html
+    assert page.evaluate_calls == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("period", "label"),
+    [("day", "За сутки"), ("three_days", "За 3 дня"), ("week", "За неделю")],
+)
+async def test_hh_workflow_selects_published_period_before_parsing(
+    period: str,
+    label: str,
+) -> None:
+    page = PeriodMenuPage()
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    report = await workflow.run_on_page(
+        page,
+        HhSearchRequest(query="python", published_period=period),
+    )
+
+    assert "Python Developer" in report
+    assert ("click", '[data-qa="search-period-menu"]') in page.actions
+    assert ("click", f"text={label}") in page.actions
+    assert page.period_menu_text == label
+    assert all("period=" not in url for url in page.goto_calls)
+    assert page.actions.index(("click", f"text={label}")) < next(
+        index for index, action in enumerate(page.actions) if action[0] == "evaluate"
+    )
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_does_not_parse_when_period_menu_is_unavailable() -> None:
+    page = PeriodMenuPage()
+    page.missing_selectors.add('[data-qa="search-period-menu"]')
+    workflow = HhSearchWorkflow(vacancy_limit=10, browser_runner=FakeHhBrowserRunner(page))
+
+    report = await workflow.run_on_page(
+        page,
+        HhSearchRequest(query="python", published_period="three_days"),
+    )
+
+    assert "Не удалось применить период публикации «За 3 дня»" in report
+    assert "Python Developer" not in report
+    assert page.evaluate_calls == 0
 
 
 @pytest.mark.asyncio

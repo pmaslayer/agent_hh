@@ -16,7 +16,11 @@ from src.agents.hh.debug import (
     render_debug_report,
     save_debug_artifacts,
 )
-from src.agents.hh.filters import build_clean_results_url, build_search_url
+from src.agents.hh.filters import (
+    build_clean_results_url,
+    build_search_url,
+    resolve_published_period,
+)
 from src.agents.hh.match import build_hh_vacancy_analyzer
 from src.agents.hh.models import (
     HhBrowserRunner,
@@ -36,6 +40,7 @@ from src.agents.hh.page import (
     maybe_wait_page_dwell,
     requires_manual_login,
     search_via_hh_ui,
+    select_published_period,
     wait_before_first_scroll,
     wait_for_manual_check_resolution,
     wait_like_user,
@@ -105,6 +110,7 @@ class HhSearchWorkflow:
     ) -> HhSearchResult:
         warnings: list[str] = []
         url = build_search_url(request, warnings)
+        published_period_days = resolve_published_period(request.published_period, warnings)
         limit = request.limit
         started_at = started_at or datetime.now().astimezone()
 
@@ -114,6 +120,7 @@ class HhSearchWorkflow:
         visited_urls: set[str] = set()
         next_url: str | None = None if self._collection_policy.use_ui_search else url
         current_page_loaded = self._collection_policy.use_ui_search
+        period_selection_pending = published_period_days is not None
         stop_reason = "\u0412\u044b\u0434\u0430\u0447\u0430 \u0437\u0430\u043a\u043e\u043d\u0447\u0438\u043b\u0430\u0441\u044c."
 
         if self._collection_policy.use_ui_search:
@@ -167,6 +174,23 @@ class HhSearchWorkflow:
             manual_check_message = await self._wait_for_manual_check(page)
             if manual_check_message is not None:
                 return self._message_result(request, manual_check_message, warnings, started_at)
+
+            if period_selection_pending:
+                period_message = await select_published_period(
+                    page,
+                    published_period_days,
+                    self._browser_runner.hh_timeout_ms,
+                )
+                if period_message is not None:
+                    if debug_run is not None:
+                        try:
+                            await save_debug_artifacts(
+                                period_message, await get_page_content(page), debug_run
+                            )
+                        except Exception:  # noqa: BLE001
+                            logger.exception("Не удалось сохранить страницу при ошибке периода HH.")
+                    return self._message_result(request, period_message, warnings, started_at)
+                period_selection_pending = False
 
             page_text = await get_body_text(page)
             if requires_manual_login(page.url, page_text):

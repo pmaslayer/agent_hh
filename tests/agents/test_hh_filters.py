@@ -148,40 +148,40 @@ def test_hh_clean_results_url_keeps_explicit_remote_and_experience() -> None:
     assert warnings == []
 
 
-def test_hh_search_url_applies_week_published_period() -> None:
+def test_hh_search_url_omits_week_published_period() -> None:
     warnings: list[str] = []
 
     url = build_search_url(HhSearchRequest(query="python", published_period="week"), warnings)
 
-    assert "period=7" in url
+    assert "period=" not in url
     assert warnings == []
 
 
-def test_hh_search_url_applies_three_days_published_period() -> None:
+def test_hh_search_url_omits_three_days_published_period() -> None:
     warnings: list[str] = []
 
     url = build_search_url(HhSearchRequest(query="python", published_period="three_days"), warnings)
 
-    assert "period=3" in url
+    assert "period=" not in url
     assert warnings == []
 
 
-def test_hh_search_url_applies_day_published_period() -> None:
+def test_hh_search_url_omits_day_published_period() -> None:
     warnings: list[str] = []
 
     url = build_search_url(HhSearchRequest(query="python", published_period="day"), warnings)
 
-    assert "period=1" in url
+    assert "period=" not in url
     assert warnings == []
 
 
-def test_hh_search_url_ignores_unsupported_published_period_with_warning() -> None:
+def test_hh_search_url_omits_unsupported_published_period_without_warning() -> None:
     warnings: list[str] = []
 
     url = build_search_url(HhSearchRequest(query="python", published_period="month"), warnings)
 
     assert "period=" not in url
-    assert warnings == ["Период публикации не применен: month."]
+    assert warnings == []
 
 
 def test_hh_clean_results_url_removes_old_period_when_period_is_not_explicit() -> None:
@@ -197,7 +197,7 @@ def test_hh_clean_results_url_removes_old_period_when_period_is_not_explicit() -
     assert warnings == []
 
 
-def test_hh_clean_results_url_replaces_old_period_when_period_is_explicit() -> None:
+def test_hh_clean_results_url_removes_old_period_when_period_is_explicit() -> None:
     warnings: list[str] = []
 
     url = build_clean_results_url(
@@ -206,5 +206,5 @@ def test_hh_clean_results_url_replaces_old_period_when_period_is_explicit() -> N
         warnings,
     )
 
-    assert url == "https://hh.ru/search/vacancy?text=python&order_by=publication_time&period=1"
+    assert url == "https://hh.ru/search/vacancy?text=python&order_by=publication_time"
     assert warnings == []

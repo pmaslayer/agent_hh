@@ -125,10 +125,6 @@ def _explicit_filter_params(request: HhSearchRequest, warnings: list[str]) -> di
     if request.only_remote is True:
         params["schedule"] = "remote"
 
-    published_period_days = resolve_published_period(request.published_period, warnings)
-    if published_period_days is not None:
-        params["period"] = str(published_period_days)
-
     area_code = resolve_area(request.area)
     if area_code:
         params["area"] = area_code
