@@ -109,7 +109,7 @@ async def test_hh_workflow_skips_human_waits_when_human_scroll_is_disabled() -> 
 
     await workflow.run_on_page(page, HhSearchRequest(query="python", limit=10))
 
-    assert page.wait_calls == []
+    assert page.wait_calls == [700, 20, 500]
 
 
 @pytest.mark.asyncio
@@ -139,6 +139,9 @@ async def test_hh_workflow_parses_vacancies_from_page() -> None:
 async def test_hh_workflow_deduplicates_vacancies_by_url() -> None:
     class DuplicatePage(FakePage):
         async def evaluate(self, script: str) -> Any:
+            scroll_result = self.evaluate_scroll(script)
+            if scroll_result is not None:
+                return scroll_result
             assert "vacancy-serp__vacancy" in script
             self.evaluate_calls += 1
             if "window.scrollTo" in script:

@@ -287,6 +287,8 @@ async def _open_results_fallback(
 async def click_next_results_page(
     page: Any, policy: HhCollectionPolicy, timeout_ms: int = 30_000
 ) -> bool:
+    if not await HumanBehavior(policy).scroll_to_bottom(page, timeout_ms):
+        return False
     for selector in ('a[data-qa="pager-next"]', 'a[rel="next"]'):
         try:
             locator = page.locator(selector)
@@ -297,7 +299,7 @@ async def click_next_results_page(
             if callable(is_visible) and not await is_visible():
                 continue
             before_url = str(getattr(page, "url", ""))
-            await HumanBehavior(policy).click(page, locator, timeout_ms)
+            await HumanBehavior(policy).click(page, locator, timeout_ms, preserve_scroll=True)
             await _call_optional(page, "wait_for_load_state", "domcontentloaded")
             after_url = str(getattr(page, "url", ""))
             if after_url and after_url != before_url:

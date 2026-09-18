@@ -26,9 +26,9 @@ async def test_hh_clicks_pass_shared_policy_and_scenario_timeout(
     calls = []
     original = HumanBehavior.click
 
-    async def click(self, page, locator, timeout_ms):
+    async def click(self, page, locator, timeout_ms, **kwargs):
         calls.append((self.policy, locator.selector, timeout_ms))
-        await original(self, page, locator, timeout_ms)
+        await original(self, page, locator, timeout_ms, **kwargs)
 
     monkeypatch.setattr(HumanBehavior, "click", click)
     if scenario == "period":
@@ -37,6 +37,7 @@ async def test_hh_clicks_pass_shared_policy_and_scenario_timeout(
         expected = ['[data-qa="search-period-menu"]', "text=За 3 дня"]
     elif scenario == "next":
         page = FakePage()
+        page.scroll_position = 1500
         await click_next_results_page(page, policy, 123)
         expected = ['a[data-qa="pager-next"]', 'a[rel="next"]']
     else:

@@ -90,6 +90,9 @@ class DebugPaginatedPage(FakePage):
         return self.html_by_page[self._page_index()]
 
     async def evaluate(self, script: str) -> Any:
+        scroll_result = self.evaluate_scroll(script)
+        if scroll_result is not None:
+            return scroll_result
         self.evaluate_calls += 1
         page_index = self._page_index()
         if "window.scrollTo" in script:

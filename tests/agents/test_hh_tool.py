@@ -164,7 +164,7 @@ async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
     files = list((tmp_path / "vacancy").glob("*.md"))
     assert result == "Готово: найдено вакансий: 1. Отчёт приложен Markdown-файлом."
     assert len(files) == 1
-    assert "python_разработчик" in files[0].name
+    assert "python" in files[0].name
     assert "Python Developer" in files[0].read_text(encoding="utf-8")
 
 

@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from src.agents.hh.models import HhCollectionPolicy
-from src.browser.human_behavior import HumanBehavior
 from src.config import Settings
 
 
@@ -102,7 +101,6 @@ async def first_visible_locator(
     )
     if first_visible is None:
         return None, diagnostics
-    await HumanBehavior.scroll_into_view(first_visible)
     return first_visible, diagnostics
 
 

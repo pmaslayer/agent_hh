@@ -48,14 +48,14 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_manual_check_enabled is True
     assert settings.hh_manual_check_timeout_ms == 600_000
     assert settings.hh_manual_check_poll_ms == 2_000
-    assert settings.hh_results_first_scroll_delay_min_ms == 3_500
-    assert settings.hh_results_first_scroll_delay_max_ms == 8_000
+    assert settings.hh_results_first_scroll_delay_min_ms == 1_000
+    assert settings.hh_results_first_scroll_delay_max_ms == 2_000
     assert settings.hh_mid_page_pause_chance == 0.45
-    assert settings.hh_mid_page_delay_min_ms == 3_000
-    assert settings.hh_mid_page_delay_max_ms == 7_000
+    assert settings.hh_mid_page_delay_min_ms == 1_000
+    assert settings.hh_mid_page_delay_max_ms == 2_000
     assert settings.hh_page_dwell_chance == 0.35
-    assert settings.hh_page_dwell_delay_min_ms == 8_000
-    assert settings.hh_page_dwell_delay_max_ms == 18_000
+    assert settings.hh_page_dwell_delay_min_ms == 2_000
+    assert settings.hh_page_dwell_delay_max_ms == 4_000
     assert settings.hh_reverse_scroll_chance == 0.18
     assert settings.hh_scroll_step_min_px == 450
     assert settings.hh_scroll_step_max_px == 900

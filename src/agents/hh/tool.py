@@ -44,6 +44,7 @@ from src.agents.hh.page import (
 )
 from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.policy import collection_policy_from_settings
+from src.agents.hh.query import normalize_hh_search_query
 from src.agents.hh.response import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import build_hh_question_answer_generator
 from src.agents.hh.storage import HhVacancyReportStorage
@@ -197,6 +198,10 @@ class HhSearchWorkflow:
 
             await HumanBehavior(self._collection_policy).wait_before_first_scroll(page)
             await load_more_vacancy_cards(page, self._collection_policy)
+            bottom_confirmed = await HumanBehavior(self._collection_policy).scroll_to_bottom(
+                page, self._browser_runner.hh_timeout_ms
+            )
+            logger.info("HH: конец страницы подтверждён=%s, url=%s", bottom_confirmed, page.url)
             page_vacancies = await self._extract_page_vacancies(page, warnings, limit, debug_run)
             previous_count = len(vacancies)
             vacancies = deduplicate_by_url(
@@ -208,11 +213,17 @@ class HhSearchWorkflow:
                 if len(vacancies) >= limit:
                     stop_reason = "\u0414\u043e\u0441\u0442\u0438\u0433\u043d\u0443\u0442 \u0437\u0430\u043f\u0440\u043e\u0448\u0435\u043d\u043d\u044b\u0439 \u043b\u0438\u043c\u0438\u0442 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439."
                     break
+            if not bottom_confirmed:
+                stop_reason = (
+                    "Конец страницы не подтверждён: три попытки без продвижения "
+                    "или истёк таймаут прокрутки. Полученные вакансии сохранены."
+                )
+                break
             if len(vacancies) == previous_count:
                 stop_reason = "\u041d\u043e\u0432\u044b\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0438\u0441\u044c."
                 break
 
-            await HumanBehavior(self._collection_policy).maybe_wait_page_dwell(page)
+            await HumanBehavior(self._collection_policy).wait_before_next_page(page)
             if self._collection_policy.click_next_page:
                 clicked_next = await click_next_results_page(
                     page, self._collection_policy, self._browser_runner.hh_timeout_ms
@@ -226,7 +237,11 @@ class HhSearchWorkflow:
                 stop_reason = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430."
                 break
 
-            await HumanBehavior(self._collection_policy).wait_like_user(page)
+            if not await HumanBehavior(self._collection_policy).scroll_to_bottom(
+                page, self._browser_runner.hh_timeout_ms
+            ):
+                stop_reason = "Конец страницы не подтверждён перед переходом по URL."
+                break
 
         report = render_report(vacancies, warnings, stop_reason=stop_reason)
         return HhSearchResult(
@@ -320,7 +335,7 @@ async def search_hh_vacancies(
     """\u041d\u0430\u0439\u0442\u0438 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 \u043d\u0430 hh.ru \u0447\u0435\u0440\u0435\u0437 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 \u043f\u0440\u043e\u0444\u0438\u043b\u044c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430."""
     request_limit = settings.hh_vacancy_limit if limit is None and settings is not None else limit
     request = HhSearchRequest(
-        query=query,
+        query=normalize_hh_search_query(query),
         area=area,
         only_remote=only_remote,
         experience=experience,

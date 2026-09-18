@@ -72,7 +72,7 @@ class FakeResponseLocator:
             return False
         return self.index not in self.page.hidden_locator_indexes.get(self.selector, set())
 
-    async def scroll_into_view_if_needed(self) -> None:
+    async def scroll_into_view_if_needed(self, **kwargs: int) -> None:
         self.page.actions.append(("scroll_into_view_if_needed", self.action_selector))
 
     async def click(self, **kwargs: int) -> None:

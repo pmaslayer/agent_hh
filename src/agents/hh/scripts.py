@@ -1,17 +1,11 @@
 from __future__ import annotations
 
-from src.browser.human_behavior import build_scroll_results_script
-
 HH_CARD_SELECTORS = (
     '[data-qa="vacancy-serp__vacancy"]',
     ".vacancy-serp-item",
     '[class*="vacancy-card"]',
     '[data-qa*="vacancy-serp__vacancy"]',
 )
-
-
-def build_hh_scroll_results_script(options: dict[str, bool | float | int]) -> str:
-    return build_scroll_results_script(options, card_selectors=HH_CARD_SELECTORS)
 
 
 HH_NEXT_PAGE_URL_SCRIPT = r"""

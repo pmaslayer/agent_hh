@@ -152,12 +152,12 @@ class Settings(BaseSettings):
         validation_alias="HH_MANUAL_CHECK_POLL_MS",
     )
     hh_results_first_scroll_delay_min_ms: int = Field(
-        default=3_500,
+        default=1_000,
         ge=0,
         validation_alias="HH_RESULTS_FIRST_SCROLL_DELAY_MIN_MS",
     )
     hh_results_first_scroll_delay_max_ms: int = Field(
-        default=8_000,
+        default=2_000,
         ge=0,
         validation_alias="HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS",
     )
@@ -168,12 +168,12 @@ class Settings(BaseSettings):
         validation_alias="HH_MID_PAGE_PAUSE_CHANCE",
     )
     hh_mid_page_delay_min_ms: int = Field(
-        default=3_000,
+        default=1_000,
         ge=0,
         validation_alias="HH_MID_PAGE_DELAY_MIN_MS",
     )
     hh_mid_page_delay_max_ms: int = Field(
-        default=7_000,
+        default=2_000,
         ge=0,
         validation_alias="HH_MID_PAGE_DELAY_MAX_MS",
     )
@@ -184,12 +184,12 @@ class Settings(BaseSettings):
         validation_alias="HH_PAGE_DWELL_CHANCE",
     )
     hh_page_dwell_delay_min_ms: int = Field(
-        default=8_000,
+        default=2_000,
         ge=0,
         validation_alias="HH_PAGE_DWELL_DELAY_MIN_MS",
     )
     hh_page_dwell_delay_max_ms: int = Field(
-        default=18_000,
+        default=4_000,
         ge=0,
         validation_alias="HH_PAGE_DWELL_DELAY_MAX_MS",
     )

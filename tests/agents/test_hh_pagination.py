@@ -43,6 +43,9 @@ class PaginatedPage(FakePage):
         return next_url
 
     async def evaluate(self, script: str) -> Any:
+        scroll_result = self.evaluate_scroll(script)
+        if scroll_result is not None:
+            return scroll_result
         self.actions.append(("evaluate", script))
         self.evaluate_calls += 1
         page_index = self.current_page_index
@@ -51,6 +54,9 @@ class PaginatedPage(FakePage):
             if page_index >= len(self.next_urls):
                 return None
             return self.next_urls[page_index]
+        scroll_result = self.evaluate_scroll(script)
+        if scroll_result is not None:
+            return scroll_result
         assert "vacancy-serp__vacancy" in script
         if "window.scrollTo" in script:
             self.scroll_calls += 1
@@ -179,8 +185,8 @@ async def test_hh_workflow_click_next_page_stays_compatible_without_is_visible()
         def first(self) -> LegacyLocator:
             return self
 
-        async def scroll_into_view_if_needed(self) -> None:
-            await self._locator.scroll_into_view_if_needed()
+        async def scroll_into_view_if_needed(self, **kwargs: int) -> None:
+            await self._locator.scroll_into_view_if_needed(**kwargs)
 
         async def click(self) -> None:
             await self._locator.click()
@@ -253,6 +259,8 @@ async def test_hh_workflow_waits_before_opening_next_page_when_page_supports_it(
             results_first_scroll_delay_min_ms=0,
             results_first_scroll_delay_max_ms=0,
             page_dwell_chance=0,
+            page_dwell_delay_min_ms=2_000,
+            page_dwell_delay_max_ms=2_000,
         ),
     )
 

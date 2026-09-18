@@ -37,7 +37,7 @@ class FakePolicyLocator:
         self.actions.append(("is_visible", self.selector))
         return self.visible
 
-    async def scroll_into_view_if_needed(self) -> None:
+    async def scroll_into_view_if_needed(self, **kwargs: int) -> None:
         self.actions.append(("scroll_into_view_if_needed", self.selector))
 
     async def click(self, **kwargs: int) -> None:
@@ -68,7 +68,7 @@ async def test_policy_selects_second_visible_locator_and_reports_counts() -> Non
     assert locator is visible
     assert diagnostics[0].candidates_found == 2
     assert diagnostics[0].visible_found == 1
-    assert ("scroll_into_view_if_needed", "button#visible") in visible.actions
+    assert ("scroll_into_view_if_needed", "button#visible") not in visible.actions
 
 
 @pytest.mark.asyncio

@@ -76,7 +76,7 @@ class FakeLocator:
                 f"https://hh.ru/search/vacancy?text={self.page.search_value}{area_param}"
             )
 
-    async def scroll_into_view_if_needed(self) -> None:
+    async def scroll_into_view_if_needed(self, **kwargs: int) -> None:
         self.page.actions.append(("scroll_into_view_if_needed", self.selector))
 
     async def is_visible(self) -> bool:
@@ -94,6 +94,9 @@ class FakePage:
         self.text = text
         self.evaluate_calls = 0
         self.scroll_calls = 0
+        self.scroll_count_reads = 0
+        self.scroll_position = 1000
+        self.mouse = self
         self.wait_calls: list[int] = []
         self.load_state_calls: list[str] = []
         self.search_value = ""
@@ -106,6 +109,26 @@ class FakePage:
         self.html = (
             '<html><body><div data-qa="vacancy-serp__vacancy">Python Developer</div></body></html>'
         )
+
+    async def move(self, x: float, y: float) -> None:
+        pass
+
+    async def wheel(self, x: float, y: float) -> None:
+        self.scroll_position = max(0, min(1500, self.scroll_position + y))
+
+    def evaluate_scroll(self, script: str) -> Any:
+        if "document.querySelectorAll" in script and script.endswith(".length"):
+            if self.scroll_count_reads % 3 == 0:
+                self.scroll_calls += 1
+            self.scroll_count_reads += 1
+            return 50
+        if script == "() => [innerWidth, innerHeight]":
+            return [1280, 720]
+        if script.startswith("() => [scrollX, scrollY,"):
+            return [0, self.scroll_position, 1500]
+        if "window.scrollTo" in script:
+            return 0
+        return None
 
     async def goto(self, url: str, *, wait_until: str, **kwargs: int) -> None:
         self.goto_calls.append(f"{url}:{wait_until}:{kwargs['timeout']}")
@@ -132,7 +155,13 @@ class FakePage:
     async def content(self) -> str:
         return self.html
 
-    async def evaluate(self, script: str) -> Any:
+    async def evaluate(self, script: str, arg: Any = None) -> Any:
+        if "window.scrollBy" in script:
+            self.scroll_position = max(0, min(1500, self.scroll_position + arg))
+            return None
+        scroll_result = self.evaluate_scroll(script)
+        if scroll_result is not None:
+            return scroll_result
         assert "vacancy-serp__vacancy" in script
         self.actions.append(("evaluate", script))
         self.evaluate_calls += 1
