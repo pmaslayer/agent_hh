@@ -16,6 +16,14 @@ from src.agents.hh.tool import search_hh_vacancies
         ("python прогромист", "python"),
         ("middle python", "middle python"),
         ("python data analyst", "python data analyst"),
+        ("AI engineer", "AI"),
+        ("Ai developer", "AI"),
+        ("AI-разработчик", "AI"),
+        ("AI analyst", "AI"),
+        ("AI product manager", "AI"),
+        ("engineer AI", "AI"),
+        ("AI Python engineer", "AI"),
+        ("AI tools", "AI tools"),
     ],
 )
 def test_normalize_hh_search_query(query: str, expected: str) -> None:

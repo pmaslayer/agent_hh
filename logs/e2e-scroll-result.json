@@ -1,0 +1,75 @@
+{
+  "запрос": "найди 100 вакансий AI engineer",
+  "ответ": "Готово: найдено вакансий: 100. Отчёт приложен Markdown-файлом.",
+  "отчёты": [
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.18_20-20_AI.md"
+  ],
+  "замеры_границы": [
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        26712,
+        26712
+      ]
+    },
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        26712,
+        26712
+      ]
+    },
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        26712,
+        26712
+      ]
+    },
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time&page=1&search_session_id=a1422905-220b-4357-ab0d-48d4b6331e6d&hhtmFrom=vacancy_search_list",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        25388.80078125,
+        25389
+      ]
+    },
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time&page=1&search_session_id=a1422905-220b-4357-ab0d-48d4b6331e6d&hhtmFrom=vacancy_search_list",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        25388.80078125,
+        25389
+      ]
+    },
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time&page=1&search_session_id=a1422905-220b-4357-ab0d-48d4b6331e6d&hhtmFrom=vacancy_search_list",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        25388.80078125,
+        25389
+      ]
+    },
+    {
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=AI&order_by=publication_time&page=2&search_session_id=a1422905-220b-4357-ab0d-48d4b6331e6d&hhtmFrom=vacancy_search_list",
+      "подтверждено": true,
+      "координаты": [
+        0,
+        25034.400390625,
+        25034
+      ]
+    }
+  ],
+  "время_сек": 246.03,
+  "trace_id": "aae0676eb40e8e098493a8de47310cee",
+  "таймаут_прокрутки_мс": 60000
+}
