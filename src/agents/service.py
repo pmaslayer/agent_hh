@@ -19,13 +19,10 @@ from src.common import TelegramUserData
 logger = logging.getLogger(__name__)
 
 HH_VACANCY_TOOL_NAMES = {"search_hh_vacancies", "respond_hh_vacancies_from_file"}
-HH_VACANCY_REPORT_HEADER = (
-    "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439:"
-)
 
 
-def _find_latest_hh_vacancy_tool_result(history_json: list[dict[str, Any]]) -> str | None:
-    for message in reversed(history_json):
+def _find_latest_hh_vacancy_tool_result(messages_json: list[dict[str, Any]]) -> str | None:
+    for message in reversed(messages_json):
         if not isinstance(message, dict):
             continue
         parts = message.get("parts")
@@ -49,22 +46,22 @@ def _extract_hh_vacancy_tool_content(part: object) -> str | None:
         return None
 
     content = part.get("content")
+    if content is None:
+        return None
     if isinstance(content, str):
         text = content.strip()
     elif isinstance(content, list):
         text = "\n".join(str(item).strip() for item in content if str(item).strip())
     else:
-        return None
+        text = str(content).strip()
 
-    is_search_report = HH_VACANCY_REPORT_HEADER in text and "https://hh.ru/vacancy/" in text
-    is_response_report = "обработка откликов HH.ru завершена" in text
-    if not is_search_report and not is_response_report:
-        return None
-    return text
+    return text or None
 
 
 class AgentResult(Protocol):
     output: str
+
+    def new_messages(self) -> Any: ...
 
     def all_messages(self) -> Any: ...
 
@@ -157,8 +154,9 @@ class AgentReplyService:
             finally:
                 end_attachment_collection(attachment_token)
 
+            new_messages_json = self._serialize_messages(result.new_messages())
             history_json = self._serialize_history(result.all_messages())
-            hh_tool_reply = _find_latest_hh_vacancy_tool_result(history_json)
+            hh_tool_reply = _find_latest_hh_vacancy_tool_result(new_messages_json)
             try:
                 await self._conversations.save_history(request.chat_id, request.user, history_json)
             except Exception:  # noqa: BLE001
@@ -167,9 +165,7 @@ class AgentReplyService:
                 )
                 history_json = []
 
-            reply_text = str(result.output).strip()
-            if not reply_text:
-                reply_text = hh_tool_reply
+            reply_text = hh_tool_reply or str(result.output).strip()
             if not reply_text:
                 reply_text = "Модель вернула пустой ответ. Попробуйте переформулировать вопрос."
             return AgentReply(text=reply_text, attachments=attachments, history_json=history_json)
@@ -196,8 +192,12 @@ class AgentReplyService:
             return []
 
     def _serialize_history(self, messages: Any) -> list[dict[str, Any]]:
+        jsonable = self._serialize_messages(messages)
+        return jsonable[-self._max_history_messages :]
+
+    def _serialize_messages(self, messages: Any) -> list[dict[str, Any]]:
         jsonable = to_jsonable_python(messages)
         if not isinstance(jsonable, list):
             logger.warning("История диалога имеет неожиданный формат, она будет очищена.")
             return []
-        return jsonable[-self._max_history_messages :]
+        return jsonable

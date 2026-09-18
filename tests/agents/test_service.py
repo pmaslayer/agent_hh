@@ -13,9 +13,18 @@ from src.common import TelegramUserData
 
 
 class FakeResult:
-    def __init__(self, output: str = "Ответ агента", messages: list[Any] | None = None) -> None:
+    def __init__(
+        self,
+        output: str = "Ответ агента",
+        messages: list[Any] | None = None,
+        new_messages: list[Any] | None = None,
+    ) -> None:
         self.output = output
         self._messages = messages or []
+        self._new_messages = self._messages if new_messages is None else new_messages
+
+    def new_messages(self) -> list[Any]:
+        return self._new_messages
 
     def all_messages(self) -> list[Any]:
         return self._messages
@@ -37,24 +46,34 @@ class FakeAgent:
 
 
 class HhToolResultAgent:
-    async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
-        hh_report = (
+    def __init__(
+        self,
+        *,
+        tool_name: str = "search_hh_vacancies",
+        content: str | None = None,
+        output: str = "",
+    ) -> None:
+        self.tool_name = tool_name
+        self.content = content or (
             "Найдено вакансий: 2\n"
             "1. Python Developer\n"
             "https://hh.ru/vacancy/1\n"
             "2. Backend Developer\n"
             "https://hh.ru/vacancy/2"
         )
+        self.output = output
+
+    async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
         return FakeResult(
-            output="",
+            output=self.output,
             messages=[
                 {
                     "kind": "request",
                     "parts": [
                         {
                             "part_kind": "tool-return",
-                            "tool_name": "search_hh_vacancies",
-                            "content": hh_report,
+                            "tool_name": self.tool_name,
+                            "content": self.content,
                             "outcome": "success",
                         }
                     ],
@@ -155,9 +174,77 @@ async def test_agent_reply_service_falls_back_to_hh_tool_result_when_output_is_e
 
     reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Найди 100 вакансий"))
 
+    assert reply.text == (
+        "Найдено вакансий: 2\n"
+        "1. Python Developer\n"
+        "https://hh.ru/vacancy/1\n"
+        "2. Backend Developer\n"
+        "https://hh.ru/vacancy/2"
+    )
+
+
+@pytest.mark.asyncio
+async def test_agent_reply_service_prefers_hh_tool_result_over_model_output() -> None:
+    service = AgentReplyService(
+        agent=HhToolResultAgent(output="Дополнительный текст модели"),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Найди вакансии"))
+
     assert reply.text.startswith("Найдено вакансий: 2")
-    assert "https://hh.ru/vacancy/1" in reply.text
-    assert "Хотите изменить запрос" not in reply.text
+    assert "Дополнительный текст модели" not in reply.text
+
+
+@pytest.mark.asyncio
+async def test_agent_reply_service_does_not_use_hh_result_from_previous_run() -> None:
+    old_hh_message = {
+        "kind": "request",
+        "parts": [
+            {
+                "part_kind": "tool-return",
+                "tool_name": "search_hh_vacancies",
+                "content": "Старый отчёт HH",
+                "outcome": "success",
+            }
+        ],
+    }
+
+    class OldHhResultAgent:
+        async def run(self, user_prompt: str, *, deps: Any, message_history: Any) -> FakeResult:
+            return FakeResult(
+                output="Обычный ответ",
+                messages=[old_hh_message],
+                new_messages=[],
+            )
+
+    conversations = FakeConversationService()
+    service = AgentReplyService(
+        agent=OldHhResultAgent(),
+        conversations=conversations,
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Привет"))
+
+    assert reply.text == "Обычный ответ"
+    assert conversations.history[100] == [old_hh_message]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tool_name", ["search_hh_vacancies", "respond_hh_vacancies_from_file"])
+async def test_agent_reply_service_returns_any_non_empty_hh_tool_result(tool_name: str) -> None:
+    hh_result = "Вакансии не найдены: проверьте параметры запроса."
+    service = AgentReplyService(
+        agent=HhToolResultAgent(tool_name=tool_name, content=hh_result, output="Текст модели"),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Найди вакансии"))
+
+    assert reply.text == hh_result
 
 
 @pytest.mark.asyncio
