@@ -41,7 +41,7 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
             published_period: str | int | None = None,
             limit: int | str | None = None,
         ) -> str:
-            """Найти вакансии на hh.ru через сохраненную браузерную сессию."""
+            """Найти вакансии на hh.ru и прикрепить релевантный и нерелевантный отчёты."""
             return await run_hh_search(
                 query,
                 area=area,
@@ -53,7 +53,7 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
             )
 
         async def respond_hh_vacancies_from_file(report_path: str) -> str:
-            """Откликнуться на вакансии HH.ru из сохраненного markdown-отчета."""
+            """Откликнуться на вакансии HH.ru из сохранённого markdown-отчёта."""
             return await run_hh_response(report_path, settings=settings)
 
         output_type = [
@@ -62,8 +62,9 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                 search_hh_vacancies,
                 name="search_hh_vacancies",
                 description=(
-                    "Ищет вакансии на hh.ru через сохраненный профиль браузера и возвращает "
-                    "готовый список вакансий. Используй для запросов про вакансии HH или hh.ru. "
+                    "Ищет вакансии на hh.ru через сохраненный профиль браузера, оценивает названия "
+                    "и прикладывает два Markdown-отчёта: relevant и irrelevant. Используй для "
+                    "запросов про вакансии HH или hh.ru. "
                     "Поддерживает query, area, only_remote, "
                     "experience, published_period и limit. Необязательные "
                     "поля area, only_remote, experience, published_period и limit "

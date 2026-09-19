@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from src.agents.hh.models import HhSearchResult, HhVacancy
+from src.agents.hh.relevance import HhVacancyRelevance
 
 _UNSAFE_FILENAME_CHARS_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f\s]+')
 
@@ -13,6 +16,9 @@ def safe_vacancy_report_stem(query: str) -> str:
     stem = _UNSAFE_FILENAME_CHARS_RE.sub("_", query.strip())
     stem = re.sub(r"_+", "_", stem).strip("._ ")
     return stem or "hh_search"
+
+
+LiteralCategory = Literal["relevant", "irrelevant"]
 
 
 class HhVacancyReportStorage:
@@ -36,6 +42,52 @@ class HhVacancyReportStorage:
         path = self._storage_dir / filename
         path.write_text(render_markdown_report(result, report_time=report_time), encoding="utf-8")
         return path
+
+    def save_relevance_reports(
+        self,
+        result: HhSearchResult,
+        *,
+        original_query: str,
+        relevant: Sequence[HhVacancyRelevance],
+        irrelevant: Sequence[HhVacancyRelevance],
+        started_at: datetime | None = None,
+    ) -> tuple[Path, Path]:
+        """Сохранить два отчёта с одинаковым временем запуска."""
+        report_time = started_at or result.started_at or datetime.now().astimezone()
+        stem = safe_vacancy_report_stem(original_query)
+        method_counts = {method: 0 for method in ("script", "llm", "fallback")}
+        for item in [*relevant, *irrelevant]:
+            method_counts[item.method] += 1
+        self._storage_dir.mkdir(parents=True, exist_ok=True)
+        relevant_path = self._storage_dir / f"{report_time:%Y.%m.%d_%H-%M}_{stem}_relevant.md"
+        irrelevant_path = self._storage_dir / f"{report_time:%Y.%m.%d_%H-%M}_{stem}_irrelevant.md"
+        relevant_path.write_text(
+            render_relevance_report(
+                result,
+                original_query=original_query,
+                category="relevant",
+                items=relevant,
+                relevant_count=len(relevant),
+                irrelevant_count=len(irrelevant),
+                method_counts=method_counts,
+                report_time=report_time,
+            ),
+            encoding="utf-8",
+        )
+        irrelevant_path.write_text(
+            render_relevance_report(
+                result,
+                original_query=original_query,
+                category="irrelevant",
+                items=irrelevant,
+                relevant_count=len(relevant),
+                irrelevant_count=len(irrelevant),
+                method_counts=method_counts,
+                report_time=report_time,
+            ),
+            encoding="utf-8",
+        )
+        return relevant_path, irrelevant_path
 
 
 def render_markdown_report(result: HhSearchResult, *, report_time: datetime | None = None) -> str:
@@ -68,6 +120,88 @@ def render_markdown_report(result: HhSearchResult, *, report_time: datetime | No
         lines.extend(_render_vacancy(index, vacancy))
 
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_relevance_report(
+    result: HhSearchResult,
+    *,
+    original_query: str,
+    category: LiteralCategory,
+    items: Sequence[HhVacancyRelevance],
+    relevant_count: int,
+    irrelevant_count: int,
+    method_counts: dict[str, int],
+    report_time: datetime,
+) -> str:
+    """Сформировать отчёт одной категории после фильтрации по названию."""
+    all_items = list(items)
+    category_title = "Релевантные вакансии" if category == "relevant" else "Нерелевантные вакансии"
+    lines = [
+        f"# HH: {original_query}",
+        "",
+        f"Время запуска: {report_time:%Y-%m-%d %H:%M:%S %z}".rstrip(),
+        "",
+        "## Поисковый запрос",
+        "",
+        f"- Исходный запрос: {original_query}",
+        f"- Запрос для HH: {result.request.query}",
+        "",
+        "## Фильтры HH",
+        "",
+        f"- area: {_format_filter(result.request.area)}",
+        f"- only_remote: {_format_filter(result.request.only_remote)}",
+        f"- experience: {_format_filter(result.request.experience)}",
+        f"- published_period: {_format_filter(result.request.published_period)}",
+        f"- limit: {_format_filter(result.request.limit)}",
+        "",
+        "## Итоги",
+        "",
+        f"- Всего найдено вакансий: {len(result.vacancies)}",
+        f"- Релевантных: {relevant_count}",
+        f"- Нерелевантных: {irrelevant_count}",
+        f"- В этом отчёте: {len(all_items)}",
+        f"- Решено скриптом (всего): {method_counts['script']}",
+        f"- Решено через LLM (всего): {method_counts['llm']}",
+        f"- Переведено в fallback (всего): {method_counts['fallback']}",
+        f"- Решено скриптом в этом отчёте: {sum(item.method == 'script' for item in all_items)}",
+        f"- Решено через LLM в этом отчёте: {sum(item.method == 'llm' for item in all_items)}",
+        "- Переведено в fallback в этом отчёте: "
+        f"{sum(item.method == 'fallback' for item in all_items)}",
+        f"- Причина остановки: {_format_filter(result.stop_reason)}",
+    ]
+    if result.warnings:
+        lines.extend(["", "## Предупреждения", ""])
+        lines.extend(f"- {warning}" for warning in result.warnings)
+
+    lines.extend(["", f"## {category_title}", ""])
+    if not all_items:
+        lines.append("В этой категории вакансий нет.")
+    else:
+        for index, item in enumerate(all_items, start=1):
+            lines.extend(_render_relevance_vacancy(index, item))
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _render_relevance_vacancy(index: int, item: HhVacancyRelevance) -> list[str]:
+    vacancy = item.vacancy
+    method_name = {
+        "script": "скрипт",
+        "llm": "LLM",
+        "fallback": "fallback",
+    }[item.method]
+    return [
+        f"### {index}. {vacancy.title}",
+        "",
+        f"- Компания: {_format_filter(vacancy.company)}",
+        f"- Зарплата: {_format_filter(vacancy.salary)}",
+        f"- Локация: {_format_filter(vacancy.location)}",
+        f"- URL: {vacancy.url}",
+        f"- Релевантность: {'да' if item.relevant else 'нет'}",
+        f"- Метод решения: {method_name}",
+        f"- Метод решения (код): {item.method}",
+        f"- Причина: {item.reason}",
+        "",
+    ]
 
 
 def _render_vacancy(index: int, vacancy: HhVacancy) -> list[str]:

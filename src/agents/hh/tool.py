@@ -45,6 +45,10 @@ from src.agents.hh.page import (
 from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.policy import collection_policy_from_settings
 from src.agents.hh.query import normalize_hh_search_query
+from src.agents.hh.relevance import (
+    HhHybridVacancyRelevanceClassifier,
+    build_hh_vacancy_batch_analyzer,
+)
 from src.agents.hh.response import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import build_hh_question_answer_generator
 from src.agents.hh.storage import HhVacancyReportStorage
@@ -332,7 +336,8 @@ async def search_hh_vacancies(
     workflow: HhWorkflow | None = None,
     settings: Settings | None = None,
 ) -> str:
-    """\u041d\u0430\u0439\u0442\u0438 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438 \u043d\u0430 hh.ru \u0447\u0435\u0440\u0435\u0437 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0439 \u043f\u0440\u043e\u0444\u0438\u043b\u044c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430."""
+    """Найти вакансии на hh.ru и прикрепить два отчёта по релевантности названий."""
+    original_query = query.strip()
     request_limit = settings.hh_vacancy_limit if limit is None and settings is not None else limit
     request = HhSearchRequest(
         query=normalize_hh_search_query(query),
@@ -364,16 +369,35 @@ async def search_hh_vacancies(
 
     if settings is not None and result.vacancies:
         try:
+            relevance_classifier = HhHybridVacancyRelevanceClassifier(
+                build_hh_vacancy_batch_analyzer(settings)
+            )
+            classified = await relevance_classifier.classify(
+                query=original_query,
+                vacancies=result.vacancies,
+            )
+            relevant = [item for item in classified if item.relevant]
+            irrelevant = [item for item in classified if not item.relevant]
             storage = HhVacancyReportStorage(settings.hh_vacancy_storage_path)
-            path = storage.save(result)
+            paths = storage.save_relevance_reports(
+                result,
+                original_query=original_query,
+                relevant=relevant,
+                irrelevant=irrelevant,
+                started_at=result.started_at,
+            )
         except Exception:  # noqa: BLE001
             logger.exception(
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c Markdown-\u043e\u0442\u0447\u0451\u0442 HH-\u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439."
             )
         else:
-            if path is not None:
+            for path in paths:
                 add_attachment(path, filename=path.name)
-                return _format_markdown_attachment_reply(len(result.vacancies))
+            return _format_markdown_attachment_reply(
+                len(result.vacancies),
+                relevant_count=len(relevant),
+                irrelevant_count=len(irrelevant),
+            )
 
     return result.text
 
@@ -453,5 +477,14 @@ def _resolve_hh_report_path(report_path: str, *, storage_path: Path) -> Path:
     )
 
 
-def _format_markdown_attachment_reply(vacancy_count: int) -> str:
-    return f"\u0413\u043e\u0442\u043e\u0432\u043e: \u043d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439: {vacancy_count}. \u041e\u0442\u0447\u0451\u0442 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d Markdown-\u0444\u0430\u0439\u043b\u043e\u043c."
+def _format_markdown_attachment_reply(
+    vacancy_count: int,
+    *,
+    relevant_count: int,
+    irrelevant_count: int,
+) -> str:
+    return (
+        f"\u0413\u043e\u0442\u043e\u0432\u043e: \u043d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439: {vacancy_count}. "
+        f"\u0420\u0435\u043b\u0435\u0432\u0430\u043d\u0442\u043d\u044b\u0445: {relevant_count}, \u043d\u0435\u0440\u0435\u043b\u0435\u0432\u0430\u043d\u0442\u043d\u044b\u0445: {irrelevant_count}. "
+        "\u041f\u0440\u0438\u043a\u0440\u0435\u043f\u043b\u0435\u043d\u044b \u0434\u0432\u0430 Markdown-\u043e\u0442\u0447\u0451\u0442\u0430: relevant \u0438 irrelevant."
+    )

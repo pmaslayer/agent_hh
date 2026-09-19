@@ -3,7 +3,16 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from src.agents.hh import HhSearchRequest, respond_hh_vacancies_from_file, search_hh_vacancies
+from src.agents.artifacts import (
+    begin_attachment_collection,
+    end_attachment_collection,
+    get_current_attachments,
+)
+from src.agents.hh import (
+    HhSearchRequest,
+    respond_hh_vacancies_from_file,
+    search_hh_vacancies,
+)
 
 from tests.agents.hh_helpers import FakePage, make_settings
 
@@ -46,7 +55,22 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         async def run_with_hh_page(self, callback: Any) -> str:
             return await callback(self.page)
 
+    class FakeRelevanceAnalyzer:
+        async def analyze(self, *, query: str, vacancies: list[Any]) -> Any:
+            from src.agents.hh.relevance import HhVacancyLlmBatchResult, HhVacancyLlmDecision
+
+            return HhVacancyLlmBatchResult(
+                decisions=[
+                    HhVacancyLlmDecision(index=index, relevant=False, reason="тест")
+                    for index in range(len(vacancies))
+                ]
+            )
+
     monkeypatch.setattr("src.agents.hh.tool.PlaywrightBrowserService", FakeBrowserService)
+    monkeypatch.setattr(
+        "src.agents.hh.tool.build_hh_vacancy_batch_analyzer",
+        lambda settings: FakeRelevanceAnalyzer(),
+    )
 
     result = await search_hh_vacancies(
         "python",
@@ -58,7 +82,10 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         ),
     )
 
-    assert result == "Готово: найдено вакансий: 2. Отчёт приложен Markdown-файлом."
+    assert result == (
+        "Готово: найдено вакансий: 2. Релевантных: 1, нерелевантных: 1. "
+        "Прикреплены два Markdown-отчёта: relevant и irrelevant."
+    )
     assert created["config"].headless is True
     assert created["config"].hh_timeout_ms == 31_000
     assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
@@ -162,10 +189,50 @@ async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
     )
 
     files = list((tmp_path / "vacancy").glob("*.md"))
-    assert result == "Готово: найдено вакансий: 1. Отчёт приложен Markdown-файлом."
-    assert len(files) == 1
-    assert "python" in files[0].name
-    assert "Python Developer" in files[0].read_text(encoding="utf-8")
+    assert result == (
+        "Готово: найдено вакансий: 1. Релевантных: 1, нерелевантных: 0. "
+        "Прикреплены два Markdown-отчёта: relevant и irrelevant."
+    )
+    assert len(files) == 2
+    assert {path.name.rsplit("_", 1)[-1] for path in files} == {"relevant.md", "irrelevant.md"}
+    relevant_file = next(path for path in files if path.name.endswith("_relevant.md"))
+    assert "python_разработчик" in relevant_file.name
+    relevant_text = relevant_file.read_text(encoding="utf-8")
+    assert "# HH: python разработчик" in relevant_text
+    assert "Запрос для HH: python" in relevant_text
+    assert "Python Developer" in relevant_text
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_attaches_only_two_filtered_reports(tmp_path) -> None:
+    class DetailedWorkflow:
+        async def run_detailed(self, request: HhSearchRequest) -> Any:
+            from src.agents.hh.models import HhSearchResult, HhVacancy
+
+            return HhSearchResult(
+                request=request,
+                text="Найдено вакансий: 1",
+                vacancies=[HhVacancy(title="Python Developer", url="https://hh.ru/vacancy/1")],
+            )
+
+    token = begin_attachment_collection()
+    try:
+        result = await search_hh_vacancies(
+            "Python developer",
+            workflow=DetailedWorkflow(),  # type: ignore[arg-type]
+            settings=make_settings(HH_VACANCY_STORAGE_DIR=str(tmp_path / "vacancy")),
+        )
+        attachments = get_current_attachments()
+    finally:
+        end_attachment_collection(token)
+
+    assert "Релевантных: 1, нерелевантных: 0" in result
+    assert {attachment.path.suffix for attachment in attachments} == {".md"}
+    assert {attachment.path.name.rsplit("_", 1)[-1] for attachment in attachments} == {
+        "relevant.md",
+        "irrelevant.md",
+    }
+    assert not any(attachment.path.name.endswith("developer.md") for attachment in attachments)
 
 
 @pytest.mark.asyncio

@@ -65,7 +65,7 @@ async def test_handle_help_answers_with_bot_summary() -> None:
 
     assert message.answers == [HELP_TEXT]
     assert "respond_hh_vacancies_from_file" in HELP_TEXT
-    assert "2026.07.18_00-18_python_разработчик.md" in HELP_TEXT
+    assert "2026.07.18_00-18_python_разработчик_relevant.md" in HELP_TEXT
 
 
 @pytest.mark.asyncio
