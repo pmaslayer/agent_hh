@@ -18,6 +18,31 @@ def safe_vacancy_report_stem(query: str) -> str:
     return stem or "hh_search"
 
 
+def resolve_hh_report_path(report_path: str, *, storage_path: Path) -> Path:
+    """Найти Markdown-отчёт по указанному пути или имени в каталоге хранения."""
+    raw_path = Path(report_path).expanduser()
+    candidates: list[Path] = []
+
+    def add_candidate(path: Path) -> None:
+        if path not in candidates:
+            candidates.append(path)
+
+    add_candidate(raw_path)
+    if raw_path.suffix == "":
+        add_candidate(raw_path.with_suffix(".md"))
+    if raw_path.name == str(raw_path):
+        add_candidate(storage_path / raw_path)
+        if raw_path.suffix == "":
+            add_candidate(storage_path / raw_path.with_suffix(".md"))
+
+    for candidate in candidates:
+        if candidate.exists() and candidate.is_file():
+            return candidate
+
+    checked = "\n".join(f"- {candidate}" for candidate in candidates)
+    raise ValueError(f"Markdown-отчёт HH не найден. Проверенные пути:\n{checked}")
+
+
 LiteralCategory = Literal["relevant", "irrelevant"]
 
 

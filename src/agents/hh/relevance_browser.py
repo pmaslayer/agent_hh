@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from src.agents.hh.debug import append_description_extraction_log
+from src.agents.hh.models import HhBrowserRunner, HhCollectionPolicy, HhVacancy
+from src.agents.hh.relevance import (
+    HhHybridVacancyRelevanceClassifier,
+    HhVacancyBatchAnalyzer,
+    HhVacancyRelevance,
+)
+from src.agents.hh.vacancy_text import HhVacancyDescriptionLoader
+
+
+async def classify_hh_vacancies(
+    *,
+    query: str,
+    vacancies: list[HhVacancy],
+    analyzer: HhVacancyBatchAnalyzer,
+    browser_runner: HhBrowserRunner | None,
+    collection_policy: HhCollectionPolicy,
+    description_debug_directory: Path | None = None,
+) -> list[HhVacancyRelevance]:
+    if browser_runner is None:
+        return await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+            query=query,
+            vacancies=vacancies,
+        )
+
+    async def classify_on_page(page: Any) -> list[HhVacancyRelevance]:
+        description_loader = HhVacancyDescriptionLoader(
+            page,
+            timeout_ms=browser_runner.hh_timeout_ms,
+            collection_policy=collection_policy,
+        )
+        load_description = description_loader.load
+        if description_debug_directory is not None:
+            vacancy_indexes = {id(vacancy): index for index, vacancy in enumerate(vacancies)}
+
+            async def load_description(vacancy: HhVacancy) -> HhVacancy:
+                index = vacancy_indexes.get(id(vacancy), -1)
+                try:
+                    loaded_vacancy = await description_loader.load(vacancy)
+                except Exception as exc:  # noqa: BLE001
+                    await append_description_extraction_log(
+                        description_debug_directory,
+                        index=index,
+                        title=vacancy.title,
+                        url=vacancy.url,
+                        status="error",
+                        error=str(exc) or type(exc).__name__,
+                        error_type=type(exc).__name__,
+                    )
+                    raise
+                await append_description_extraction_log(
+                    description_debug_directory,
+                    index=index,
+                    title=vacancy.title,
+                    url=vacancy.url,
+                    status="success",
+                    description=loaded_vacancy.description,
+                )
+                return loaded_vacancy
+
+        relevance_classifier = HhHybridVacancyRelevanceClassifier(
+            analyzer,
+            description_loader=load_description,
+        )
+        return await relevance_classifier.classify(query=query, vacancies=vacancies)
+
+    return await browser_runner.run_with_hh_page(classify_on_page)

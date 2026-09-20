@@ -49,8 +49,8 @@ def test_build_vacancies_from_rows_returns_unique_vacancy_fields_only() -> None:
     assert vacancies[0].company is None
     assert vacancies[1].salary is None
     assert [set(vacancy.model_dump()) for vacancy in vacancies] == [
-        {"title", "company", "salary", "location", "url"},
-        {"title", "company", "salary", "location", "url"},
+        {"title", "company", "salary", "location", "url", "description"},
+        {"title", "company", "salary", "location", "url", "description"},
     ]
 
 

@@ -16,6 +16,12 @@ from src.agents.hh.tool import (
     respond_hh_vacancies_from_file,
     search_hh_vacancies,
 )
+from src.agents.hh.vacancy_text import (
+    HhVacancyDescriptionError,
+    HhVacancyDescriptionLoader,
+    extract_clean_hh_vacancy_text,
+    load_hh_vacancy_descriptions,
+)
 
 __all__ = [
     "HhSearchRequest",
@@ -32,4 +38,8 @@ __all__ = [
     "build_hh_vacancy_batch_analyzer",
     "respond_hh_vacancies_from_file",
     "search_hh_vacancies",
+    "HhVacancyDescriptionError",
+    "HhVacancyDescriptionLoader",
+    "extract_clean_hh_vacancy_text",
+    "load_hh_vacancy_descriptions",
 ]

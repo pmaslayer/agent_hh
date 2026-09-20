@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 from typing import Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
 
 from src.agents.hh.utils import vacancy_url_key
 from src.browser import BrowserPageCallback
@@ -60,13 +61,14 @@ class HhVacancy(BaseModel):
     salary: str | None = None
     location: str | None = None
     url: str
+    description: str | None = None
 
     @field_validator("title")
     @classmethod
     def normalize_title(cls, value: str) -> str:
         return " ".join(value.split())
 
-    @field_validator("company", "salary", "location", mode="before")
+    @field_validator("company", "salary", "location", "description", mode="before")
     @classmethod
     def normalize_optional_field(cls, value: str | None) -> str | None:
         if value is None:
@@ -87,6 +89,16 @@ class HhSearchResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     stop_reason: str | None = None
     started_at: datetime | None = None
+    _debug_run_directory: Path | None = PrivateAttr(default=None)
+
+    @property
+    def debug_run_directory(self) -> Path | None:
+        """Каталог текущего debug-запуска, недоступный в публичном результате поиска."""
+        return self._debug_run_directory
+
+    def set_debug_run_directory(self, directory: Path | None) -> None:
+        """Сохранить внутренний путь debug-запуска для последующих этапов HH-сценария."""
+        self._debug_run_directory = directory
 
 
 class HhCollectionPolicy(HumanBehaviorPolicy):

@@ -2,7 +2,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.agents.hh.page import get_body_text
+from src.agents.hh.models import HhCollectionPolicy, HhVacancy
+from src.agents.hh.page import (
+    LOGIN_HINT,
+    get_body_text,
+    requires_manual_login,
+    wait_for_manual_check_resolution,
+)
+from src.browser.human_behavior import HumanBehavior
 
 _VACANCY_DESCRIPTION_SELECTORS = (
     '[data-qa="vacancy-description"]',
@@ -66,6 +73,73 @@ async def extract_clean_hh_vacancy_text(page: Any) -> str:
     if dom_text:
         return dom_text
     return _trim_hh_vacancy_body_text(await get_body_text(page))
+
+
+class HhVacancyDescriptionError(RuntimeError):
+    """Ошибка открытия страницы или извлечения описания вакансии HH."""
+
+
+class HhVacancyDescriptionLoader:
+    """Последовательно загружает описания вакансий в текущей вкладке HH."""
+
+    def __init__(
+        self,
+        page: Any,
+        *,
+        timeout_ms: int,
+        collection_policy: HhCollectionPolicy | None = None,
+    ) -> None:
+        self._page = page
+        self._timeout_ms = timeout_ms
+        self._collection_policy = collection_policy or HhCollectionPolicy()
+        self._loaded_count = 0
+
+    async def load(self, vacancy: HhVacancy) -> HhVacancy:
+        if self._loaded_count:
+            await HumanBehavior(self._collection_policy).wait_before_next_page(self._page)
+        self._loaded_count += 1
+
+        try:
+            await self._page.goto(
+                vacancy.url,
+                wait_until="domcontentloaded",
+                timeout=self._timeout_ms,
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise HhVacancyDescriptionError(f"Не удалось открыть страницу вакансии: {exc}") from exc
+
+        page_text = await get_body_text(self._page)
+        current_url = str(getattr(self._page, "url", vacancy.url))
+        if requires_manual_login(current_url, page_text):
+            raise HhVacancyDescriptionError(LOGIN_HINT)
+
+        manual_check_message = await wait_for_manual_check_resolution(
+            self._page,
+            self._collection_policy,
+        )
+        if manual_check_message is not None:
+            raise HhVacancyDescriptionError(manual_check_message)
+
+        description = await extract_clean_hh_vacancy_text(self._page)
+        if not description:
+            raise HhVacancyDescriptionError("Описание вакансии не найдено на странице HH.ru")
+        return vacancy.model_copy(update={"description": description})
+
+
+async def load_hh_vacancy_descriptions(
+    page: Any,
+    vacancies: list[HhVacancy],
+    *,
+    timeout_ms: int,
+    collection_policy: HhCollectionPolicy | None = None,
+) -> list[HhVacancy]:
+    """Загрузить описания списка вакансий через одну авторизованную вкладку HH."""
+    loader = HhVacancyDescriptionLoader(
+        page,
+        timeout_ms=timeout_ms,
+        collection_policy=collection_policy,
+    )
+    return [await loader.load(vacancy) for vacancy in vacancies]
 
 
 async def _extract_clean_vacancy_text_from_dom(page: Any) -> str:

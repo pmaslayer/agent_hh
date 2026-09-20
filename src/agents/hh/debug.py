@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 import re
 from datetime import datetime
 from pathlib import Path
@@ -12,6 +14,10 @@ from src.agents.hh.filters import resolve_published_period
 from src.agents.hh.models import HhDebugField, HhDebugSnapshot, HhSearchRequest
 from src.agents.hh.scripts import HH_EXTRACT_VACANCIES_DEBUG_SCRIPT
 from src.agents.hh.utils import deduplicate_by_url
+
+logger = logging.getLogger(__name__)
+
+DESCRIPTION_EXTRACTION_LOG_NAME = "description-extraction.jsonl"
 
 
 class HhDebugRun(BaseModel):
@@ -89,6 +95,48 @@ async def save_debug_artifacts(
     return report_path, source_path
 
 
+async def append_description_extraction_log(
+    debug_directory: Path,
+    *,
+    index: int,
+    title: str,
+    url: str,
+    status: str,
+    description: str | None = None,
+    error: str | None = None,
+    error_type: str | None = None,
+) -> None:
+    record: dict[str, Any] = {
+        "timestamp": datetime.now().astimezone().isoformat(),
+        "index": index,
+        "title": title,
+        "url": url,
+        "status": status,
+    }
+    if status == "success":
+        record["description"] = description or ""
+    else:
+        record["error"] = error or ""
+        record["error_type"] = error_type or "Exception"
+
+    try:
+        await asyncio.to_thread(
+            _append_jsonl_record,
+            debug_directory / DESCRIPTION_EXTRACTION_LOG_NAME,
+            record,
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception(
+            "Не удалось записать журнал извлечения описания вакансии: %s",
+            debug_directory / DESCRIPTION_EXTRACTION_LOG_NAME,
+        )
+
+
+def _append_jsonl_record(path: Path, record: dict[str, Any]) -> None:
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
 async def create_debug_run(
     root_dir: Path,
     request: HhSearchRequest,
@@ -118,6 +166,11 @@ async def create_debug_run(
         ]
     )
     await asyncio.to_thread((run_dir / "meta.txt").write_text, meta, encoding="utf-8")
+    await asyncio.to_thread(
+        (run_dir / DESCRIPTION_EXTRACTION_LOG_NAME).write_text,
+        "",
+        encoding="utf-8",
+    )
     return HhDebugRun(directory=run_dir)
 
 

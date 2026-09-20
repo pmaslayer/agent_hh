@@ -89,12 +89,13 @@ async def test_incomplete_llm_result_becomes_fallback_irrelevant() -> None:
     assert all(item.method == "fallback" for item in result)
 
 
-def test_relevance_prompt_contains_only_query_and_titles() -> None:
+def test_relevance_prompt_contains_query_title_and_description_only() -> None:
     prompt = build_relevance_prompt(
         query="Python developer",
         vacancies=[
             HhVacancy(
                 title="Python Developer",
+                description="Очищенное описание вакансии",
                 company="Company should not be included",
                 salary="100",
                 location="Москва",
@@ -105,5 +106,58 @@ def test_relevance_prompt_contains_only_query_and_titles() -> None:
 
     assert "Python developer" in prompt
     assert "Python Developer" in prompt
+    assert "Очищенное описание вакансии" in prompt
     assert "Company should not be included" not in prompt
+    assert "100" not in prompt
+    assert "Москва" not in prompt
     assert "https://hh.ru" not in prompt
+
+
+@pytest.mark.asyncio
+async def test_description_loader_runs_only_for_ambiguous_vacancies() -> None:
+    analyzer = FakeBatchAnalyzer()
+    loaded_urls: list[str] = []
+
+    async def load_description(vacancy: HhVacancy) -> HhVacancy:
+        loaded_urls.append(vacancy.url)
+        return vacancy.model_copy(update={"description": "Описание"})
+
+    vacancies = [
+        vacancy("Python Developer", 1),
+        vacancy("Python Specialist", 2),
+    ]
+    result = await HhHybridVacancyRelevanceClassifier(
+        analyzer,
+        description_loader=load_description,
+    ).classify(query="Python developer", vacancies=vacancies)
+
+    assert loaded_urls == ["https://hh.ru/vacancy/2"]
+    assert analyzer.calls == [("Python developer", ["Python Specialist"])]
+    assert result[0].method == "script"
+    assert result[1].method == "llm"
+    assert result[1].vacancy.description == "Описание"
+
+
+@pytest.mark.asyncio
+async def test_description_load_error_is_fallback_and_does_not_shift_llm_indexes() -> None:
+    analyzer = FakeBatchAnalyzer()
+
+    async def load_description(vacancy: HhVacancy) -> HhVacancy:
+        if vacancy.url.endswith("/1"):
+            raise RuntimeError("страница недоступна")
+        return vacancy.model_copy(update={"description": "Описание"})
+
+    result = await HhHybridVacancyRelevanceClassifier(
+        analyzer,
+        description_loader=load_description,
+    ).classify(
+        query="Python backend developer",
+        vacancies=[vacancy("Python Engineer", 1), vacancy("Python Engineer", 2)],
+    )
+
+    assert result[0].relevant is False
+    assert result[0].method == "fallback"
+    assert "страница недоступна" in result[0].reason
+    assert result[1].relevant is True
+    assert result[1].method == "llm"
+    assert analyzer.calls == [("Python backend developer", ["Python Engineer"])]

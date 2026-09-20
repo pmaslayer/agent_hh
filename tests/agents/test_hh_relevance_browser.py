@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from src.agents.hh.models import HhCollectionPolicy, HhVacancy
+from src.agents.hh.relevance import HhVacancyLlmBatchResult, HhVacancyLlmDecision
+from src.agents.hh.relevance_browser import classify_hh_vacancies
+
+from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
+
+
+class FakeAnalyzer:
+    def __init__(self, decisions: list[HhVacancyLlmDecision]) -> None:
+        self.decisions = decisions
+        self.calls: list[list[str]] = []
+
+    async def analyze(self, *, query: str, vacancies: list[HhVacancy]) -> HhVacancyLlmBatchResult:
+        self.calls.append([vacancy.title for vacancy in vacancies])
+        return HhVacancyLlmBatchResult(decisions=self.decisions)
+
+
+class FakeDescriptionLoader:
+    calls: list[str] = []
+    descriptions: dict[str, str] = {}
+    errors: dict[str, Exception] = {}
+
+    def __init__(
+        self,
+        page: Any,
+        *,
+        timeout_ms: int,
+        collection_policy: HhCollectionPolicy,
+    ) -> None:
+        del page, timeout_ms, collection_policy
+
+    async def load(self, vacancy: HhVacancy) -> HhVacancy:
+        self.calls.append(vacancy.url)
+        if vacancy.url in self.errors:
+            raise self.errors[vacancy.url]
+        return vacancy.model_copy(update={"description": self.descriptions[vacancy.url]})
+
+
+def _read_records(path: Path) -> list[dict[str, object]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+@pytest.mark.asyncio
+async def test_description_extraction_log_keeps_full_unicode_text_and_skips_script_decisions(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    FakeDescriptionLoader.calls = []
+    vacancies = [
+        HhVacancy(title="Python Developer", url="https://hh.ru/vacancy/1"),
+        HhVacancy(title="Python Specialist", url="https://hh.ru/vacancy/2"),
+        HhVacancy(title="Java Developer", url="https://hh.ru/vacancy/3"),
+    ]
+    description = "Первая строка\nUnicode: ё ☃\nПоследняя строка"
+    FakeDescriptionLoader.descriptions = {vacancies[1].url: description}
+    FakeDescriptionLoader.errors = {}
+    monkeypatch.setattr(
+        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        FakeDescriptionLoader,
+    )
+
+    analyzer = FakeAnalyzer([HhVacancyLlmDecision(index=0, relevant=True, reason="подходит")])
+    result = await classify_hh_vacancies(
+        query="Python developer",
+        vacancies=vacancies,
+        analyzer=analyzer,
+        browser_runner=FakeHhBrowserRunner(FakePage()),
+        collection_policy=HhCollectionPolicy(),
+        description_debug_directory=tmp_path,
+    )
+
+    records = _read_records(tmp_path / "description-extraction.jsonl")
+    assert FakeDescriptionLoader.calls == [vacancies[1].url]
+    assert len(records) == 1
+    assert records[0] == {
+        "timestamp": records[0]["timestamp"],
+        "index": 1,
+        "title": "Python Specialist",
+        "url": "https://hh.ru/vacancy/2",
+        "status": "success",
+        "description": description,
+    }
+    assert result[0].method == "script"
+    assert result[2].method == "script"
+    assert result[1].vacancy.description == description
+
+
+@pytest.mark.asyncio
+async def test_description_extraction_log_keeps_errors_and_preserves_llm_indexes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    FakeDescriptionLoader.calls = []
+    vacancies = [
+        HhVacancy(title="Python Engineer", url="https://hh.ru/vacancy/1"),
+        HhVacancy(title="Python Engineer", url="https://hh.ru/vacancy/2"),
+        HhVacancy(title="Python Engineer", url="https://hh.ru/vacancy/3"),
+    ]
+    FakeDescriptionLoader.descriptions = {
+        vacancies[1].url: "Описание второй",
+        vacancies[2].url: "Описание третьей",
+    }
+    FakeDescriptionLoader.errors = {vacancies[0].url: ValueError("нет доступа")}
+    monkeypatch.setattr(
+        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        FakeDescriptionLoader,
+    )
+
+    analyzer = FakeAnalyzer(
+        [
+            HhVacancyLlmDecision(index=1, relevant=False, reason="вторая"),
+            HhVacancyLlmDecision(index=0, relevant=True, reason="первая загруженная"),
+        ]
+    )
+    result = await classify_hh_vacancies(
+        query="Python backend developer",
+        vacancies=vacancies,
+        analyzer=analyzer,
+        browser_runner=FakeHhBrowserRunner(FakePage()),
+        collection_policy=HhCollectionPolicy(),
+        description_debug_directory=tmp_path,
+    )
+
+    records = _read_records(tmp_path / "description-extraction.jsonl")
+    assert [record["index"] for record in records] == [0, 1, 2]
+    assert records[0]["status"] == "error"
+    assert records[0]["error"] == "нет доступа"
+    assert records[0]["error_type"] == "ValueError"
+    assert records[1]["description"] == "Описание второй"
+    assert records[2]["description"] == "Описание третьей"
+    assert result[0].method == "fallback"
+    assert result[1].vacancy.url == vacancies[1].url
+    assert result[1].relevant is True
+    assert result[2].vacancy.url == vacancies[2].url
+    assert result[2].relevant is False
+    assert analyzer.calls == [["Python Engineer", "Python Engineer"]]

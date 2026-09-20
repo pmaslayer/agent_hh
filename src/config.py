@@ -15,6 +15,7 @@ from pydantic import (
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_HH_SEARCH_TIMEOUT_MS = 60_000
 
 
 def resolve_project_path(path_value: str) -> Path:
@@ -341,7 +342,10 @@ class Settings(BaseSettings):
 
     @property
     def effective_hh_search_timeout_ms(self) -> int:
-        return self.hh_search_timeout_ms or self.browser_timeout_ms
+        return self.hh_search_timeout_ms or max(
+            self.browser_timeout_ms,
+            DEFAULT_HH_SEARCH_TIMEOUT_MS,
+        )
 
     @property
     def langfuse_is_configured(self) -> bool:

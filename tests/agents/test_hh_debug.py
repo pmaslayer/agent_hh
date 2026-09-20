@@ -33,6 +33,9 @@ async def test_hh_workflow_saves_debug_report_without_returning_it(tmp_path: Pat
     )
     assert len(run_dirs) == 1
     run_dir = run_dirs[0]
+    description_log = run_dir / "description-extraction.jsonl"
+    assert description_log.exists()
+    assert description_log.read_text(encoding="utf-8") == ""
 
     meta = await asyncio.to_thread((run_dir / "meta.txt").read_text, encoding="utf-8")
     assert "query: python" in meta
@@ -56,6 +59,38 @@ async def test_hh_workflow_saves_debug_report_without_returning_it(tmp_path: Pat
     assert "included: false" in debug_report
     assert "drop_reason: missing title, url" in debug_report
     assert "raw_text: Broken Card" in debug_report
+
+
+@pytest.mark.asyncio
+async def test_hh_debug_directory_is_kept_in_detailed_result(tmp_path: Path) -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        parse_debug_enabled=True,
+        parse_debug_dir=tmp_path,
+    )
+
+    result = await workflow.run_on_page_detailed(page, HhSearchRequest(query="python", limit=1))
+
+    assert result.debug_run_directory is not None
+    assert result.debug_run_directory.parent == tmp_path
+    assert "debug_run_directory" not in result.model_dump()
+
+
+@pytest.mark.asyncio
+async def test_hh_debug_does_not_create_artifacts_when_disabled(tmp_path: Path) -> None:
+    page = FakePage()
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        parse_debug_enabled=False,
+        parse_debug_dir=tmp_path,
+    )
+
+    await workflow.run_on_page(page, HhSearchRequest(query="python", limit=1))
+
+    assert await asyncio.to_thread(lambda: list(tmp_path.iterdir())) == []
 
 
 @pytest.mark.asyncio

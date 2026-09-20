@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -186,12 +186,17 @@ class HhVacancyBatchAnalyzer(Protocol):
     ) -> HhVacancyLlmBatchResult: ...
 
 
+HhVacancyDescriptionLoaderCallback = Callable[[HhVacancy], Awaitable[HhVacancy | str]]
+
+
 RELEVANCE_INSTRUCTIONS = """
-Ты фильтруешь вакансии только по исходному запросу пользователя и названию вакансии.
+Ты фильтруешь вакансии по исходному запросу пользователя, названию вакансии
+и очищенному тексту вакансии.
 Для каждой вакансии верни одно решение в поле decisions.
 Индекс должен точно совпадать с индексом в текущем списке, начиная с нуля.
-Не используй описание вакансии, компанию, зарплату, локацию или URL: их нет в задаче.
-Считай вакансию релевантной, если её название соответствует смыслу исходного запроса.
+Не используй компанию, зарплату, локацию или URL как отдельные поля: их нет в задаче.
+Считай вакансию релевантной, если её название и очищенный текст соответствуют
+смыслу исходного запроса.
 Если есть явный конфликт роли или технологии, считай вакансию нерелевантной.
 Причина должна быть короткой и написанной по-русски.
 Не добавляй свободный текст вне структурированного ответа.
@@ -229,8 +234,20 @@ class LlmHhVacancyBatchAnalyzer:
 
 
 def build_relevance_prompt(*, query: str, vacancies: Sequence[HhVacancy]) -> str:
-    titles = "\n".join(f"[{index}] {vacancy.title}" for index, vacancy in enumerate(vacancies))
-    return f"Исходный запрос пользователя:\n{query.strip()}\n\nНазвания вакансий:\n{titles}"
+    records = "\n\n".join(
+        "\n".join(
+            (
+                f"[{index}]",
+                f"Название: {vacancy.title}",
+                f"Описание: {vacancy.description or 'не загружено'}",
+            )
+        )
+        for index, vacancy in enumerate(vacancies)
+    )
+    return (
+        f"Исходный запрос пользователя:\n{query.strip()}"
+        f"\n\nВакансии (индекс, название и очищенное описание):\n{records}"
+    )
 
 
 def build_hh_vacancy_batch_analyzer(settings: Settings) -> HhVacancyBatchAnalyzer:
@@ -245,11 +262,13 @@ class HhHybridVacancyRelevanceClassifier:
         llm_analyzer: HhVacancyBatchAnalyzer | None = None,
         *,
         batch_size: int = _DEFAULT_BATCH_SIZE,
+        description_loader: HhVacancyDescriptionLoaderCallback | None = None,
     ) -> None:
         if batch_size < 1:
             raise ValueError("batch_size должен быть положительным")
         self._llm_analyzer = llm_analyzer
         self._batch_size = batch_size
+        self._description_loader = description_loader
 
     async def classify(
         self,
@@ -269,11 +288,31 @@ class HhHybridVacancyRelevanceClassifier:
 
         for offset in range(0, len(pending_indexes), self._batch_size):
             batch_indexes = pending_indexes[offset : offset + self._batch_size]
-            batch = [vacancies[index] for index in batch_indexes]
             if self._llm_analyzer is None:
                 self._set_fallback(
                     decisions, batch_indexes, vacancies, "LLM-анализатор не настроен"
                 )
+                continue
+
+            loaded_indexes: list[int] = []
+            batch: list[HhVacancy] = []
+            for global_index in batch_indexes:
+                vacancy = vacancies[global_index]
+                try:
+                    loaded_vacancy = await self._load_description(vacancy)
+                except Exception as exc:  # noqa: BLE001
+                    detail = str(exc).strip() or type(exc).__name__
+                    self._set_fallback(
+                        decisions,
+                        [global_index],
+                        vacancies,
+                        f"Не удалось загрузить описание вакансии: {detail}",
+                    )
+                else:
+                    loaded_indexes.append(global_index)
+                    batch.append(loaded_vacancy)
+
+            if not batch:
                 continue
             try:
                 raw_result = await self._llm_analyzer.analyze(query=query, vacancies=batch)
@@ -281,18 +320,32 @@ class HhHybridVacancyRelevanceClassifier:
                 mapped = _map_batch_decisions(result.decisions, len(batch))
             except Exception as exc:  # noqa: BLE001
                 reason = f"LLM-анализ не выполнен: {type(exc).__name__}"
-                self._set_fallback(decisions, batch_indexes, vacancies, reason)
+                self._set_fallback(decisions, loaded_indexes, vacancies, reason)
             else:
                 for local_index, llm_decision in mapped.items():
-                    global_index = batch_indexes[local_index]
+                    global_index = loaded_indexes[local_index]
                     decisions[global_index] = HhVacancyRelevance(
-                        vacancy=vacancies[global_index],
+                        vacancy=batch[local_index],
                         relevant=llm_decision.relevant,
                         reason=llm_decision.reason,
                         method="llm",
                     )
 
         return [decision for decision in decisions if decision is not None]
+
+    async def _load_description(self, vacancy: HhVacancy) -> HhVacancy:
+        if self._description_loader is None:
+            return vacancy
+        loaded = await self._description_loader(vacancy)
+        if isinstance(loaded, HhVacancy):
+            loaded_vacancy = loaded
+        elif isinstance(loaded, str):
+            loaded_vacancy = vacancy.model_copy(update={"description": loaded})
+        else:
+            raise TypeError("загрузчик описания вернул неподдерживаемый тип")
+        if not loaded_vacancy.description:
+            raise ValueError("загрузчик описания вернул пустое описание")
+        return loaded_vacancy
 
     @staticmethod
     def _set_fallback(

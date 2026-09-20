@@ -46,12 +46,13 @@ from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.policy import collection_policy_from_settings
 from src.agents.hh.query import normalize_hh_search_query
 from src.agents.hh.relevance import (
-    HhHybridVacancyRelevanceClassifier,
     build_hh_vacancy_batch_analyzer,
 )
+from src.agents.hh.relevance_browser import classify_hh_vacancies
 from src.agents.hh.response import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import build_hh_question_answer_generator
-from src.agents.hh.storage import HhVacancyReportStorage
+from src.agents.hh.storage import HhVacancyReportStorage, resolve_hh_report_path
+from src.agents.hh.tool_messages import format_markdown_attachment_reply
 from src.agents.hh.utils import deduplicate_by_url
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService, PlaywrightUnavailableError
 from src.browser.human_behavior import HumanBehavior
@@ -135,10 +136,14 @@ class HhSearchWorkflow:
                 url,
             )
             if search_message is not None:
-                return self._message_result(request, search_message, warnings, started_at)
+                return self._message_result(
+                    request, search_message, warnings, started_at, debug_run=debug_run
+                )
             manual_check_message = await self._wait_for_manual_check(page)
             if manual_check_message is not None:
-                return self._message_result(request, manual_check_message, warnings, started_at)
+                return self._message_result(
+                    request, manual_check_message, warnings, started_at, debug_run=debug_run
+                )
             clean_url = build_clean_results_url(str(getattr(page, "url", "")), request, warnings)
             if clean_url != str(getattr(page, "url", "")):
                 await page.goto(
@@ -148,7 +153,9 @@ class HhSearchWorkflow:
                 )
                 manual_check_message = await self._wait_for_manual_check(page)
                 if manual_check_message is not None:
-                    return self._message_result(request, manual_check_message, warnings, started_at)
+                    return self._message_result(
+                        request, manual_check_message, warnings, started_at, debug_run=debug_run
+                    )
         while current_page_loaded or next_url:
             if next_url is not None:
                 if next_url in visited_urls:
@@ -162,7 +169,9 @@ class HhSearchWorkflow:
                 )
                 manual_check_message = await self._wait_for_manual_check(page)
                 if manual_check_message is not None:
-                    return self._message_result(request, manual_check_message, warnings, started_at)
+                    return self._message_result(
+                        request, manual_check_message, warnings, started_at, debug_run=debug_run
+                    )
                 visited_urls.add(next_url)
                 next_url = None
             else:
@@ -176,7 +185,9 @@ class HhSearchWorkflow:
 
             manual_check_message = await self._wait_for_manual_check(page)
             if manual_check_message is not None:
-                return self._message_result(request, manual_check_message, warnings, started_at)
+                return self._message_result(
+                    request, manual_check_message, warnings, started_at, debug_run=debug_run
+                )
 
             if period_selection_pending:
                 period_message = await select_published_period(
@@ -193,12 +204,16 @@ class HhSearchWorkflow:
                             )
                         except Exception:  # noqa: BLE001
                             logger.exception("Не удалось сохранить страницу при ошибке периода HH.")
-                    return self._message_result(request, period_message, warnings, started_at)
+                    return self._message_result(
+                        request, period_message, warnings, started_at, debug_run=debug_run
+                    )
                 period_selection_pending = False
 
             page_text = await get_body_text(page)
             if requires_manual_login(page.url, page_text):
-                return self._message_result(request, LOGIN_HINT, warnings, started_at)
+                return self._message_result(
+                    request, LOGIN_HINT, warnings, started_at, debug_run=debug_run
+                )
 
             await HumanBehavior(self._collection_policy).wait_before_first_scroll(page)
             await load_more_vacancy_cards(page, self._collection_policy)
@@ -248,7 +263,7 @@ class HhSearchWorkflow:
                 break
 
         report = render_report(vacancies, warnings, stop_reason=stop_reason)
-        return HhSearchResult(
+        result = HhSearchResult(
             request=request,
             text=report,
             vacancies=vacancies,
@@ -256,6 +271,9 @@ class HhSearchWorkflow:
             stop_reason=stop_reason,
             started_at=started_at,
         )
+        if debug_run is not None:
+            result.set_debug_run_directory(debug_run.directory)
+        return result
 
     def _message_result(
         self,
@@ -263,13 +281,18 @@ class HhSearchWorkflow:
         message: str,
         warnings: list[str],
         started_at: datetime,
+        *,
+        debug_run: HhDebugRun | None = None,
     ) -> HhSearchResult:
-        return HhSearchResult(
+        result = HhSearchResult(
             request=request,
             text=message,
             warnings=warnings,
             started_at=started_at,
         )
+        if debug_run is not None:
+            result.set_debug_run_directory(debug_run.directory)
+        return result
 
     async def _wait_for_manual_check(self, page: Any) -> str | None:
         return await wait_for_manual_check_resolution(page, self._collection_policy)
@@ -347,18 +370,24 @@ async def search_hh_vacancies(
         published_period=published_period,
         limit=request_limit,
     )
+    browser_runner: HhBrowserRunner | None = None
     if workflow is None:
         if settings is None:
             raise RuntimeError(
                 "\u0414\u043b\u044f \u0437\u0430\u043f\u0443\u0441\u043a\u0430 HH workflow \u043d\u0443\u0436\u043d\u044b \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f."
             )
         browser_service = PlaywrightBrowserService(BrowserRuntimeConfig.from_settings(settings))
+        browser_runner = browser_service
         workflow = HhSearchWorkflow(
             vacancy_limit=settings.hh_vacancy_limit,
             browser_runner=browser_service,
             parse_debug_enabled=settings.hh_parse_debug_enabled,
             parse_debug_dir=settings.hh_parse_debug_path,
             collection_policy=collection_policy_from_settings(settings),
+        )
+    else:
+        browser_runner = getattr(workflow, "browser_runner", None) or getattr(
+            workflow, "_browser_runner", None
         )
 
     if hasattr(workflow, "run_detailed"):
@@ -369,12 +398,18 @@ async def search_hh_vacancies(
 
     if settings is not None and result.vacancies:
         try:
-            relevance_classifier = HhHybridVacancyRelevanceClassifier(
-                build_hh_vacancy_batch_analyzer(settings)
-            )
-            classified = await relevance_classifier.classify(
+            analyzer = build_hh_vacancy_batch_analyzer(settings)
+            classified = await classify_hh_vacancies(
                 query=original_query,
                 vacancies=result.vacancies,
+                analyzer=analyzer,
+                browser_runner=browser_runner,
+                description_debug_directory=result.debug_run_directory,
+                collection_policy=getattr(
+                    workflow,
+                    "collection_policy",
+                    getattr(workflow, "_collection_policy", HhCollectionPolicy()),
+                ),
             )
             relevant = [item for item in classified if item.relevant]
             irrelevant = [item for item in classified if not item.relevant]
@@ -393,7 +428,7 @@ async def search_hh_vacancies(
         else:
             for path in paths:
                 add_attachment(path, filename=path.name)
-            return _format_markdown_attachment_reply(
+            return format_markdown_attachment_reply(
                 len(result.vacancies),
                 relevant_count=len(relevant),
                 irrelevant_count=len(irrelevant),
@@ -412,7 +447,7 @@ async def respond_hh_vacancies_from_file(
     if settings is not None:
         try:
             report_path = str(
-                _resolve_hh_report_path(
+                resolve_hh_report_path(
                     report_path,
                     storage_path=settings.hh_vacancy_storage_path,
                 )
@@ -449,42 +484,3 @@ async def respond_hh_vacancies_from_file(
             resume_path=resume_path,
         )
     return await workflow.run(report_path)
-
-
-def _resolve_hh_report_path(report_path: str, *, storage_path: Path) -> Path:
-    raw_path = Path(report_path).expanduser()
-    candidates: list[Path] = []
-
-    def add_candidate(path: Path) -> None:
-        if path not in candidates:
-            candidates.append(path)
-
-    add_candidate(raw_path)
-    if raw_path.suffix == "":
-        add_candidate(raw_path.with_suffix(".md"))
-    if raw_path.name == str(raw_path):
-        add_candidate(storage_path / raw_path)
-        if raw_path.suffix == "":
-            add_candidate(storage_path / raw_path.with_suffix(".md"))
-
-    for candidate in candidates:
-        if candidate.exists() and candidate.is_file():
-            return candidate
-
-    checked = "\n".join(f"- {candidate}" for candidate in candidates)
-    raise ValueError(
-        f"Markdown-\u043e\u0442\u0447\u0451\u0442 HH \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d. \u041f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u043d\u044b\u0435 \u043f\u0443\u0442\u0438:\n{checked}"
-    )
-
-
-def _format_markdown_attachment_reply(
-    vacancy_count: int,
-    *,
-    relevant_count: int,
-    irrelevant_count: int,
-) -> str:
-    return (
-        f"\u0413\u043e\u0442\u043e\u0432\u043e: \u043d\u0430\u0439\u0434\u0435\u043d\u043e \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439: {vacancy_count}. "
-        f"\u0420\u0435\u043b\u0435\u0432\u0430\u043d\u0442\u043d\u044b\u0445: {relevant_count}, \u043d\u0435\u0440\u0435\u043b\u0435\u0432\u0430\u043d\u0442\u043d\u044b\u0445: {irrelevant_count}. "
-        "\u041f\u0440\u0438\u043a\u0440\u0435\u043f\u043b\u0435\u043d\u044b \u0434\u0432\u0430 Markdown-\u043e\u0442\u0447\u0451\u0442\u0430: relevant \u0438 irrelevant."
-    )
