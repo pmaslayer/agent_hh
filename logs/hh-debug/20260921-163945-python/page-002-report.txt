@@ -1,0 +1,458 @@
+HH debug report
+URL: https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=74fc88f8-aac5-41b5-b20c-826d190bf136&hhtmFrom=vacancy_search_list
+cards_found: 50
+rows_before_filter: 50
+rows_after_filter: 50
+limit: 150
+rows_returned_to_llm: 50
+Parsed cards:
+1. included: true
+card_selector: [class*="vacancy-card"]
+title: Бригадир с бригадой | selector: [data-qa="serp-item__title"]
+company: ООО НПО ПИТОН | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 110 000 – 200 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: городской посёлок Фёдоровское, Шоссейная улица, 16 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137166944?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Бригадир с бригадой 110 000 – 200 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц ООО НПО ПИТОН 4.8 • 5 отзывов городской посёлок Фёдоровское, Шоссейная улица, 16 Можно без резюме Выполнение различных работ на производстве железобетонных изделий. Формовка и армирование конструкций. Монтаж и демонтаж опалубки. Работа с электроинструментом и ручным... Опыт работы на производстве или в строительстве от 1 года приветствуется, но если его нет - обучим. Навыки работы с электроинструментом. Откликнуться Связаться
+2. included: true
+card_selector: [class*="vacancy-card"]
+title: Методист IT курсов в сфере детского образования | selector: [data-qa="serp-item__title"]
+company: Ozon Tech | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо Подработка | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137599423?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 65 человек Методист IT курсов в сфере детского образования Опыт 1-3 года Можно удалённо Подработка Ozon Tech 4.7 • 10967 отзывов Москва Разрабатывать и обновлять образовательные программы IT направления: Scratch, Godot и Python для детей 7–14 лет. Проектировать новые курсы под... Навыки разработки образовательных программ или методических материалов (IT или EdTech). Понимание основ программирования (Python, Scratch, Godot или аналоги). Откликнуться
+3. included: true
+card_selector: [class*="vacancy-card"]
+title: Аналитик данных (последняя миля) | selector: [data-qa="serp-item__title"]
+company: Ozon Офис и Коммерция | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/135708129?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 10 человек Аналитик данных (последняя миля) Опыт 1-3 года Ozon Офис и Коммерция 4.7 • 10967 отзывов МоскваДеловой центр и еще 3 Оптимизация логистических процессов: Разработка и внедрение решений для повышения эффективности последней мили. Планирование маршрутов: Участие в создании и улучшении алгоритмов... Опыт работы в роли аналитика данных (от 2 лет). Знание SQL/Python. Желателен опыт работы СУБД Vertica, ClickHouse. Откликнуться
+4. included: true
+card_selector: [class*="vacancy-card"]
+title: IT-специалист по обслуживанию пользователей | selector: [data-qa="serp-item__title"]
+company: АО Северен Телеком | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137155325?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека IT-специалист по обслуживанию пользователей Опыт 3-6 лет АО Северен Телеком 4.3 • 59 отзывов Санкт-ПетербургПлощадь Ленина Организация и аудит рабочих мест: Полный цикл ввода в эксплуатацию новых сотрудников (сборка ПК, установка ПО, настройка профилей, выдача периферии... Уверенное знание python/bash в части написания скриптов для автоматизации рутинных действий. Софт-скиллы: Клиентоориентированность, умение объяснить сложное простыми словами. Откликнуться
+5. included: true
+card_selector: [class*="vacancy-card"]
+title: Сервисный инжинер (Системный администратор) | selector: [data-qa="serp-item__title"]
+company: ООО Софт Сайд | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 50 000 – 150 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Санкт-Петербург, р-н Адмиралтейский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137599311?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 80 человек Сервисный инжинер (Системный администратор) 50 000 – 150 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц ООО Софт Сайд Санкт-Петербург, р-н Адмиралтейский Настройка и консультации по сервисам 1С (ЭДО, ОТЧЕТНОСТЬ, ЭТРН) + работа с ЭЦП КРИПТО ПРО. Поддержка клиентов по горячей... Опыт работы от 1 года. Активная жизненная позиция, стремление к росту и получению нового опыта. Коммуникативные способности, организованность и способность... Откликнуться Связаться
+6. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер базы знаний по открытым API | selector: [data-qa="serp-item__title"]
+company: Ассоциация ФинТех | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 300 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136605202?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 17 человек Инженер базы знаний по открытым API от 300 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц Ассоциация ФинТех 4.1 • 12 отзывов МоскваАлександровский сад и еще 3 Ценность роли: Построение, развитие и автоматизация Базы Знаний и MVP Портала Разработчика. Создание автоматизированной и масштабируемой платформы для внутренних и... Базовые навыки программирования (Python, TypeScript/Node.js или Go) для написания кастомных скриптов сборки, парсеров и валидаторов. Желателен опыт работы с... Откликнуться
+7. included: true
+card_selector: [class*="vacancy-card"]
+title: BIM-координатор (инженерные сети) | selector: [data-qa="serp-item__title"]
+company: MARKS GROUP | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/133101459?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека BIM-координатор (инженерные сети) Опыт 3-6 лет MARKS GROUP 4.1 • 78 отзывов МоскваБелорусская и еще 3 Разработка технических процессов для решения проектных задач с использованием BIM. Написание инструкций по техническим процессам. Взаимодействие внутри организации с РП... Желание объяснять методы проектирования не один раз. Желателен опыт разработки BIM-стандарта организации. Приветствуется знание Rhino, Lumion; Python. Откликнуться Связаться
+8. included: true
+card_selector: [class*="vacancy-card"]
+title: IT специалист | selector: [data-qa="serp-item__title"]
+company: ООО Атойл Сервисиз | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 100 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Тюмень, р-н Центральный | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137599129?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 12 человек IT специалист от 100 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: Два раза в месяц ООО Атойл Сервисиз Тюмень, р-н Центральный Откликнитесь среди первых Базовые требования (обслуживание сервера, доступов, отраслевого ПО и сети): Опыт администрирования серверного и сетевого оборудования — диски, RAID, источники бесперебойного питания... Специфика проекта (ИИ-сервер и вики): Опыт администрирования Linux-серверов (желательно Ubuntu Server 24.04) и уверенное владение bash/Python... Откликнуться Связаться
+9. included: true
+card_selector: [class*="vacancy-card"]
+title: AI разработчик (автоматизация и интеграция) | selector: [data-qa="serp-item__title"]
+company: Эра проект | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136605140?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 10 человек AI разработчик (автоматизация и интеграция) Опыт 1-3 года Эра проект 3.0 • 1 отзыв МоскваАвиамоторная и еще 2 Написание высоконагруженных асинхронных сервисов на Python (FastAPI, asyncio). Работа с базами данных (PostgreSQL, SQLite) и контейнеризация (Docker). Знаете FastAPI, asyncio... Имеете опыт работы или уверенное портфолио с проектами на Python. Работали с LLM (OpenAI, Claude, Gemini, DeepSeek) на практике. Откликнуться
+10. included: true
+card_selector: [class*="vacancy-card"]
+title: Junior Software Development Engineer in Test (Quality & AI focus) | selector: [data-qa="serp-item__title"]
+company: Gear Games | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136605051?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 32 человека Junior Software Development Engineer in Test (Quality & AI focus) Опыт 1-3 года Можно удалённо Gear Games 4.7 • 25 отзывов Санкт-Петербург Писать автоматизированные тесты на Java, C# или Python. Проверять корректность работы игровых функций и аналитики (метрики, события, покупки, пуш-уведомления). Опыт работы с одним из языков для автоматизации (Python, Java, C#). Готовность писать код для тестов и анализа логов. Откликнуться
+11. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер по навигационным системам | selector: [data-qa="serp-item__title"]
+company: Алео-Альянс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136805169?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Инженер по навигационным системам Опыт 1-3 года Алео-Альянс 4.8 • 1 отзыв МоскваАминьевская и еще 3 Разработка, настройка и оптимизация алгоритмов навигации и позиционирования (GNSS, INS, Sensor Fusion). Реализация и калибровка фильтров оценки состояния (Kalman Filter... Опыт обработки спутниковых данных (RTK, PPK, RAW-измерения). Уверенные знания: С, C++, Python, MathLab. Ответственность, внимательность, умение работать с несколькими... Откликнуться Связаться
+12. included: true
+card_selector: [class*="vacancy-card"]
+title: Эксперт по промышленной безопасности зданий и сооружений | selector: [data-qa="serp-item__title"]
+company: ООО Экспертный Центр Росттех | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 150 000 – 200 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136740432?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Эксперт по промышленной безопасности зданий и сооружений 150 000 – 200 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц ООО Экспертный Центр Росттех 4.8 • 11 отзывов МоскваВолгоградский проспект и еще 1 Мы оказываем обязательные услуги по экспертизе промышленной безопасности, разрабатываем документы по линии Ростехнадзора и проекты любой сложности! - Выезд на объекты... Высшее техническое образование (желательно). - Аттестация по следующим методам НК: ВИК, УК, ПВК, ТК, МК, ВД, АЭ (приветствуется). - Аттестация в качестве... Откликнуться Связаться
+13. included: true
+card_selector: [class*="vacancy-card"]
+title: Tech Lead/Senior Computer Vision Engineer (офис) | selector: [data-qa="serp-item__title"]
+company: Smart Engines | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137166407?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек Tech Lead/Senior Computer Vision Engineer (офис) Опыт 3-6 лет Smart Engines 4.2 • 11 отзывов МоскваАкадемическая и еще 3 Оплачиваете покупки по QR-кодам в банковских приложениях. Открываете счет по паспорту онлайн. Проходите регистрацию через автогейты. Оформляете загранпаспорт. Опыт технического руководства командой разработки. Практический опыт программирования на C/C++. Владение Python для разработки и проведения исследований. Откликнуться Связаться
+14. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер-программист С/С++ | selector: [data-qa="serp-item__title"]
+company: Алео-Альянс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136804832?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 14 человек Инженер-программист С/С++ Опыт 3-6 лет Алео-Альянс 4.8 • 1 отзыв МоскваАминьевская и еще 3 Разработка и поддержка программного обеспечения на C++. Участие в проектировании архитектуры программно-технических комплексов. Оптимизация существующего кода для повышения производительности... Знание дополнительных языков программирования (например, С, Python). Опыт работы с OpenIPC, OpenCV. Опыт разработки под ARM платформы на основе Rockchip. Откликнуться Связаться
+15. included: true
+card_selector: [class*="vacancy-card"]
+title: DevOps-инженер (Kubernetes, CI/CD) | selector: [data-qa="serp-item__title"]
+company: Playerok | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 300 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137534294?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 9 человек DevOps-инженер (Kubernetes, CI/CD) от 300 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо Playerok 4.7 • 38 отзывов МоскваБиблиотека им.Ленина и еще 3 Управление релизами и конфигурацией: Обеспечивать повторяемые и безопасные выкатки через единые чарты (Helm) и пайплайны. Отвечать за процедуру отката — она... Опыт разработки статус-страниц и работы с SLO (сигналы деградации, объявление инцидентов). Глубокое знание werf (не только чтение werf.yaml), опыт... Откликнуться
+16. included: true
+card_selector: [class*="vacancy-card"]
+title: Старший инженер по автоматизированному тестированию (Python) | selector: [data-qa="serp-item__title"]
+company: ООО НЭК ТЕХ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/135596729?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек Старший инженер по автоматизированному тестированию (Python) Опыт 3-6 лет ООО НЭК ТЕХ 4.1 • 29 отзывов Санкт-ПетербургБеговая Написание и запуск авто-тестов. Участие в разработке фреймворка и утилит для тестирования программно-аппаратных комплексов. Проектирование/улучшение архитектуры АТ. Опыт написания автотестов или разработки ПО на Python от 3х лет. Знание методологий тестирования ПО и понимание жизненного цикла... Откликнуться
+17. included: true
+card_selector: [class*="vacancy-card"]
+title: Математик-программист | selector: [data-qa="serp-item__title"]
+company: ООО Скиентия | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 70 000 ₽ за месяц, на руки Без опыта Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Уфа, р-н Советский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136740169?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Математик-программист от 70 000 ₽ за месяц, на руки Без опыта Выплаты: Раз в месяц ООО Скиентия 4.5 • 1 отзыв Уфа, р-н Советский Мы разрабатываем и применяем расчетные инструменты для симуляции горнотехнических объектов. Ищем начинающего специалиста с хорошей базой по математике, механике и... базовое понимание механики. - умение программировать на Python или другом языке. - способность самостоятельно разобраться в алгоритме и реализовать его в виде... Откликнуться
+18. included: true
+card_selector: [class*="vacancy-card"]
+title: Data Analyst | selector: [data-qa="serp-item__title"]
+company: Kaspi.kz | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Алматы | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137598803?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 37 человек Data Analyst Опыт 1-3 года Kaspi.kz АлматыАлатау и еще 3 Готовить отчеты и дашборды. Работать с большими объемами данных. Автоматизировать отчеты. Разрабатывать и улучшать KPI и метрики. Общаться с внутренними... Опыт работы аналитиком данных от 2 лет. Классический ML(Python). Хорошее знание SQL и Excel. Опыт работы с Qlik Sense... Откликнуться
+19. included: true
+card_selector: [class*="vacancy-card"]
+title: Специалист по маркетинговым исследованиям | selector: [data-qa="serp-item__title"]
+company: ООО Кей Ти Эн Джи Глобал Рус, Маркетинг | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 200 000 – 230 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/134103654?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Специалист по маркетинговым исследованиям 200 000 – 230 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц ООО Кей Ти Эн Джи Глобал Рус, Маркетинг 4.1 • 24 отзыва МоскваБалтийская и еще 2 Анализ потребительского поведения, восприятия бренда и факторов лояльности. Формирование гипотез по развитию продуктов, упаковки, цен и коммуникаций. Анализ ценовой чувствительности... Уверенное владение инструментами обработки и визуализации данных: SPSS / Python / Power BI / Tableau (базово), Excel (сводные таблицы, Power Query), PowerPoint. Откликнуться
+20. included: true
+card_selector: [class*="vacancy-card"]
+title: Аналитик данных (маркетинг) | selector: [data-qa="serp-item__title"]
+company: Сравни | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137598527?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 79 человек Аналитик данных (маркетинг) Опыт 3-6 лет Можно удалённо Сравни 4.1 • 120 отзывов МоскваПлощадь Ильича и еще 1 Выстраивать аналитику медиа и помогать команде принимать решения на основе данных. Разрабатывать и поддерживать дашборды и инструменты аналитики. Понимаете, как устроены маркетинговые и рекламные показатели, трафик и каналы привлечения. Имеете опыт аналитики в маркетинге, digital, рекламе, AdTech, e... Откликнуться
+21. included: true
+card_selector: [class*="vacancy-card"]
+title: Старший backend-инженер вычислительной платформы | selector: [data-qa="serp-item__title"]
+company: БЮРО 1440 | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137598487?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 28 человек Старший backend-инженер вычислительной платформы Опыт 3-6 лет Можно удалённо БЮРО 1440 4.0 • 114 отзывов МоскваМнёвники Разрабатывать проекты, квоты, accounting и политики использования ресурсов. Разрабатывать CLI и Python SDK. Участвовать в реализации Jupyter и интерактивных вычислительных... Сильный опыт backend-разработки от 4 лет. Уверенный Go. PostgreSQL и SQL. Опыт разработки и поддержки production REST API. Откликнуться
+22. included: true
+card_selector: [class*="vacancy-card"]
+title: Golang-разработчик в команду платежного бэкенда | selector: [data-qa="serp-item__title"]
+company: Финтех, Плюс Фантех | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137598449?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 10 человек Golang-разработчик в команду платежного бэкенда Опыт 3-6 лет Можно удалённо Финтех, Плюс Фантех 4.4 • 5269 отзывов МоскваБиблиотека им.Ленина и еще 3 PostgreSQL — хранение состояния и транзакционный inbox/outbox (eventsio). Logbroker (Kafka-like) — event bus для межсервисной коммуникации. Развивать микросервис транзакций — от... ...блокировки, JSONB, миграции. Понимание паттернов Transactional Outbox, Saga, Polling as Retry. Опыт с OpenTelemetry, Prometheus/Solomon, Grafana. Чтение Python-кода. Откликнуться
+23. included: true
+card_selector: [class*="vacancy-card"]
+title: Python-разработчик | selector: [data-qa="serp-item__title"]
+company: VK | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137594310?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 43 человека Python-разработчик Опыт 3-6 лет VK 4.2 • 1651 отзыв МоскваАэропорт и еще 3 Результаты наших исследований используются разработкой для повышения качества работы таких продуктов, как VK Видео, VK Музыка и MAX. Задачи. В команде ценим самостоятельность, умение разбираться в технически сложных вещах и доводить задачи до конца. Опыт работы Python-разработчиком от... Откликнуться
+24. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер-программист C++ (имитации объектов внешней обстановки) | selector: [data-qa="serp-item__title"]
+company: АО Научно-производственное объединение дальней радиолокации имени академика А.Л. Минца | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137598383?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек Инженер-программист C++ (имитации объектов внешней обстановки) Опыт 3-6 лет АО Научно-производственное объединение дальней радиолокации имени академика А.Л. Минца 3.4 • 46 отзывов МоскваАэропорт и еще 3 Разработкой и сопровождением программного обеспечения имитации объектов внешней обстановки РЛС ДО. Разработкой и сопровождением тестов программного обеспечения имитации объектов внешней... Будет плюсом: Опыт разработки скриптов на стеках Python, SQL, MATLAB, Octave. Опыт разработки алгоритмов и программного обеспечения баллистики и навигации. Откликнуться
+25. included: true
+card_selector: [class*="vacancy-card"]
+title: Специалист технической поддержки | selector: [data-qa="serp-item__title"]
+company: ООО Ультра Фиш | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Дмитров, Внуковская улица, 81 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137257944?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Специалист технической поддержки Опыт 1-3 года ООО Ультра Фиш 4.2 • 28 отзывов Дмитров, Внуковская улица, 81 Обеспечение первой линии поддержки: оперативное решение типовых инцидентов, консультирование сотрудников, выполнение стандартных ИТ-услуг в рамках каталога компании. ...с основами ITIL 4. Опыт работы с тикет-системами. Знание английского на уровне чтения технической документации. Навыки автоматизации PowerShell/Python. Откликнуться
+26. included: true
+card_selector: [class*="vacancy-card"]
+title: Сетевой инженер | selector: [data-qa="serp-item__title"]
+company: ООО Клеркгрупп | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/135521794?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Сетевой инженер Опыт 3-6 лет ООО Клеркгрупп МинскКупаловская и еще 3 Установка, настройка и обслуживание сетевого оборудования в офисах. Настройка, проектирование и администрирование проводных и беспроводных сетей (Wi-Fi), работа с... Опыт работы с системами мониторинга: Zabbix, Observium, The Dude. Навыки написания скриптов на Bash, Python и т.п.. Откликнуться
+27. included: true
+card_selector: [class*="vacancy-card"]
+title: Системный администратор / SRE | selector: [data-qa="serp-item__title"]
+company: VK | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137594068?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 50 человек Системный администратор / SRE Опыт более 6 лет Можно удалённо VK 4.2 • 1651 отзыв МоскваАэропорт и еще 3 Поддержка бесперебойной работы сервиса, настройка и развитие систем мониторинга и алертинга. Автоматизация провижининга (развёртывания) и рутинных операций. Перенос существующих продуктов... Уверенное написание скриптов на Bash и Python. Будет плюсом. Опыт работы с геораспределёнными сервисами и CDN. Опыт внедрения и понимания... Откликнуться
+28. included: true
+card_selector: [class*="vacancy-card"]
+title: ML Engineer | selector: [data-qa="serp-item__title"]
+company: Капиталбанк. Головной офис | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Ташкент, улица Матбуотчилар, 32 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137165394?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека ML Engineer Опыт 1-3 года Капиталбанк. Головной офис Ташкент, улица Матбуотчилар, 32 Разработка и сопровождение решений на базе LLM. Настройка и развитие RAG-систем. Развертывание и сопровождение моделей в промышленной среде. Опыт работы ML Engineer от 2 лет. Уверенное владение Python. Опыт работы с FastAPI. Опыт работы с Docker. Откликнуться
+29. included: true
+card_selector: [class*="vacancy-card"]
+title: Python-разработчик | selector: [data-qa="serp-item__title"]
+company: ФГАНУ Центр информационных технологий и систем органов исполнительной власти | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 180 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва, р-н Пресненский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137383993?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек Python-разработчик до 180 000 ₽ за месяц, до вычета налогов Опыт 1-3 года ФГАНУ Центр информационных технологий и систем органов исполнительной власти 3.3 • 14 отзывов Москва, р-н Пресненский Разработка программного обеспечения: — Создание и поддержка веб-сервисов и API. — Участие в проектировании систем и баз данных. — Разработка программных модулей... Профессиональные навыки: — Уверенное знание языка программирования Python 3. — Уверенное знание фреймворка Django 2.2+ и его популярных пакетов. — Откликнуться
+30. included: true
+card_selector: [class*="vacancy-card"]
+title: Data-аналитик по выявлению рисковых зон в деятельности банка | selector: [data-qa="serp-item__title"]
+company: Сбер. IT | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 160 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/134830133?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Data-аналитик по выявлению рисковых зон в деятельности банка от 160 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Сбер. IT 4.0 • 26915 отзывов Санкт-Петербург Выявлять факты реализации мошеннических схем в отношении банка или клиентов банка, сомнительные схемы клиентов по счетам в банке. Умение работать с большими объемами данных: методы обработки информации (Excel (сложные формулы, ВПР и т.п.), SQL, основы Python), навык... Откликнуться
+31. included: true
+card_selector: [class*="vacancy-card"]
+title: Преподаватель программирования | selector: [data-qa="serp-item__title"]
+company: Компьютерная академия TOP (Компьютерная Академия ТОП) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 30 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Дзержинск, улица Рудольфа Удриса, 9Е | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137597928?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 19 человек Преподаватель программирования от 30 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: Раз в месяц Компьютерная академия TOP (Компьютерная Академия ТОП) 4.4 • 605 отзывов Дзержинск, улица Рудольфа Удриса, 9Е Можно без резюме Откликнитесь среди первых ...язык программирования C#. Основы разработки приложений с использованием Windows Forms и WPF. Язык программирования C#. Языка C++. Язык программирования Python. Оконченное или неоконченное высшее образование с опытом работы от 1 года или Вы являетесь IT-специалистом, который стремится делиться своими... Откликнуться 
+32. included: true
+card_selector: [class*="vacancy-card"]
+title: Преподаватель программирования в СПО | selector: [data-qa="serp-item__title"]
+company: Компьютерная академия TOP (Компьютерная Академия ТОП) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 40 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: Раз в месяц Подработка | selector: [class*="compensation"]
+location: Владимир, р-н Октябрьский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137597873?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек Преподаватель программирования в СПО от 40 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: Раз в месяц Подработка Компьютерная академия TOP (Компьютерная Академия ТОП) 4.4 • 605 отзывов Владимир, р-н Октябрьский Можно без резюме Откликнитесь среди первых Проведение занятий по программированию для студентов колледжа по расписанию (5 дней в неделю). Подготовка и адаптация учебных материалов с учетом... Базовые знания одного или нескольких языков программирования (Python, Java, C++, JavaScript и др.). Готовность работать с молодежью, умение находить подход... Отк
+33. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер-тестировщик (серверы) | selector: [data-qa="serp-item__title"]
+company: DSSL | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/135750974?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек Инженер-тестировщик (серверы) Опыт 1-3 года DSSL 4.2 • 210 отзывов МоскваЭлектрозаводская и еще 3 Сборка физических стендов для тестирования, настройка сетевого окружения и параметров стенда(настройка BIOS/UEFI, IPMI/BMC, RAID-контроллеров). Умение работать с СХД и raid-массивами. Навыки работы с программным обеспечением по диагностике накопителей. Знакомы с Postman, Python, SQL... Откликнуться
+34. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по эффективности | selector: [data-qa="serp-item__title"]
+company: ООО ВсеИнструменты.ру | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136657571?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 12 человек Менеджер по эффективности Опыт 3-6 лет ООО ВсеИнструменты.ру 3.9 • 2254 отзыва МоскваБелорусская и еще 2 Интервью о жизни в компании Разрабатывать и поддерживать факторные модели ключевых коммерческих показателей: выручки, маржинальности, прибыльности категорий, вложений в товар, отсрочки и оборачиваемости. Продвинутое владение Google Sheets / Excel: сложные формулы, массивы, построение моделей. Продвинутое владение SQL, Python. Системное мышление и способность видеть бизнес... Откликнуться
+35. included: true
+card_selector: [class*="vacancy-card"]
+title: DevOps | selector: [data-qa="serp-item__title"]
+company: ООО Аренадата Софтвер | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137597390?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 16 человек DevOps Опыт 3-6 лет ООО Аренадата Софтвер 4.3 • 41 отзыв МоскваАлексеевская и еще 3 ...as Code (IaC)-инструменты, писать и улучшать скрипты на Bash, Python. Разрабатывать и улучшать Dockerfile-ы, Helm-чарты, Docker Compose. Имеете опыт работы с языком Python, Bash. Знакомы с методологией DevOps, понимание принципы CI/CD. Имеете опыт работы с Gitlab... Откликнуться
+36. included: true
+card_selector: [class*="vacancy-card"]
+title: DevOps Engineer | selector: [data-qa="serp-item__title"]
+company: Домклик | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136603329?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 14 человек DevOps Engineer Опыт 3-6 лет Можно удалённо Домклик 4.4 • 189 отзывов МоскваКутузовская и еще 2 Значительная часть работы связана с Linux, Ansible, SaltStack Jenkins и Terraform, а также с написанием внутренней автоматизации на Python или... Понимание принципов CI/CD и IaC. Знание Python или Golang на уровне написания автоматизации и небольших сервисов. Умение самостоятельно проводить... Откликнуться
+37. included: true
+card_selector: [class*="vacancy-card"]
+title: Senior/Lead QA Engineer (AI/LLM Products) | selector: [data-qa="serp-item__title"]
+company: Сбер. IT | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137597105?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 19 человек Senior/Lead QA Engineer (AI/LLM Products) Опыт 3-6 лет Сбер. IT 4.0 • 26915 отзывов Москва Анализ недетерминированного поведения: воспроизведение плавающих дефектов, статистическая оценка стабильности. Автоматизация рутинных проверок на Python (pytest): smoke-тесты API, прогоны evaluation... Понимание специфики LLM: недетерминированность, галлюцинации, ограничения контекста, температура и параметры генерации. Python на базовом уровне для автотестирования: умение написать и... Откликнуться
+38. included: true
+card_selector: [class*="vacancy-card"]
+title: Аналитик данных (Москва, офис) | selector: [data-qa="serp-item__title"]
+company: Bell Integrator | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136681468?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек Аналитик данных (Москва, офис) Опыт 3-6 лет Bell Integrator 4.2 • 439 отзывов МоскваПарк Победы и еще 3 Проведение анализа больших объемов данных с использованием SQL и Python. Написание SQL-запросов и скриптов на Python для обработки и... Подтвержденный опыт работы по ТК в области аналитики данных от 2х лет. Владение SQL и Python (pandas), работа в... Откликнуться
+39. included: true
+card_selector: [class*="vacancy-card"]
+title: Руководитель по сетевой инфраструктуре | selector: [data-qa="serp-item__title"]
+company: НАХОДКА | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 170 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Набережные Челны, проспект Вахитова, 16А | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/136774995?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Руководитель по сетевой инфраструктуре от 170 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: Два раза в месяц НАХОДКА 3.8 • 81 отзыв Набережные Челны, проспект Вахитова, 16А Управление командой сетевых инженеров (5 чел.): постановка задач, контроль и развитие сотрудников. Организация процессов настройки оборудования: pre-staging в офисе... Практический опыт настройки мониторинга (Zabbix, PRTG, Grafana) и автоматизации (Python, PowerShell, Ansible, NetBox). Умение писать понятные инструкции для неквалифицированного персонала. Откликнуться Связаться
+40. included: true
+card_selector: [class*="vacancy-card"]
+title: Аналитик / Менеджер по стратегии — B2B-кредитование | selector: [data-qa="serp-item__title"]
+company: Т-Банк. ИТ. Управление продуктами и проектами | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137596985?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 27 человек Аналитик / Менеджер по стратегии — B2B-кредитование Опыт 1-3 года Т-Банк. ИТ. Управление продуктами и проектами 4.1 • 17769 отзывов Москва Интервью о жизни в компании Оценивать рынки и запускать новые продукты в B2B-кредитовании: глубоко анализировать рынки и конкурентную среду, разбираться в клиентской... Умение работать с данными, формулировать выводы и «приземлять» их в понятные решения. SQL и Python на базовом уровне (будет плюсом). Откликнуться
+41. included: true
+card_selector: [class*="vacancy-card"]
+title: Доцент (доктор наук) Факультет информационных технологий и анализа больших данных | selector: [data-qa="serp-item__title"]
+company: Финансовый университет при Правительстве РФ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 120 000 – 1 000 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137596981?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 10 человек Доцент (доктор наук) Факультет информационных технологий и анализа больших данных 120 000 – 1 000 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Финансовый университет при Правительстве РФ 3.8 • 72 отзыва МоскваРязанский проспект Преподавание одной или нескольких дисциплин. Специалист по одному из направлений: Python, анализ данных. Компьютерное зрение. Обработка естественных текстов. Графовая аналитика. При наличии ученого звания - без предъявления требований к стажу работы. Обязательно владение языком программирования Python (не менее чем на базовом... Откликнуться
+42. included: true
+card_selector: [class*="vacancy-card"]
+title: SRE инженер | selector: [data-qa="serp-item__title"]
+company: iiko, Компания Айко | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 200 000 ₽ за месяц, на руки Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва, р-н Чертаново Северное | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137382996?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека SRE инженер от 200 000 ₽ за месяц, на руки Опыт 3-6 лет iiko, Компания Айко 4.5 • 107 отзывов Москва, р-н Чертаново Северное Поддержка и оптимизация систем мониторинга и алертов (Prometheus, Grafana и т.п.). Анализ метрик производительности приложения и инфраструктуры. Понимание основ сетевых технологий. Опыт администрирования Linux-систем. Умение писать скрипты на Bash, Python или других языках программирования. Откликнуться
+43. included: true
+card_selector: [class*="vacancy-card"]
+title: Middle Backend Developer Python - ведущий инженер-программист | selector: [data-qa="serp-item__title"]
+company: Национальный центр электронных услуг,РУП | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/135319576?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек Middle Backend Developer Python - ведущий инженер-программист Опыт 3-6 лет Национальный центр электронных услуг,РУП МинскКунцевщина Объектная область: электронные услуги и электронное правительство. Разработка и внедрение прикладного программного обеспечения. Выработка решений по унификации процессов разработки ПО. Уверенное знание Python 3 и практический опыт промышленной разработки backend- и сервисных приложений на Python. Опыт разработки REST API и... Откликнуться
+44. included: true
+card_selector: [class*="vacancy-card"]
+title: Владелец продукта по анализу инвестиционных портфелей | selector: [data-qa="serp-item__title"]
+company: АО Цифровой семейный офис | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/135561875?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Владелец продукта по анализу инвестиционных портфелей Опыт 3-6 лет АО Цифровой семейный офис МоскваАрбатская и еще 3 Запуск и развитие решения по аналитике и отчетности инвестиционных портфелей клиентов. Формирование продуктовой концепции, постановка требований (ТЗ), управление бэклогом. Уверенный пользователь MS Office, навыки SQL,Python (желательно). Наличие сертификатов CFA, сертификатов в области ценных бумаг будет вашим преимуществом. Откликнуться
+45. included: true
+card_selector: [class*="vacancy-card"]
+title: Консультант аналитик проектов внедрения (г. Москва) | selector: [data-qa="serp-item__title"]
+company: BFG Group | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137596709?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 27 человек Консультант аналитик проектов внедрения (г. Москва) Опыт 3-6 лет BFG Group 4.4 • 15 отзывов МоскваБиблиотека им.Ленина и еще 3 Изучение и анализ производственных процессов клиентов. - Сбор, обработка и структурирование данных для построения имитационных моделей. - Построение и настройка цифровых моделей... Навыки работы в Jira, Confluence, Miro, Trello. - Базовое понимание программирования (Python, макросы VBA). - Опыт постановки задач разработчикам. - Умение аргументированно предлагать... Откликнуться
+46. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер отдела тестирования | selector: [data-qa="serp-item__title"]
+company: Русские базовые информационные технологии, Научно-производственное объединение | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 120 000 – 140 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/134544461?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Инженер отдела тестирования 120 000 – 140 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Русские базовые информационные технологии, Научно-производственное объединение 3.5 • 98 отзывов МоскваНагатинская Можно без резюме Скрипты на Bash, python, CI/CD. Операционные системы: AstraLinux, Debian (умение работать в командной строке, основные команды). Установка и настройка... Высшее техническое образование. Опыт работы в сфере IT технологий, производства автоматизированных систем не менее 1 года. Знание программ: Jira, Project. Откликнуться
+47. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий инженер-программист (разработка web-приложений) | selector: [data-qa="serp-item__title"]
+company: Русские базовые информационные технологии, Научно-производственное объединение | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137057284?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Ведущий инженер-программист (разработка web-приложений) Опыт 3-6 лет Русские базовые информационные технологии, Научно-производственное объединение 3.5 • 98 отзывов МоскваНагатинская Сборка и поддержка .deb-пакетов. Глубокое знание PHP, Node.js, JavaScript (React.js). Операционные системы: AstraLinux, Debian (умение работать в командной строке, основные команды). Системы контроля версий... Откликнуться
+48. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий инженер-программист (сектор практического тестирования программ) | selector: [data-qa="serp-item__title"]
+company: Русские базовые информационные технологии, Научно-производственное объединение | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 180 000 – 190 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/134175848?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Ведущий инженер-программист (сектор практического тестирования программ) 180 000 – 190 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Русские базовые информационные технологии, Научно-производственное объединение 3.5 • 98 отзывов МоскваНагатинская Можно без резюме Сборка и поддержка .deb-пакетов. Дополнительно: скрипты на Bash, python, CI/CD. Участие в разработке технической документации. Участие в полном... Глубокое знание С++ (стандарты C++11 и C++17), основы сетевого программирования и многопоточности. Фреймворки: Qt (версии 4, 5) (CMake... Откликнуться
+49. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий инженер-программист (разработка клиент-серверных приложений) | selector: [data-qa="serp-item__title"]
+company: Русские базовые информационные технологии, Научно-производственное объединение | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/137056135?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Ведущий инженер-программист (разработка клиент-серверных приложений) Опыт 3-6 лет Русские базовые информационные технологии, Научно-производственное объединение 3.5 • 98 отзывов МоскваНагатинская Сборка и поддержка .deb-пакетов. Скрипты на Bash, python, CI/CD. Написание технической документации. Участие в полном цикле разработки. Глубокое знание С++ (стандарты C++11 и C++17), основы сетевого программирования и многопоточности. Фреймворки: Qt (версии 4, 5) (CMake... Откликнуться
+50. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий инженер-программист (сектор разработки тестового ПО) | selector: [data-qa="serp-item__title"]
+company: Русские базовые информационные технологии, Научно-производственное объединение | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 180 000 – 190 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://kaliningrad.hh.ru/vacancy/134173749?query=python&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Ведущий инженер-программист (сектор разработки тестового ПО) 180 000 – 190 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Русские базовые информационные технологии, Научно-производственное объединение 3.5 • 98 отзывов МоскваНагатинская Можно без резюме Сборка и поддержка .deb-пакетов. Дополнительно: скрипты на Bash, python, CI/CD. Участие в разработке технической документации. Участие в полном... Глубокое знание С++ (стандарты C++11 и C++17), основы сетевого программирования и многопоточности. Фреймворки: Qt (версии 4, 5) (CMake... Откликнуться

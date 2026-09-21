@@ -36,6 +36,10 @@ async def test_hh_workflow_saves_debug_report_without_returning_it(tmp_path: Pat
     description_log = run_dir / "description-extraction.jsonl"
     assert description_log.exists()
     assert description_log.read_text(encoding="utf-8") == ""
+    readable_description_log = run_dir / "description-extraction.md"
+    assert readable_description_log.read_text(encoding="utf-8") == (
+        "# Журнал извлечения описаний вакансий\n\n"
+    )
 
     meta = await asyncio.to_thread((run_dir / "meta.txt").read_text, encoding="utf-8")
     assert "query: python" in meta

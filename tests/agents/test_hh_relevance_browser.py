@@ -77,6 +77,7 @@ async def test_description_extraction_log_keeps_full_unicode_text_and_skips_scri
     )
 
     records = _read_records(tmp_path / "description-extraction.jsonl")
+    readable_log = (tmp_path / "description-extraction.md").read_text(encoding="utf-8")
     assert FakeDescriptionLoader.calls == [vacancies[1].url]
     assert len(records) == 1
     assert records[0] == {
@@ -87,6 +88,9 @@ async def test_description_extraction_log_keeps_full_unicode_text_and_skips_scri
         "status": "success",
         "description": description,
     }
+    assert "## Вакансия 1: Python Specialist" in readable_log
+    assert "- Статус: `success`" in readable_log
+    assert "### Описание\n\nПервая строка\nUnicode: ё ☃\nПоследняя строка" in readable_log
     assert result[0].method == "script"
     assert result[2].method == "script"
     assert result[1].vacancy.description == description
@@ -129,12 +133,17 @@ async def test_description_extraction_log_keeps_errors_and_preserves_llm_indexes
     )
 
     records = _read_records(tmp_path / "description-extraction.jsonl")
+    readable_log = (tmp_path / "description-extraction.md").read_text(encoding="utf-8")
     assert [record["index"] for record in records] == [0, 1, 2]
     assert records[0]["status"] == "error"
     assert records[0]["error"] == "нет доступа"
     assert records[0]["error_type"] == "ValueError"
     assert records[1]["description"] == "Описание второй"
     assert records[2]["description"] == "Описание третьей"
+    assert "## Вакансия 0: Python Engineer" in readable_log
+    assert "- Статус: `error`" in readable_log
+    assert "- Тип ошибки: `ValueError`" in readable_log
+    assert "- Ошибка: нет доступа" in readable_log
     assert result[0].method == "fallback"
     assert result[1].vacancy.url == vacancies[1].url
     assert result[1].relevant is True

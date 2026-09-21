@@ -16,7 +16,7 @@ DecisionMethod = Literal["script", "llm", "fallback"]
 
 _TOKEN_RE = re.compile(r"[\w+#.]+", re.UNICODE)
 _TEXT_RE = re.compile(r"[^\w+#.]+", re.UNICODE)
-_DEFAULT_BATCH_SIZE = 20
+_DEFAULT_BATCH_SIZE = 5
 
 _TECHNOLOGY_ALIASES: dict[str, tuple[str, ...]] = {
     "python": ("python", "python3", "пайтон"),

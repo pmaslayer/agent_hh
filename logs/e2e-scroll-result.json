@@ -1,9 +1,9 @@
 {
   "запрос": "найди 100 вакансий Python разработчика",
-  "ответ": "Готово: найдено вакансий: 100. Релевантных: 1, нерелевантных: 99. Прикреплены два Markdown-отчёта: relevant и irrelevant.",
+  "ответ": "Готово: найдено вакансий: 100. Релевантных: 5, нерелевантных: 95. Прикреплены два Markdown-отчёта: relevant и irrelevant.",
   "отчёты": [
-    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.19_16-13_Python_разработчик_relevant.md",
-    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.19_16-13_Python_разработчик_irrelevant.md"
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.20_21-33_Python_разработчик_relevant.md",
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.20_21-33_Python_разработчик_irrelevant.md"
   ],
   "замеры_границы": [
     {
@@ -11,8 +11,8 @@
       "подтверждено": true,
       "координаты": [
         0,
-        25816,
-        25816
+        26036.80078125,
+        26037
       ]
     },
     {
@@ -20,8 +20,8 @@
       "подтверждено": true,
       "координаты": [
         0,
-        25816,
-        25816
+        26036.80078125,
+        26037
       ]
     },
     {
@@ -29,21 +29,21 @@
       "подтверждено": true,
       "координаты": [
         0,
-        25816,
-        25816
+        26036.80078125,
+        26037
       ]
     },
     {
-      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=541a6138-0edb-41dc-aefb-16e86b05c7c8&hhtmFrom=vacancy_search_list",
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=0ef424a8-ab32-4597-8268-e64a3ca7d9a6&hhtmFrom=vacancy_search_list",
       "подтверждено": true,
       "координаты": [
         0,
-        24457.599609375,
-        24458
+        24584.80078125,
+        24585
       ]
     }
   ],
-  "время_сек": 179.84,
-  "trace_id": "fbfd4ad8c3f8e88fdef85f99640fb988",
+  "время_сек": 398.17,
+  "trace_id": "357b58469ee23f284f475c8322be0026",
   "таймаут_прокрутки_мс": 60000
 }

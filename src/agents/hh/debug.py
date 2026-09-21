@@ -18,6 +18,8 @@ from src.agents.hh.utils import deduplicate_by_url
 logger = logging.getLogger(__name__)
 
 DESCRIPTION_EXTRACTION_LOG_NAME = "description-extraction.jsonl"
+DESCRIPTION_EXTRACTION_READABLE_LOG_NAME = "description-extraction.md"
+_DESCRIPTION_EXTRACTION_READABLE_HEADER = "# Журнал извлечения описаний вакансий\n\n"
 
 
 class HhDebugRun(BaseModel):
@@ -121,8 +123,9 @@ async def append_description_extraction_log(
 
     try:
         await asyncio.to_thread(
-            _append_jsonl_record,
+            _append_description_extraction_records,
             debug_directory / DESCRIPTION_EXTRACTION_LOG_NAME,
+            debug_directory / DESCRIPTION_EXTRACTION_READABLE_LOG_NAME,
             record,
         )
     except Exception:  # noqa: BLE001
@@ -132,9 +135,36 @@ async def append_description_extraction_log(
         )
 
 
-def _append_jsonl_record(path: Path, record: dict[str, Any]) -> None:
-    with path.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(record, ensure_ascii=False) + "\n")
+def _append_description_extraction_records(
+    jsonl_path: Path,
+    readable_path: Path,
+    record: dict[str, Any],
+) -> None:
+    with jsonl_path.open("a", encoding="utf-8") as jsonl_file:
+        jsonl_file.write(json.dumps(record, ensure_ascii=False) + "\n")
+    with readable_path.open("a", encoding="utf-8") as readable_file:
+        readable_file.write(_render_description_extraction_record(record))
+
+
+def _render_description_extraction_record(record: dict[str, Any]) -> str:
+    lines = [
+        f"## Вакансия {record['index']}: {record['title']}",
+        "",
+        f"- Время: {record['timestamp']}",
+        f"- Статус: `{record['status']}`",
+        f"- URL: {record['url']}",
+    ]
+    if record["status"] == "success":
+        lines.extend(["", "### Описание", "", str(record.get("description") or "")])
+    else:
+        lines.extend(
+            [
+                f"- Тип ошибки: `{record['error_type']}`",
+                f"- Ошибка: {record['error']}",
+            ]
+        )
+    lines.extend(["", "---", "", ""])
+    return "\n".join(lines)
 
 
 async def create_debug_run(
@@ -169,6 +199,11 @@ async def create_debug_run(
     await asyncio.to_thread(
         (run_dir / DESCRIPTION_EXTRACTION_LOG_NAME).write_text,
         "",
+        encoding="utf-8",
+    )
+    await asyncio.to_thread(
+        (run_dir / DESCRIPTION_EXTRACTION_READABLE_LOG_NAME).write_text,
+        _DESCRIPTION_EXTRACTION_READABLE_HEADER,
         encoding="utf-8",
     )
     return HhDebugRun(directory=run_dir)

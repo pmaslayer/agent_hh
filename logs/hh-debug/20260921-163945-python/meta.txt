@@ -1,8 +1,8 @@
-started_at: 2026-09-19T16:13:25
+started_at: 2026-09-21T16:39:45
 query: python
 area: 
 only_remote: None
 experience: 
 published_period: all_time
-limit: 100
+limit: 150
 start_url: https://hh.ru/search/vacancy?text=python&order_by=publication_time

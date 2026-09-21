@@ -71,6 +71,49 @@ async def test_ambiguous_titles_are_sent_in_batches_and_mapped_by_index() -> Non
 
 
 @pytest.mark.asyncio
+async def test_default_batch_size_is_five_and_keeps_order_around_scripted_decisions() -> None:
+    analyzer = FakeBatchAnalyzer()
+    vacancies = [
+        vacancy("Python Engineer 1", 1),
+        vacancy("Python Engineer 2", 2),
+        vacancy("Python backend developer", 3),
+        vacancy("Python Engineer 4", 4),
+        vacancy("Python Engineer 5", 5),
+        vacancy("Python Engineer 6", 6),
+        vacancy("Python Engineer 7", 7),
+    ]
+
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="Python backend developer",
+        vacancies=vacancies,
+    )
+
+    assert [[title for title in titles] for _, titles in analyzer.calls] == [
+        [
+            "Python Engineer 1",
+            "Python Engineer 2",
+            "Python Engineer 4",
+            "Python Engineer 5",
+            "Python Engineer 6",
+        ],
+        ["Python Engineer 7"],
+    ]
+    assert [item.vacancy.url for item in result] == [
+        "https://hh.ru/vacancy/1",
+        "https://hh.ru/vacancy/2",
+        "https://hh.ru/vacancy/3",
+        "https://hh.ru/vacancy/4",
+        "https://hh.ru/vacancy/5",
+        "https://hh.ru/vacancy/6",
+        "https://hh.ru/vacancy/7",
+    ]
+    assert len(result) == len(vacancies)
+    assert [item.relevant for item in result] == [True, False, True, False, False, False, True]
+    assert result[2].method == "script"
+    assert all(item.method == "llm" for item in result[:2] + result[3:])
+
+
+@pytest.mark.asyncio
 async def test_incomplete_llm_result_becomes_fallback_irrelevant() -> None:
     class IncompleteAnalyzer:
         async def analyze(

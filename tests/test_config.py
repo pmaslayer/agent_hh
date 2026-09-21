@@ -34,7 +34,7 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.browser_debug_enabled is False
     assert settings.browser_debug_dir == ".browser/debug"
     assert settings.hh_browser_profile_dir == ".browser/hh"
-    assert settings.effective_hh_search_timeout_ms == 60_000
+    assert settings.effective_hh_search_timeout_ms == 150_000
     assert settings.hh_vacancy_limit == 10
     assert settings.hh_parse_debug_enabled is False
     assert settings.hh_parse_debug_dir == "logs/hh-debug"
@@ -131,7 +131,7 @@ def test_settings_keeps_safe_hh_timeout_when_browser_timeout_is_short(
 
     settings = Settings(_env_file=None)
 
-    assert settings.effective_hh_search_timeout_ms == 60_000
+    assert settings.effective_hh_search_timeout_ms == 150_000
 
 
 def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> None:

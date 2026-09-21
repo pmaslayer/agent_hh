@@ -1,0 +1,2 @@
+[0920/223555.779:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[0920/223556.082:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0xd4c074c0200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels

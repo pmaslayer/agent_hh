@@ -87,7 +87,7 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         "Прикреплены два Markdown-отчёта: relevant и irrelevant."
     )
     assert created["config"].headless is True
-    assert created["config"].hh_timeout_ms == 60_000
+    assert created["config"].hh_timeout_ms == 150_000
     assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
         created["config"].hh_profile_dir
     ).endswith(".browser/custom-hh")

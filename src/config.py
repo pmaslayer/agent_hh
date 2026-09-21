@@ -15,7 +15,7 @@ from pydantic import (
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_HH_SEARCH_TIMEOUT_MS = 60_000
+DEFAULT_HH_SEARCH_TIMEOUT_MS = 150_000
 
 
 def resolve_project_path(path_value: str) -> Path:
