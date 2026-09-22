@@ -278,22 +278,21 @@ class HhHybridVacancyRelevanceClassifier:
     ) -> list[HhVacancyRelevance]:
         decisions: list[HhVacancyRelevance | None] = [None] * len(vacancies)
         pending_indexes: list[int] = []
-
         for index, vacancy in enumerate(vacancies):
             scripted = _script_decision(query=query, title=vacancy.title)
             if scripted is None:
                 pending_indexes.append(index)
             else:
                 decisions[index] = HhVacancyRelevance(vacancy=vacancy, **scripted)
-
         for offset in range(0, len(pending_indexes), self._batch_size):
             batch_indexes = pending_indexes[offset : offset + self._batch_size]
-            if self._llm_analyzer is None:
-                self._set_fallback(
-                    decisions, batch_indexes, vacancies, "LLM-анализатор не настроен"
-                )
-                continue
 
+            def fallback(indexes: Sequence[int], reason: str) -> None:
+                self._set_fallback(decisions, indexes, vacancies, reason)
+
+            if self._llm_analyzer is None:
+                fallback(batch_indexes, "LLM-анализатор не настроен")
+                continue
             loaded_indexes: list[int] = []
             batch: list[HhVacancy] = []
             for global_index in batch_indexes:
@@ -302,35 +301,39 @@ class HhHybridVacancyRelevanceClassifier:
                     loaded_vacancy = await self._load_description(vacancy)
                 except Exception as exc:  # noqa: BLE001
                     detail = str(exc).strip() or type(exc).__name__
-                    self._set_fallback(
-                        decisions,
-                        [global_index],
-                        vacancies,
-                        f"Не удалось загрузить описание вакансии: {detail}",
-                    )
+                    fallback([global_index], f"Не удалось загрузить описание вакансии: {detail}")
                 else:
                     loaded_indexes.append(global_index)
                     batch.append(loaded_vacancy)
 
             if not batch:
                 continue
-            try:
-                raw_result = await self._llm_analyzer.analyze(query=query, vacancies=batch)
-                result = HhVacancyLlmBatchResult.model_validate(raw_result)
-                mapped = _map_batch_decisions(result.decisions, len(batch))
-            except Exception as exc:  # noqa: BLE001
-                reason = f"LLM-анализ не выполнен: {type(exc).__name__}"
-                self._set_fallback(decisions, loaded_indexes, vacancies, reason)
-            else:
-                for local_index, llm_decision in mapped.items():
-                    global_index = loaded_indexes[local_index]
-                    decisions[global_index] = HhVacancyRelevance(
-                        vacancy=batch[local_index],
-                        relevant=llm_decision.relevant,
-                        reason=llm_decision.reason,
-                        method="llm",
+            pending_batches = [(batch, loaded_indexes)]
+            while pending_batches:
+                current_batch, current_indexes = pending_batches.pop()
+                try:
+                    raw_result = await self._llm_analyzer.analyze(
+                        query=query, vacancies=current_batch
                     )
-
+                    result = HhVacancyLlmBatchResult.model_validate(raw_result)
+                    mapped = _map_batch_decisions(result.decisions, len(current_batch))
+                except TimeoutError:
+                    if len(current_batch) > 1:
+                        middle = len(current_batch) // 2
+                        pending_batches.append((current_batch[middle:], current_indexes[middle:]))
+                        pending_batches.append((current_batch[:middle], current_indexes[:middle]))
+                        continue
+                    fallback(current_indexes, "LLM-анализ не выполнен: TimeoutError")
+                except Exception as exc:  # noqa: BLE001
+                    fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
+                else:
+                    for local_index, llm_decision in mapped.items():
+                        global_index = current_indexes[local_index]
+                        decision = llm_decision.model_dump(exclude={"index"})
+                        decision["method"] = "llm"
+                        decisions[global_index] = HhVacancyRelevance(
+                            vacancy=current_batch[local_index], **decision
+                        )
         return [decision for decision in decisions if decision is not None]
 
     async def _load_description(self, vacancy: HhVacancy) -> HhVacancy:

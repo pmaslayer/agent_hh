@@ -114,6 +114,39 @@ async def test_default_batch_size_is_five_and_keeps_order_around_scripted_decisi
 
 
 @pytest.mark.asyncio
+async def test_timeout_splits_batch_before_fallback() -> None:
+    class TimeoutOnFullBatchAnalyzer:
+        def __init__(self) -> None:
+            self.calls: list[int] = []
+
+        async def analyze(
+            self, *, query: str, vacancies: list[HhVacancy]
+        ) -> HhVacancyLlmBatchResult:
+            del query
+            self.calls.append(len(vacancies))
+            if len(vacancies) == 5:
+                raise TimeoutError
+            return HhVacancyLlmBatchResult(
+                decisions=[
+                    HhVacancyLlmDecision(index=index, relevant=True, reason="LLM")
+                    for index in range(len(vacancies))
+                ]
+            )
+
+    analyzer = TimeoutOnFullBatchAnalyzer()
+    vacancies = [vacancy("Python Engineer", number) for number in range(1, 6)]
+
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="Python backend developer",
+        vacancies=vacancies,
+    )
+
+    assert analyzer.calls == [5, 2, 3]
+    assert len(result) == 5
+    assert all(item.relevant and item.method == "llm" for item in result)
+
+
+@pytest.mark.asyncio
 async def test_incomplete_llm_result_becomes_fallback_irrelevant() -> None:
     class IncompleteAnalyzer:
         async def analyze(
