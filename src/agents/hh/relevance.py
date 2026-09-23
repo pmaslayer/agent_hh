@@ -3,10 +3,10 @@ from __future__ import annotations
 import asyncio
 import re
 from collections.abc import Awaitable, Callable, Sequence
-from typing import Literal, Protocol
+from typing import Literal, NamedTuple, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from pydantic_ai import Agent, ModelSettings
+from pydantic_ai import Agent, ModelSettings, UnexpectedModelBehavior
 
 from src.agents.hh.models import HhVacancy
 from src.agents.llm import build_openrouter_model
@@ -114,6 +114,8 @@ _ROLE_MATCHES: dict[str, set[str]] = {
     "data_scientist": {"data_scientist"},
 }
 
+_SR = "qa devops sre dba sysadmin security manager sales hr marketing designer teacher"
+
 _IGNORED_QUERY_WORDS = {
     "a",
     "and",
@@ -195,11 +197,15 @@ RELEVANCE_INSTRUCTIONS = """
 Для каждой вакансии верни одно решение в поле decisions.
 Индекс должен точно совпадать с индексом в текущем списке, начиная с нуля.
 Не используй компанию, зарплату, локацию или URL как отдельные поля: их нет в задаче.
-Считай вакансию релевантной, если её название и очищенный текст соответствуют
-смыслу исходного запроса.
+Считай вакансию релевантной, если название и текст соответствуют смыслу исходного запроса.
+Для AI/ML/LLM/RAG/автоматизации учитывай смежные роли, если AI или автоматизация существенны.
+Релевантны бизнес-аналитика с AI-автоматизациями и прототипами, маркетинг технического
+AI-продукта и Python/backend-интеграции; не требуй слова «инженер» при технических обязанностях.
+Общий маркетинг, продажи, ассистентские и административные роли со случайным AI считай
+нерелевантными.
+Для обычных запросов сохраняй строгую проверку роли и технологии.
 Если есть явный конфликт роли или технологии, считай вакансию нерелевантной.
-Причина должна быть короткой и написанной по-русски.
-Не добавляй свободный текст вне структурированного ответа.
+Пиши короткую причину по-русски и не добавляй свободный текст вне структурированного ответа.
 """.strip()
 
 
@@ -317,13 +323,13 @@ class HhHybridVacancyRelevanceClassifier:
                     )
                     result = HhVacancyLlmBatchResult.model_validate(raw_result)
                     mapped = _map_batch_decisions(result.decisions, len(current_batch))
-                except TimeoutError:
+                except (TimeoutError, UnexpectedModelBehavior) as exc:
                     if len(current_batch) > 1:
                         middle = len(current_batch) // 2
                         pending_batches.append((current_batch[middle:], current_indexes[middle:]))
                         pending_batches.append((current_batch[:middle], current_indexes[:middle]))
                         continue
-                    fallback(current_indexes, "LLM-анализ не выполнен: TimeoutError")
+                    fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
                 except Exception as exc:  # noqa: BLE001
                     fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
                 else:
@@ -390,14 +396,15 @@ def _map_batch_decisions(
 def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
     query_profile = _build_profile(query)
     title_profile = _build_profile(title)
+    ai_context = _is_ai_context_query(query)
 
-    if _has_incompatible_role(query_profile.roles, title_profile.roles):
+    if not ai_context and _has_incompatible_role(query_profile.roles, title_profile.roles):
         return {
             "relevant": False,
             "reason": "В названии указана несовместимая роль.",
             "method": "script",
         }
-    if query_profile.technologies and title_profile.technologies:
+    if not ai_context and query_profile.technologies and title_profile.technologies:
         if not query_profile.technologies.intersection(title_profile.technologies):
             return {
                 "relevant": False,
@@ -405,9 +412,14 @@ def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
                 "method": "script",
             }
 
+    if ai_context and not title_profile.roles.intersection(_ROLE_MATCHES):
+        return None
+
     missing_technologies = query_profile.technologies - title_profile.technologies
     missing_roles = {
-        role for role in query_profile.roles if not _role_is_present(role, title_profile.roles)
+        role
+        for role in query_profile.roles
+        if not title_profile.roles.intersection(_ROLE_MATCHES.get(role, {role}))
     }
     missing_terms = query_profile.terms - title_profile.terms
     if not missing_technologies and not missing_roles and not missing_terms:
@@ -419,11 +431,10 @@ def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
     return None
 
 
-class _Profile:
-    def __init__(self, *, technologies: set[str], roles: set[str], terms: set[str]) -> None:
-        self.technologies = technologies
-        self.roles = roles
-        self.terms = terms
+class _Profile(NamedTuple):
+    technologies: set[str]
+    roles: set[str]
+    terms: set[str]
 
 
 def _build_profile(value: str) -> _Profile:
@@ -465,36 +476,25 @@ def _normalize_text(value: str) -> str:
     return _TEXT_RE.sub(" ", normalized).strip()
 
 
+def _is_ai_context_query(value: str) -> bool:
+    normalized = _normalize_text(value)
+    technologies, _ = _find_aliases(normalized, _TECHNOLOGY_ALIASES)
+    return (
+        bool(technologies.intersection({"ai", "ml", "llm", "rag"}))
+        or re.search(r"(?<![\w])(?:automat|автоматиз)\w*(?![\w])", normalized) is not None
+    )
+
+
 def _has_incompatible_role(query_roles: set[str], title_roles: set[str]) -> bool:
     if not query_roles or not title_roles:
         return False
-    special_roles = {
-        "qa",
-        "devops",
-        "sre",
-        "dba",
-        "sysadmin",
-        "security",
-        "analyst",
-        "data_scientist",
-        "manager",
-        "sales",
-        "hr",
-        "marketing",
-        "designer",
-        "teacher",
-    }
-    for title_role in title_roles.intersection(special_roles):
+    for title_role in title_roles.intersection(_SR.split()):
         if title_role not in query_roles:
             return True
     for query_role in query_roles:
         compatible = _ROLE_COMPATIBILITY.get(query_role, {query_role})
         if title_roles.intersection(compatible):
             continue
-        if title_roles.intersection(special_roles):
+        if title_roles.intersection(_SR.split()):
             return True
     return False
-
-
-def _role_is_present(query_role: str, title_roles: set[str]) -> bool:
-    return bool(title_roles.intersection(_ROLE_MATCHES.get(query_role, {query_role})))

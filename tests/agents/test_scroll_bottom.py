@@ -50,7 +50,7 @@ async def test_bottom_timeout() -> None:
 
 
 @pytest.mark.parametrize("click_next", [True, False])
-async def test_blocked_scroll_preserves_vacancies_and_prevents_transition(click_next: bool) -> None:
+async def test_blocked_scroll_uses_found_next_url(click_next: bool) -> None:
     class BlockedPage(PaginatedPage):
         async def wheel(self, x: float, y: float) -> None:
             pass
@@ -65,10 +65,11 @@ async def test_blocked_scroll_preserves_vacancies_and_prevents_transition(click_
         collection_policy=HhCollectionPolicy(use_ui_search=False, click_next_page=click_next),
     )
     result = await workflow.run_on_page_detailed(page, HhSearchRequest(query="Python", limit=100))
-    assert len(result.vacancies) == 1
-    assert "Конец страницы не подтверждён" in result.stop_reason
-    assert len(page.goto_calls) == 1
-    assert page.next_click_calls == page.next_url_calls == 0
+    assert len(result.vacancies) == 2
+    assert "без подтверждения конца прокрутки" in result.text
+    assert len(page.goto_calls) == 2
+    assert page.next_click_calls == 0
+    assert page.next_url_calls == 2
 
 
 @pytest.mark.parametrize("enabled", [True, False])

@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
 from src.agents.hh.models import HhCollectionPolicy
+from src.browser.human_behavior import HumanBehavior
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakeLocator, FakePage
 
@@ -232,6 +233,112 @@ async def test_hh_workflow_collects_100_vacancies_from_two_pages() -> None:
     assert "Vacancy 100" in report
     assert len(page.goto_calls) == 2
     assert page.scroll_calls == 2
+
+
+async def test_hh_workflow_collects_150_vacancies_when_second_page_bottom_is_unconfirmed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = PaginatedPage(
+        pages=[
+            [_vacancy(index) for index in range(1, 51)],
+            [_vacancy(index) for index in range(51, 101)],
+            [_vacancy(index) for index in range(101, 151)],
+        ],
+        next_urls=[
+            "https://hh.ru/search/vacancy?page=1",
+            "https://hh.ru/search/vacancy?page=2",
+            None,
+        ],
+    )
+    scroll_results = iter([True, False, True])
+
+    async def scroll_to_bottom(self: HumanBehavior, page: Any, timeout_ms: int) -> bool:
+        return next(scroll_results)
+
+    monkeypatch.setattr(HumanBehavior, "scroll_to_bottom", scroll_to_bottom)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=150,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(
+            use_ui_search=False,
+            click_next_page=False,
+            delay_min_ms=0,
+            delay_max_ms=0,
+            results_first_scroll_delay_min_ms=0,
+            results_first_scroll_delay_max_ms=0,
+        ),
+    )
+
+    result = await workflow.run_on_page_detailed(page, HhSearchRequest(query="python", limit=150))
+
+    assert len(result.vacancies) == 150
+    assert "Vacancy 150" in result.text
+    assert len(page.goto_calls) == 3
+    assert any("без подтверждения конца прокрутки" in warning for warning in result.warnings)
+
+
+async def test_hh_workflow_stops_with_reason_when_bottom_is_unconfirmed_and_next_page_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = PaginatedPage(
+        pages=[[_vacancy(index) for index in range(1, 51)]],
+        next_urls=[None],
+    )
+
+    async def scroll_to_bottom(self: HumanBehavior, page: Any, timeout_ms: int) -> bool:
+        return False
+
+    monkeypatch.setattr(HumanBehavior, "scroll_to_bottom", scroll_to_bottom)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=100,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(use_ui_search=False, click_next_page=False),
+    )
+
+    result = await workflow.run_on_page_detailed(page, HhSearchRequest(query="python", limit=100))
+
+    assert len(result.vacancies) == 50
+    assert result.stop_reason is not None
+    assert "Конец страницы не подтверждён" in result.stop_reason
+    assert "Причина остановки: Конец страницы не подтверждён" in result.text
+    assert len(page.goto_calls) == 1
+
+
+async def test_hh_workflow_does_not_repeat_scroll_check_before_found_next_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = PaginatedPage(
+        pages=[[_vacancy(1)], [_vacancy(2)]],
+        next_urls=["https://hh.ru/search/vacancy?page=1", None],
+    )
+    scroll_results = iter([False, True])
+    scroll_call_count = 0
+
+    async def scroll_to_bottom(self: HumanBehavior, page: Any, timeout_ms: int) -> bool:
+        nonlocal scroll_call_count
+        scroll_call_count += 1
+        return next(scroll_results)
+
+    monkeypatch.setattr(HumanBehavior, "scroll_to_bottom", scroll_to_bottom)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=10,
+        browser_runner=FakeHhBrowserRunner(page),
+        collection_policy=HhCollectionPolicy(
+            use_ui_search=False,
+            click_next_page=False,
+            delay_min_ms=0,
+            delay_max_ms=0,
+            results_first_scroll_delay_min_ms=0,
+            results_first_scroll_delay_max_ms=0,
+        ),
+    )
+
+    result = await workflow.run_on_page_detailed(page, HhSearchRequest(query="python", limit=10))
+
+    assert len(result.vacancies) == 2
+    assert len(page.goto_calls) == 2
+    assert scroll_call_count == 2
+    assert any("без подтверждения конца прокрутки" in warning for warning in result.warnings)
 
 
 @pytest.mark.asyncio

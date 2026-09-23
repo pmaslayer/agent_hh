@@ -221,6 +221,7 @@ class HhSearchWorkflow:
                 page, self._browser_runner.hh_timeout_ms
             )
             logger.info("HH: конец страницы подтверждён=%s, url=%s", bottom_confirmed, page.url)
+            current_page_url = str(getattr(page, "url", ""))
             page_vacancies = await self._extract_page_vacancies(page, warnings, limit, debug_run)
             previous_count = len(vacancies)
             vacancies = deduplicate_by_url(
@@ -233,6 +234,15 @@ class HhSearchWorkflow:
                     stop_reason = "\u0414\u043e\u0441\u0442\u0438\u0433\u043d\u0443\u0442 \u0437\u0430\u043f\u0440\u043e\u0448\u0435\u043d\u043d\u044b\u0439 \u043b\u0438\u043c\u0438\u0442 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439."
                     break
             if not bottom_confirmed:
+                next_url = await get_next_results_page_url(page)
+                if next_url:
+                    warning = (
+                        "Переход на следующую страницу выполнен без подтверждения конца "
+                        f"прокрутки (текущая страница: {current_page_url or 'неизвестна'})."
+                    )
+                    if warning not in warnings:
+                        warnings.append(warning)
+                    continue
                 stop_reason = (
                     "Конец страницы не подтверждён: три попытки без продвижения "
                     "или истёк таймаут прокрутки. Полученные вакансии сохранены."
@@ -254,12 +264,6 @@ class HhSearchWorkflow:
             next_url = await get_next_results_page_url(page)
             if not next_url:
                 stop_reason = "\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0430\u044f \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430."
-                break
-
-            if not await HumanBehavior(self._collection_policy).scroll_to_bottom(
-                page, self._browser_runner.hh_timeout_ms
-            ):
-                stop_reason = "Конец страницы не подтверждён перед переходом по URL."
                 break
 
         report = render_report(vacancies, warnings, stop_reason=stop_reason)

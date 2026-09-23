@@ -1,8 +1,0 @@
-started_at: 2026-09-22T20:07:40
-query: python
-area: 
-only_remote: None
-experience: 
-published_period: all_time
-limit: 150
-start_url: https://hh.ru/search/vacancy?text=python&order_by=publication_time

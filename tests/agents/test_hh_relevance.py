@@ -6,6 +6,7 @@ from src.agents.hh.relevance import (
     HhHybridVacancyRelevanceClassifier,
     HhVacancyLlmBatchResult,
     HhVacancyLlmDecision,
+    _is_ai_context_query,
     build_relevance_prompt,
 )
 
@@ -33,6 +34,93 @@ async def test_script_marks_explicit_incompatible_title() -> None:
     )
 
     assert result[0].relevant is False
+    assert result[0].method == "script"
+
+
+class FixedBatchAnalyzer:
+    def __init__(self, *, relevant: bool) -> None:
+        self.relevant = relevant
+        self.calls: list[tuple[str, list[str], list[str | None]]] = []
+
+    async def analyze(self, *, query: str, vacancies: list[HhVacancy]) -> HhVacancyLlmBatchResult:
+        self.calls.append(
+            (query, [item.title for item in vacancies], [item.description for item in vacancies])
+        )
+        return HhVacancyLlmBatchResult(
+            decisions=[
+                HhVacancyLlmDecision(
+                    index=index, relevant=self.relevant, reason="решение тестового анализатора"
+                )
+                for index in range(len(vacancies))
+            ]
+        )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("title", "description"),
+    [
+        (
+            "Программист разработчик (Python)",
+            "Разработка backend-сервисов, интеграции LLM и RAG-моделей в AI-продукт.",
+        ),
+        (
+            "Бизнес-аналитик по автоматизации и AI",
+            "Поиск процессов для автоматизации, создание AI-прототипов и интеграций.",
+        ),
+        (
+            "Маркетолог B2B (AI-продукт)",
+            "Продвижение технического AI-продукта с голосовыми моделями и RAG.",
+        ),
+    ],
+)
+async def test_ai_query_sends_adjacent_ai_roles_to_llm(
+    title: str,
+    description: str,
+) -> None:
+    analyzer = FixedBatchAnalyzer(relevant=True)
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="AI инженер",
+        vacancies=[vacancy(title, 1).model_copy(update={"description": description})],
+    )
+
+    assert result[0].relevant is True
+    assert result[0].method == "llm"
+    assert analyzer.calls == [("AI инженер", [title], [description])]
+
+
+@pytest.mark.asyncio
+async def test_ai_query_keeps_accidental_ai_mention_irrelevant() -> None:
+    analyzer = FixedBatchAnalyzer(relevant=False)
+    description = "В работе иногда используется ChatGPT как пользовательский инструмент."
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="AI инженер",
+        vacancies=[
+            vacancy("Ассистент руководителя", 1).model_copy(update={"description": description})
+        ],
+    )
+
+    assert result[0].relevant is False
+    assert result[0].method == "llm"
+    assert analyzer.calls == [("AI инженер", ["Ассистент руководителя"], [description])]
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["автоматизацией", "автоматизация бизнес-процессов"],
+)
+def test_automation_queries_are_ai_context(query: str) -> None:
+    assert _is_ai_context_query(query) is True
+
+
+@pytest.mark.asyncio
+async def test_mixed_developer_and_analyst_title_is_not_rejected() -> None:
+    result = await HhHybridVacancyRelevanceClassifier().classify(
+        query="Python developer",
+        vacancies=[vacancy("Python Developer / Data Analyst / Master Data Specialist", 1)],
+    )
+
+    assert result[0].relevant is True
     assert result[0].method == "script"
 
 
@@ -147,6 +235,38 @@ async def test_timeout_splits_batch_before_fallback() -> None:
 
 
 @pytest.mark.asyncio
+async def test_unexpected_model_behavior_splits_batch_before_fallback() -> None:
+    class UnexpectedOnBatchAnalyzer:
+        def __init__(self) -> None:
+            self.calls: list[int] = []
+
+        async def analyze(
+            self, *, query: str, vacancies: list[HhVacancy]
+        ) -> HhVacancyLlmBatchResult:
+            del query
+            self.calls.append(len(vacancies))
+            if len(vacancies) > 1:
+                from pydantic_ai.exceptions import UnexpectedModelBehavior
+
+                raise UnexpectedModelBehavior("пакетный ответ модели некорректен")
+            return HhVacancyLlmBatchResult(
+                decisions=[HhVacancyLlmDecision(index=0, relevant=True, reason="LLM")]
+            )
+
+    analyzer = UnexpectedOnBatchAnalyzer()
+    vacancies = [vacancy("Python Developer", number) for number in range(1, 4)]
+
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="AI инженер",
+        vacancies=vacancies,
+    )
+
+    assert analyzer.calls == [3, 1, 2, 1, 1]
+    assert [item.relevant for item in result] == [True, True, True]
+    assert all(item.method == "llm" for item in result)
+
+
+@pytest.mark.asyncio
 async def test_incomplete_llm_result_becomes_fallback_irrelevant() -> None:
     class IncompleteAnalyzer:
         async def analyze(
@@ -212,6 +332,51 @@ async def test_description_loader_runs_only_for_ambiguous_vacancies() -> None:
     assert result[0].method == "script"
     assert result[1].method == "llm"
     assert result[1].vacancy.description == "Описание"
+
+
+@pytest.mark.asyncio
+async def test_data_analyst_titles_are_sent_to_llm_with_descriptions() -> None:
+    class AlwaysRelevantAnalyzer:
+        def __init__(self) -> None:
+            self.descriptions: list[str | None] = []
+
+        async def analyze(
+            self, *, query: str, vacancies: list[HhVacancy]
+        ) -> HhVacancyLlmBatchResult:
+            del query
+            self.descriptions = [item.description for item in vacancies]
+            return HhVacancyLlmBatchResult(
+                decisions=[
+                    HhVacancyLlmDecision(
+                        index=index,
+                        relevant=True,
+                        reason="Python используется в работе",
+                    )
+                    for index in range(len(vacancies))
+                ]
+            )
+
+    analyzer = AlwaysRelevantAnalyzer()
+
+    async def load_description(vacancy: HhVacancy) -> HhVacancy:
+        return vacancy.model_copy(
+            update={"description": "Использование Python и нейросетей для анализа данных."}
+        )
+
+    result = await HhHybridVacancyRelevanceClassifier(
+        analyzer,
+        description_loader=load_description,
+    ).classify(
+        query="Python developer",
+        vacancies=[vacancy("Аналитик данных Junior", 1), vacancy("Аналитик данных Junior", 2)],
+    )
+
+    assert [item.relevant for item in result] == [True, True]
+    assert all(item.method == "llm" for item in result)
+    assert analyzer.descriptions == [
+        "Использование Python и нейросетей для анализа данных.",
+        "Использование Python и нейросетей для анализа данных.",
+    ]
 
 
 @pytest.mark.asyncio
