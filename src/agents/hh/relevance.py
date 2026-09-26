@@ -1,22 +1,33 @@
 from __future__ import annotations
 
-import asyncio
 import re
 from collections.abc import Awaitable, Callable, Sequence
-from typing import Literal, NamedTuple, Protocol
+from typing import Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from pydantic_ai import Agent, ModelSettings, UnexpectedModelBehavior
+from pydantic_ai import UnexpectedModelBehavior
 
 from src.agents.hh.models import HhVacancy
-from src.agents.llm import build_openrouter_model
-from src.config import Settings
+from src.agents.hh.relevance_llm import (
+    HhVacancyBatchAnalyzer,
+    HhVacancyLlmBatchResult,
+    HhVacancyLlmDecision,
+    HhVacancyTitleBatchAnalyzer,
+    HhVacancyTitleLlmBatchResult,
+    HhVacancyTitleLlmDecision,  # noqa: F401
+    LlmHhVacancyBatchAnalyzer,  # noqa: F401
+    build_hh_vacancy_batch_analyzer,  # noqa: F401
+    build_hh_vacancy_title_batch_analyzer,  # noqa: F401
+    build_relevance_prompt,  # noqa: F401
+    build_title_relevance_prompt,  # noqa: F401
+)
 
 DecisionMethod = Literal["script", "llm", "fallback"]
 
 _TOKEN_RE = re.compile(r"[\w+#.]+", re.UNICODE)
 _TEXT_RE = re.compile(r"[^\w+#.]+", re.UNICODE)
 _DEFAULT_BATCH_SIZE = 5
+_DEFAULT_TITLE_BATCH_SIZE = 10
 
 _TECHNOLOGY_ALIASES: dict[str, tuple[str, ...]] = {
     "python": ("python", "python3", "пайтон"),
@@ -158,122 +169,31 @@ class HhVacancyRelevance(HhVacancyRelevanceDecision):
     vacancy: HhVacancy
 
 
-class HhVacancyLlmDecision(BaseModel):
-    """Одно решение LLM. Индекс относится к текущему пакету и начинается с нуля."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    index: int = Field(ge=0)
-    relevant: bool
-    reason: str = Field(min_length=1)
-
-    @field_validator("reason")
-    @classmethod
-    def normalize_reason(cls, value: str) -> str:
-        return " ".join(value.split())
-
-
-class HhVacancyLlmBatchResult(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    decisions: list[HhVacancyLlmDecision] = Field(default_factory=list)
-
-
-class HhVacancyBatchAnalyzer(Protocol):
-    async def analyze(
-        self,
-        *,
-        query: str,
-        vacancies: Sequence[HhVacancy],
-    ) -> HhVacancyLlmBatchResult: ...
-
-
 HhVacancyDescriptionLoaderCallback = Callable[[HhVacancy], Awaitable[HhVacancy | str]]
 
 
-RELEVANCE_INSTRUCTIONS = """
-Ты фильтруешь вакансии по исходному запросу пользователя, названию вакансии
-и очищенному тексту вакансии.
-Для каждой вакансии верни одно решение в поле decisions.
-Индекс должен точно совпадать с индексом в текущем списке, начиная с нуля.
-Не используй компанию, зарплату, локацию или URL как отдельные поля: их нет в задаче.
-Считай вакансию релевантной, если название и текст соответствуют смыслу исходного запроса.
-Для AI/ML/LLM/RAG/автоматизации учитывай смежные роли, если AI или автоматизация существенны.
-Релевантны бизнес-аналитика с AI-автоматизациями и прототипами, маркетинг технического
-AI-продукта и Python/backend-интеграции; не требуй слова «инженер» при технических обязанностях.
-Общий маркетинг, продажи, ассистентские и административные роли со случайным AI считай
-нерелевантными.
-Для обычных запросов сохраняй строгую проверку роли и технологии.
-Если есть явный конфликт роли или технологии, считай вакансию нерелевантной.
-Пиши короткую причину по-русски и не добавляй свободный текст вне структурированного ответа.
-""".strip()
-
-
-class LlmHhVacancyBatchAnalyzer:
-    def __init__(self, settings: Settings) -> None:
-        self._agent = Agent[None, HhVacancyLlmBatchResult](
-            build_openrouter_model(settings),
-            output_type=HhVacancyLlmBatchResult,
-            instructions=RELEVANCE_INSTRUCTIONS,
-            model_settings=ModelSettings(
-                temperature=0,
-                max_tokens=settings.agent_max_output_tokens,
-            ),
-        )
-        self._timeout_seconds = settings.agent_request_timeout_seconds
-
-    async def analyze(
-        self,
-        *,
-        query: str,
-        vacancies: Sequence[HhVacancy],
-    ) -> HhVacancyLlmBatchResult:
-        prompt = build_relevance_prompt(query=query, vacancies=vacancies)
-        result = await asyncio.wait_for(
-            self._agent.run(prompt),
-            timeout=self._timeout_seconds,
-        )
-        output = result.output
-        if isinstance(output, HhVacancyLlmBatchResult):
-            return output
-        return HhVacancyLlmBatchResult.model_validate(output)
-
-
-def build_relevance_prompt(*, query: str, vacancies: Sequence[HhVacancy]) -> str:
-    records = "\n\n".join(
-        "\n".join(
-            (
-                f"[{index}]",
-                f"Название: {vacancy.title}",
-                f"Описание: {vacancy.description or 'не загружено'}",
-            )
-        )
-        for index, vacancy in enumerate(vacancies)
-    )
-    return (
-        f"Исходный запрос пользователя:\n{query.strip()}"
-        f"\n\nВакансии (индекс, название и очищенное описание):\n{records}"
-    )
-
-
-def build_hh_vacancy_batch_analyzer(settings: Settings) -> HhVacancyBatchAnalyzer:
-    return LlmHhVacancyBatchAnalyzer(settings)
-
-
 class HhHybridVacancyRelevanceClassifier:
-    """Сначала применяет прозрачные правила, затем пакетный LLM-анализ."""
+    """Сначала применяет правила, затем название и при необходимости описание."""
 
     def __init__(
         self,
         llm_analyzer: HhVacancyBatchAnalyzer | None = None,
         *,
+        title_analyzer: HhVacancyTitleBatchAnalyzer | None = None,
+        description_analyzer: HhVacancyBatchAnalyzer | None = None,
         batch_size: int = _DEFAULT_BATCH_SIZE,
+        title_batch_size: int = _DEFAULT_TITLE_BATCH_SIZE,
+        description_batch_size: int | None = None,
         description_loader: HhVacancyDescriptionLoaderCallback | None = None,
     ) -> None:
-        if batch_size < 1:
-            raise ValueError("batch_size должен быть положительным")
-        self._llm_analyzer = llm_analyzer
-        self._batch_size = batch_size
+        if llm_analyzer is not None and description_analyzer is not None:
+            raise ValueError("укажите только один анализатор описаний")
+        self._description_analyzer = description_analyzer or llm_analyzer
+        self._title_analyzer = title_analyzer
+        self._batch_size = batch_size if description_batch_size is None else description_batch_size
+        if self._batch_size < 1 or title_batch_size < 1:
+            raise ValueError("размер пачки должен быть положительным")
+        self._title_batch_size = title_batch_size
         self._description_loader = description_loader
 
     async def classify(
@@ -290,35 +210,102 @@ class HhHybridVacancyRelevanceClassifier:
                 pending_indexes.append(index)
             else:
                 decisions[index] = HhVacancyRelevance(vacancy=vacancy, **scripted)
-        for offset in range(0, len(pending_indexes), self._batch_size):
-            batch_indexes = pending_indexes[offset : offset + self._batch_size]
+        if self._title_analyzer is None:
+            description_indexes = pending_indexes
+        else:
+            description_indexes = await self._classify_titles(
+                query=query,
+                pending_indexes=pending_indexes,
+                vacancies=vacancies,
+                decisions=decisions,
+            )
+        await self._classify_descriptions(
+            query=query,
+            indexes=description_indexes,
+            vacancies=vacancies,
+            decisions=decisions,
+        )
+        return [decision for decision in decisions if decision is not None]
 
-            def fallback(indexes: Sequence[int], reason: str) -> None:
-                self._set_fallback(decisions, indexes, vacancies, reason)
+    async def _classify_titles(
+        self,
+        *,
+        query: str,
+        pending_indexes: Sequence[int],
+        vacancies: Sequence[HhVacancy],
+        decisions: list[HhVacancyRelevance | None],
+    ) -> list[int]:
+        description_indexes: list[int] = []
+        pending_batches = [
+            list(pending_indexes[offset : offset + self._title_batch_size])
+            for offset in range(0, len(pending_indexes), self._title_batch_size)
+        ][::-1]
+        while pending_batches:
+            current_indexes = pending_batches.pop()
+            current_vacancies = [vacancies[index] for index in current_indexes]
+            try:
+                raw_result = await self._title_analyzer.analyze(
+                    query=query, vacancies=current_vacancies
+                )
+                result = HhVacancyTitleLlmBatchResult.model_validate(raw_result)
+                mapped = _map_indexed_decisions(
+                    result.decisions, len(current_vacancies), context=" по названиям"
+                )
+            except (TimeoutError, UnexpectedModelBehavior):
+                if len(current_indexes) > 1:
+                    middle = len(current_indexes) // 2
+                    pending_batches.extend((current_indexes[middle:], current_indexes[:middle]))
+                else:
+                    description_indexes.extend(current_indexes)
+            except Exception:  # noqa: BLE001
+                description_indexes.extend(current_indexes)
+            else:
+                for local_index, title_decision in mapped.items():
+                    global_index = current_indexes[local_index]
+                    if title_decision.status == "uncertain":
+                        description_indexes.append(global_index)
+                        continue
+                    decisions[global_index] = HhVacancyRelevance(
+                        vacancy=vacancies[global_index],
+                        relevant=title_decision.status == "relevant",
+                        reason=title_decision.reason,
+                        method="llm",
+                    )
+        return sorted(description_indexes)
 
-            if self._llm_analyzer is None:
+    async def _classify_descriptions(
+        self,
+        *,
+        query: str,
+        indexes: Sequence[int],
+        vacancies: Sequence[HhVacancy],
+        decisions: list[HhVacancyRelevance | None],
+    ) -> None:
+        for offset in range(0, len(indexes), self._batch_size):
+            batch_indexes = list(indexes[offset : offset + self._batch_size])
+
+            def fallback(fallback_indexes: Sequence[int], reason: str) -> None:
+                self._set_fallback(decisions, fallback_indexes, vacancies, reason)
+
+            if self._description_analyzer is None:
                 fallback(batch_indexes, "LLM-анализатор не настроен")
                 continue
             loaded_indexes: list[int] = []
             batch: list[HhVacancy] = []
             for global_index in batch_indexes:
-                vacancy = vacancies[global_index]
                 try:
-                    loaded_vacancy = await self._load_description(vacancy)
+                    loaded_vacancy = await self._load_description(vacancies[global_index])
                 except Exception as exc:  # noqa: BLE001
                     detail = str(exc).strip() or type(exc).__name__
                     fallback([global_index], f"Не удалось загрузить описание вакансии: {detail}")
                 else:
                     loaded_indexes.append(global_index)
                     batch.append(loaded_vacancy)
-
-            if not batch:
-                continue
-            pending_batches = [(batch, loaded_indexes)]
+            pending_batches = [(batch, loaded_indexes)] if batch else []
             while pending_batches:
                 current_batch, current_indexes = pending_batches.pop()
                 try:
-                    raw_result = await self._llm_analyzer.analyze(
+                    raw_result = await self._description_analyzer.analyze(
                         query=query, vacancies=current_batch
                     )
                     result = HhVacancyLlmBatchResult.model_validate(raw_result)
@@ -326,21 +313,25 @@ class HhHybridVacancyRelevanceClassifier:
                 except (TimeoutError, UnexpectedModelBehavior) as exc:
                     if len(current_batch) > 1:
                         middle = len(current_batch) // 2
-                        pending_batches.append((current_batch[middle:], current_indexes[middle:]))
-                        pending_batches.append((current_batch[:middle], current_indexes[:middle]))
-                        continue
-                    fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
+                        pending_batches.extend(
+                            (
+                                (current_batch[middle:], current_indexes[middle:]),
+                                (current_batch[:middle], current_indexes[:middle]),
+                            )
+                        )
+                    else:
+                        fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
                 except Exception as exc:  # noqa: BLE001
                     fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
                 else:
                     for local_index, llm_decision in mapped.items():
                         global_index = current_indexes[local_index]
-                        decision = llm_decision.model_dump(exclude={"index"})
-                        decision["method"] = "llm"
                         decisions[global_index] = HhVacancyRelevance(
-                            vacancy=current_batch[local_index], **decision
+                            vacancy=current_batch[local_index],
+                            relevant=llm_decision.relevant,
+                            reason=llm_decision.reason,
+                            method="llm",
                         )
-        return [decision for decision in decisions if decision is not None]
 
     async def _load_description(self, vacancy: HhVacancy) -> HhVacancy:
         if self._description_loader is None:
@@ -381,13 +372,22 @@ def _map_batch_decisions(
     decisions: Sequence[HhVacancyLlmDecision],
     batch_length: int,
 ) -> dict[int, HhVacancyLlmDecision]:
+    return _map_indexed_decisions(decisions, batch_length)
+
+
+def _map_indexed_decisions[T](
+    decisions: Sequence[T],
+    batch_length: int,
+    *,
+    context: str = "",
+) -> dict[int, T]:
     if len(decisions) != batch_length:
-        raise ValueError("LLM вернула неполный пакет решений")
+        raise ValueError(f"LLM вернула неполный пакет решений{context}")
     indexes = [decision.index for decision in decisions]
     zero_based = set(indexes) == set(range(batch_length))
     one_based = set(indexes) == set(range(1, batch_length + 1))
     if not zero_based and not one_based:
-        raise ValueError("LLM вернула некорректные индексы вакансий")
+        raise ValueError(f"LLM вернула некорректные индексы вакансий{context}")
     if one_based:
         return {decision.index - 1: decision for decision in decisions}
     return {decision.index: decision for decision in decisions}

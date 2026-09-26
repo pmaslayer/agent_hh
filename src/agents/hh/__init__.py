@@ -8,8 +8,17 @@ from src.agents.hh.relevance import (
     HhVacancyRelevance,
     HhVacancyRelevanceClassifier,
     HhVacancyRelevanceDecision,
+)
+from src.agents.hh.relevance_llm import (
+    HhVacancyTitleBatchAnalyzer,
+    HhVacancyTitleDecision,
+    HhVacancyTitleDecisionStatus,
+    HhVacancyTitleLlmBatchResult,
+    HhVacancyTitleLlmDecision,
     LlmHhVacancyBatchAnalyzer,
+    LlmHhVacancyTitleBatchAnalyzer,
     build_hh_vacancy_batch_analyzer,
+    build_hh_vacancy_title_batch_analyzer,
 )
 from src.agents.hh.tool import (
     HhSearchWorkflow,
@@ -29,6 +38,12 @@ __all__ = [
     "HhHybridVacancyRelevanceClassifier",
     "HhVacancyBatchAnalyzer",
     "LlmHhVacancyBatchAnalyzer",
+    "LlmHhVacancyTitleBatchAnalyzer",
+    "HhVacancyTitleBatchAnalyzer",
+    "HhVacancyTitleDecision",
+    "HhVacancyTitleDecisionStatus",
+    "HhVacancyTitleLlmBatchResult",
+    "HhVacancyTitleLlmDecision",
     "HhVacancyLlmBatchResult",
     "HhVacancyLlmDecision",
     "HhVacancyRelevance",
@@ -36,6 +51,7 @@ __all__ = [
     "HhVacancyRelevanceClassifier",
     "build_vacancies_from_rows",
     "build_hh_vacancy_batch_analyzer",
+    "build_hh_vacancy_title_batch_analyzer",
     "respond_hh_vacancies_from_file",
     "search_hh_vacancies",
     "HhVacancyDescriptionError",
