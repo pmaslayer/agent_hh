@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from pydantic_ai import Agent, ModelSettings
+from pydantic_ai import Agent, ModelSettings, NativeOutput
 
 from src.agents.hh.models import HhVacancy
 from src.agents.llm import build_openrouter_model
@@ -122,7 +122,11 @@ class LlmHhVacancyBatchAnalyzer:
     def __init__(self, settings: Settings) -> None:
         self._agent = Agent[None, HhVacancyLlmBatchResult](
             build_openrouter_model(settings),
-            output_type=HhVacancyLlmBatchResult,
+            output_type=NativeOutput(
+                HhVacancyLlmBatchResult,
+                name="hh_vacancy_relevance_batch",
+                strict=True,
+            ),
             instructions=RELEVANCE_INSTRUCTIONS,
             model_settings=ModelSettings(
                 temperature=0,
@@ -151,7 +155,11 @@ class LlmHhVacancyTitleBatchAnalyzer:
     def __init__(self, settings: Settings) -> None:
         self._agent = Agent[None, HhVacancyTitleLlmBatchResult](
             build_openrouter_model(settings),
-            output_type=HhVacancyTitleLlmBatchResult,
+            output_type=NativeOutput(
+                HhVacancyTitleLlmBatchResult,
+                name="hh_vacancy_title_relevance_batch",
+                strict=True,
+            ),
             instructions=TITLE_RELEVANCE_INSTRUCTIONS,
             model_settings=ModelSettings(
                 temperature=0,

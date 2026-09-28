@@ -1,49 +1,31 @@
 {
   "запрос": "найди 100 вакансий Python разработчика",
-  "ответ": "Готово: найдено вакансий: 100. Релевантных: 5, нерелевантных: 95. Прикреплены два Markdown-отчёта: relevant и irrelevant.",
+  "ответ": "Готово: найдено вакансий: 100. Релевантных: 11, нерелевантных: 89. Прикреплены два Markdown-отчёта: relevant и irrelevant.",
   "отчёты": [
-    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.20_21-33_Python_разработчик_relevant.md",
-    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.20_21-33_Python_разработчик_irrelevant.md"
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.28_06-06_Python_разработчик_relevant.md",
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.28_06-06_Python_разработчик_irrelevant.md"
   ],
   "замеры_границы": [
     {
       "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time",
-      "подтверждено": true,
+      "подтверждено": false,
       "координаты": [
         0,
-        26036.80078125,
-        26037
+        8883.2001953125,
+        24688
       ]
     },
     {
-      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time",
-      "подтверждено": true,
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=8624d515-69ff-431d-8e27-baaa88143115&hhtmFrom=vacancy_search_list",
+      "подтверждено": false,
       "координаты": [
         0,
-        26036.80078125,
-        26037
-      ]
-    },
-    {
-      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time",
-      "подтверждено": true,
-      "координаты": [
-        0,
-        26036.80078125,
-        26037
-      ]
-    },
-    {
-      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=0ef424a8-ab32-4597-8268-e64a3ca7d9a6&hhtmFrom=vacancy_search_list",
-      "подтверждено": true,
-      "координаты": [
-        0,
-        24584.80078125,
-        24585
+        10004,
+        24484
       ]
     }
   ],
-  "время_сек": 398.17,
-  "trace_id": "357b58469ee23f284f475c8322be0026",
-  "таймаут_прокрутки_мс": 60000
+  "время_сек": 670.06,
+  "trace_id": "148071658bfeb63e66c6fac5e795cfa3",
+  "таймаут_прокрутки_мс": 150000
 }
