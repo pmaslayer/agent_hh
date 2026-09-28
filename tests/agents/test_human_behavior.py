@@ -11,7 +11,14 @@ from src.browser.human_behavior import HumanBehavior, HumanBehaviorPolicy
 
 @pytest.mark.parametrize(
     "prefix",
-    ["delay", "results_first_scroll_delay", "mid_page_delay", "page_dwell_delay", "typing_delay"],
+    [
+        "delay",
+        "results_first_scroll_delay",
+        "mid_page_delay",
+        "page_dwell_delay",
+        "vacancy_dwell_delay",
+        "typing_delay",
+    ],
 )
 @pytest.mark.parametrize("policy_class", [HumanBehaviorPolicy, HhCollectionPolicy])
 def test_delay_ranges(policy_class: type[HumanBehaviorPolicy], prefix: str) -> None:
@@ -51,14 +58,15 @@ async def test_waits_and_typing(monkeypatch: pytest.MonkeyPatch, enabled: bool) 
     await behavior.wait_like_user(page)
     await behavior.wait_before_first_scroll(page)
     await behavior.maybe_wait_page_dwell(page)
+    await behavior.wait_before_next_vacancy(page)
     await behavior.type_text(locator, "Python")
 
     assert [call.args[0] for call in page.wait_for_timeout.await_args_list] == (
-        [5_000, 2_000, 4_000] if enabled else []
+        [5_000, 2_000, 4_000, 2_000] if enabled else []
     )
     locator.type.assert_awaited_once_with("Python", delay=140)
     assert randint.call_args_list[-1].args == (45, 140)
-    assert randint.call_count == (4 if enabled else 1)
+    assert randint.call_count == (5 if enabled else 1)
 
 
 @pytest.mark.asyncio

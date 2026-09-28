@@ -162,6 +162,11 @@ class Settings(BaseSettings):
         ge=0,
         validation_alias="HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS",
     )
+    hh_results_bottom_timeout_ms: int = Field(
+        default=30_000,
+        ge=1,
+        validation_alias="HH_RESULTS_BOTTOM_TIMEOUT_MS",
+    )
     hh_mid_page_pause_chance: float = Field(
         default=0.45,
         ge=0,
@@ -194,6 +199,16 @@ class Settings(BaseSettings):
         ge=0,
         validation_alias="HH_PAGE_DWELL_DELAY_MAX_MS",
     )
+    hh_vacancy_dwell_delay_min_ms: int = Field(
+        default=1_000,
+        ge=0,
+        validation_alias="HH_VACANCY_DWELL_DELAY_MIN_MS",
+    )
+    hh_vacancy_dwell_delay_max_ms: int = Field(
+        default=2_000,
+        ge=0,
+        validation_alias="HH_VACANCY_DWELL_DELAY_MAX_MS",
+    )
     hh_reverse_scroll_chance: float = Field(
         default=0.18,
         ge=0,
@@ -201,12 +216,12 @@ class Settings(BaseSettings):
         validation_alias="HH_REVERSE_SCROLL_CHANCE",
     )
     hh_scroll_step_min_px: int = Field(
-        default=450,
+        default=600,
         ge=1,
         validation_alias="HH_SCROLL_STEP_MIN_PX",
     )
     hh_scroll_step_max_px: int = Field(
-        default=900,
+        default=1_000,
         ge=1,
         validation_alias="HH_SCROLL_STEP_MAX_PX",
     )
@@ -280,6 +295,17 @@ class Settings(BaseSettings):
             raise ValueError(
                 "HH_PAGE_DWELL_DELAY_MAX_MS must be greater than or equal to "
                 "HH_PAGE_DWELL_DELAY_MIN_MS"
+            )
+        return value
+
+    @field_validator("hh_vacancy_dwell_delay_max_ms")
+    @classmethod
+    def validate_hh_vacancy_dwell_delay_range(cls, value: int, info: ValidationInfo) -> int:
+        delay_min = getattr(info, "data", {}).get("hh_vacancy_dwell_delay_min_ms", 0)
+        if value < delay_min:
+            raise ValueError(
+                "HH_VACANCY_DWELL_DELAY_MAX_MS must be greater than or equal to "
+                "HH_VACANCY_DWELL_DELAY_MIN_MS"
             )
         return value
 

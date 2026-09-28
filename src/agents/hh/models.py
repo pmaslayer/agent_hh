@@ -108,6 +108,7 @@ class HhCollectionPolicy(HumanBehaviorPolicy):
     manual_check_visible_browser: bool = True
     manual_check_timeout_ms: int = Field(default=600_000, ge=1)
     manual_check_poll_ms: int = Field(default=2_000, ge=1)
+    results_bottom_timeout_ms: int = Field(default=30_000, ge=1)
 
 
 class HhDebugField(BaseModel):

@@ -12,6 +12,7 @@ from src.agents.hh.page import (
     requires_manual_login,
 )
 from src.browser import PlaywrightUnavailableError
+from src.browser.human_behavior import HumanBehavior
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
 
@@ -133,6 +134,33 @@ async def test_hh_workflow_parses_vacancies_from_page() -> None:
     assert "area=1" in page.goto_calls[0]
     assert page.goto_calls[0].endswith(":domcontentloaded:23000")
     assert page.scroll_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_hh_workflow_uses_separate_results_bottom_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    page = FakePage()
+    timeouts: list[int] = []
+
+    async def scroll_to_bottom(self: HumanBehavior, page: Any, timeout_ms: int) -> bool:
+        timeouts.append(timeout_ms)
+        return True
+
+    monkeypatch.setattr(HumanBehavior, "scroll_to_bottom", scroll_to_bottom)
+    workflow = HhSearchWorkflow(
+        vacancy_limit=1,
+        browser_runner=FakeHhBrowserRunner(page, timeout_ms=150_000),
+        collection_policy=HhCollectionPolicy(
+            use_ui_search=False,
+            click_next_page=False,
+            results_bottom_timeout_ms=30_000,
+        ),
+    )
+
+    await workflow.run_on_page_detailed(page, HhSearchRequest(query="python", limit=1))
+
+    assert timeouts == [30_000]
 
 
 @pytest.mark.asyncio

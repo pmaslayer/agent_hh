@@ -50,15 +50,18 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_manual_check_poll_ms == 2_000
     assert settings.hh_results_first_scroll_delay_min_ms == 1_000
     assert settings.hh_results_first_scroll_delay_max_ms == 2_000
+    assert settings.hh_results_bottom_timeout_ms == 30_000
     assert settings.hh_mid_page_pause_chance == 0.45
     assert settings.hh_mid_page_delay_min_ms == 1_000
     assert settings.hh_mid_page_delay_max_ms == 2_000
     assert settings.hh_page_dwell_chance == 0.35
     assert settings.hh_page_dwell_delay_min_ms == 2_000
     assert settings.hh_page_dwell_delay_max_ms == 4_000
+    assert settings.hh_vacancy_dwell_delay_min_ms == 1_000
+    assert settings.hh_vacancy_dwell_delay_max_ms == 2_000
     assert settings.hh_reverse_scroll_chance == 0.18
-    assert settings.hh_scroll_step_min_px == 450
-    assert settings.hh_scroll_step_max_px == 900
+    assert settings.hh_scroll_step_min_px == 600
+    assert settings.hh_scroll_step_max_px == 1_000
 
 
 def test_settings_supports_llm_fallback_alias(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -151,12 +154,15 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("HH_MANUAL_CHECK_POLL_MS", "1500")
     monkeypatch.setenv("HH_RESULTS_FIRST_SCROLL_DELAY_MIN_MS", "4000")
     monkeypatch.setenv("HH_RESULTS_FIRST_SCROLL_DELAY_MAX_MS", "6000")
+    monkeypatch.setenv("HH_RESULTS_BOTTOM_TIMEOUT_MS", "45000")
     monkeypatch.setenv("HH_MID_PAGE_PAUSE_CHANCE", "0.5")
     monkeypatch.setenv("HH_MID_PAGE_DELAY_MIN_MS", "3500")
     monkeypatch.setenv("HH_MID_PAGE_DELAY_MAX_MS", "6500")
     monkeypatch.setenv("HH_PAGE_DWELL_CHANCE", "0.25")
     monkeypatch.setenv("HH_PAGE_DWELL_DELAY_MIN_MS", "9000")
     monkeypatch.setenv("HH_PAGE_DWELL_DELAY_MAX_MS", "15000")
+    monkeypatch.setenv("HH_VACANCY_DWELL_DELAY_MIN_MS", "1200")
+    monkeypatch.setenv("HH_VACANCY_DWELL_DELAY_MAX_MS", "2400")
     monkeypatch.setenv("HH_REVERSE_SCROLL_CHANCE", "0.2")
     monkeypatch.setenv("HH_SCROLL_STEP_MIN_PX", "300")
     monkeypatch.setenv("HH_SCROLL_STEP_MAX_PX", "700")
@@ -181,12 +187,15 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
     assert settings.hh_manual_check_poll_ms == 1_500
     assert settings.hh_results_first_scroll_delay_min_ms == 4_000
     assert settings.hh_results_first_scroll_delay_max_ms == 6_000
+    assert settings.hh_results_bottom_timeout_ms == 45_000
     assert settings.hh_mid_page_pause_chance == 0.5
     assert settings.hh_mid_page_delay_min_ms == 3_500
     assert settings.hh_mid_page_delay_max_ms == 6_500
     assert settings.hh_page_dwell_chance == 0.25
     assert settings.hh_page_dwell_delay_min_ms == 9_000
     assert settings.hh_page_dwell_delay_max_ms == 15_000
+    assert settings.hh_vacancy_dwell_delay_min_ms == 1_200
+    assert settings.hh_vacancy_dwell_delay_max_ms == 2_400
     assert settings.hh_reverse_scroll_chance == 0.2
     assert settings.hh_scroll_step_min_px == 300
     assert settings.hh_scroll_step_max_px == 700
@@ -206,6 +215,11 @@ def test_settings_reads_hh_browser_options(monkeypatch: pytest.MonkeyPatch) -> N
             "HH_PAGE_DWELL_DELAY_MAX_MS",
             "HH_PAGE_DWELL_DELAY_MAX_MS",
         ),
+        (
+            "HH_VACANCY_DWELL_DELAY_MIN_MS",
+            "HH_VACANCY_DWELL_DELAY_MAX_MS",
+            "HH_VACANCY_DWELL_DELAY_MAX_MS",
+        ),
     ],
 )
 def test_settings_validates_new_hh_delay_ranges(
@@ -219,6 +233,16 @@ def test_settings_validates_new_hh_delay_ranges(
     monkeypatch.setenv(max_name, "1000")
 
     with pytest.raises(ValueError, match=message):
+        Settings(_env_file=None)
+
+
+def test_settings_rejects_non_positive_results_bottom_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    set_required_env(monkeypatch)
+    monkeypatch.setenv("HH_RESULTS_BOTTOM_TIMEOUT_MS", "0")
+
+    with pytest.raises(ValueError, match="HH_RESULTS_BOTTOM_TIMEOUT_MS"):
         Settings(_env_file=None)
 
 

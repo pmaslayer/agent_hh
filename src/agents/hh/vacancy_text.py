@@ -96,7 +96,7 @@ class HhVacancyDescriptionLoader:
 
     async def load(self, vacancy: HhVacancy) -> HhVacancy:
         if self._loaded_count:
-            await HumanBehavior(self._collection_policy).wait_before_next_page(self._page)
+            await HumanBehavior(self._collection_policy).wait_before_next_vacancy(self._page)
         self._loaded_count += 1
 
         try:

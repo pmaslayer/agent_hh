@@ -219,7 +219,7 @@ class HhSearchWorkflow:
             await HumanBehavior(self._collection_policy).wait_before_first_scroll(page)
             await load_more_vacancy_cards(page, self._collection_policy)
             bottom_confirmed = await HumanBehavior(self._collection_policy).scroll_to_bottom(
-                page, self._browser_runner.hh_timeout_ms
+                page, self._collection_policy.results_bottom_timeout_ms
             )
             logger.info("HH: конец страницы подтверждён=%s, url=%s", bottom_confirmed, page.url)
             current_page_url = str(getattr(page, "url", ""))

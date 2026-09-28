@@ -23,9 +23,8 @@ async def test_description_loader_uses_vacancy_urls_and_existing_extractor(
         page,
         timeout_ms=23_000,
         collection_policy=HhCollectionPolicy(
-            page_dwell_chance=1,
-            page_dwell_delay_min_ms=7,
-            page_dwell_delay_max_ms=7,
+            vacancy_dwell_delay_min_ms=1_000,
+            vacancy_dwell_delay_max_ms=2_000,
         ),
     )
 
@@ -36,7 +35,8 @@ async def test_description_loader_uses_vacancy_urls_and_existing_extractor(
         "https://hh.ru/vacancy/1:domcontentloaded:23000",
         "https://hh.ru/vacancy/2:domcontentloaded:23000",
     ]
-    assert page.wait_calls == [7]
+    assert len(page.wait_calls) == 1
+    assert 1_000 <= page.wait_calls[0] <= 2_000
     assert extracted_pages == [page, page]
     assert first.description == "Очищенное описание"
     assert second.description == "Очищенное описание"

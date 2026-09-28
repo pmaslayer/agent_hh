@@ -30,9 +30,11 @@ class HumanBehaviorPolicy(BaseModel):
     page_dwell_chance: float = Field(default=0.35, ge=0, le=1)
     page_dwell_delay_min_ms: int = Field(default=2_000, ge=0)
     page_dwell_delay_max_ms: int = Field(default=4_000, ge=0)
+    vacancy_dwell_delay_min_ms: int = Field(default=1_000, ge=0)
+    vacancy_dwell_delay_max_ms: int = Field(default=2_000, ge=0)
     reverse_scroll_chance: float = Field(default=0.18, ge=0, le=1)
-    scroll_step_min_px: int = Field(default=450, ge=1)
-    scroll_step_max_px: int = Field(default=900, ge=1)
+    scroll_step_min_px: int = Field(default=600, ge=1)
+    scroll_step_max_px: int = Field(default=1_000, ge=1)
 
     typing_delay_min_ms: int = Field(default=45, ge=0)
     typing_delay_max_ms: int = Field(default=140, ge=0)
@@ -53,6 +55,11 @@ class HumanBehaviorPolicy(BaseModel):
         if self.page_dwell_delay_max_ms < self.page_dwell_delay_min_ms:
             raise ValueError(
                 "page_dwell_delay_max_ms must be greater than or equal to page_dwell_delay_min_ms"
+            )
+        if self.vacancy_dwell_delay_max_ms < self.vacancy_dwell_delay_min_ms:
+            raise ValueError(
+                "vacancy_dwell_delay_max_ms must be greater than or equal to "
+                "vacancy_dwell_delay_min_ms"
             )
         if self.scroll_step_max_px < self.scroll_step_min_px:
             raise ValueError(
@@ -103,6 +110,13 @@ class HumanBehavior:
     async def wait_before_next_page(self, page: Any) -> None:
         await self._wait_random_range(
             page, self.policy.page_dwell_delay_min_ms, self.policy.page_dwell_delay_max_ms
+        )
+
+    async def wait_before_next_vacancy(self, page: Any) -> None:
+        await self._wait_random_range(
+            page,
+            self.policy.vacancy_dwell_delay_min_ms,
+            self.policy.vacancy_dwell_delay_max_ms,
         )
 
     async def type_text(self, locator: Any, text: str) -> None:
