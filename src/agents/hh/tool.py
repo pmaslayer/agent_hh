@@ -410,6 +410,7 @@ async def search_hh_vacancies(
                 vacancies=result.vacancies,
                 analyzer=analyzer,
                 title_analyzer=title_analyzer,
+                title_llm_max_concurrency=settings.hh_title_llm_max_concurrency,
                 browser_runner=browser_runner,
                 description_debug_directory=result.debug_run_directory,
                 collection_policy=getattr(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Literal, NamedTuple
@@ -11,7 +12,7 @@ from src.agents.hh.models import HhVacancy
 from src.agents.hh.relevance_llm import (
     HhVacancyBatchAnalyzer,
     HhVacancyLlmBatchResult,
-    HhVacancyLlmDecision,
+    HhVacancyLlmDecision,  # noqa: F401
     HhVacancyTitleBatchAnalyzer,
     HhVacancyTitleLlmBatchResult,
     HhVacancyTitleLlmDecision,  # noqa: F401
@@ -21,6 +22,7 @@ from src.agents.hh.relevance_llm import (
     build_relevance_prompt,  # noqa: F401
     build_title_relevance_prompt,  # noqa: F401
 )
+from src.agents.hh.relevance_mapping import _map_batch_decisions, _map_indexed_decisions
 
 DecisionMethod = Literal["script", "llm", "fallback"]
 
@@ -183,6 +185,7 @@ class HhHybridVacancyRelevanceClassifier:
         description_analyzer: HhVacancyBatchAnalyzer | None = None,
         batch_size: int = _DEFAULT_BATCH_SIZE,
         title_batch_size: int = _DEFAULT_TITLE_BATCH_SIZE,
+        title_llm_max_concurrency: int = 3,
         description_batch_size: int | None = None,
         description_loader: HhVacancyDescriptionLoaderCallback | None = None,
     ) -> None:
@@ -191,9 +194,10 @@ class HhHybridVacancyRelevanceClassifier:
         self._description_analyzer = description_analyzer or llm_analyzer
         self._title_analyzer = title_analyzer
         self._batch_size = batch_size if description_batch_size is None else description_batch_size
-        if self._batch_size < 1 or title_batch_size < 1:
+        if self._batch_size < 1 or title_batch_size < 1 or title_llm_max_concurrency < 1:
             raise ValueError("размер пачки должен быть положительным")
         self._title_batch_size = title_batch_size
+        self._title_llm_max_concurrency = title_llm_max_concurrency
         self._description_loader = description_loader
 
     async def classify(
@@ -235,18 +239,19 @@ class HhHybridVacancyRelevanceClassifier:
         vacancies: Sequence[HhVacancy],
         decisions: list[HhVacancyRelevance | None],
     ) -> list[int]:
-        description_indexes: list[int] = []
         pending_batches = [
             list(pending_indexes[offset : offset + self._title_batch_size])
             for offset in range(0, len(pending_indexes), self._title_batch_size)
         ][::-1]
-        while pending_batches:
-            current_indexes = pending_batches.pop()
+        semaphore = asyncio.Semaphore(self._title_llm_max_concurrency)
+
+        async def classify_batch(current_indexes: list[int]) -> list[int]:
             current_vacancies = [vacancies[index] for index in current_indexes]
             try:
-                raw_result = await self._title_analyzer.analyze(
-                    query=query, vacancies=current_vacancies
-                )
+                async with semaphore:
+                    raw_result = await self._title_analyzer.analyze(
+                        query=query, vacancies=current_vacancies
+                    )
                 result = HhVacancyTitleLlmBatchResult.model_validate(raw_result)
                 mapped = _map_indexed_decisions(
                     result.decisions, len(current_vacancies), context=" по названиям"
@@ -254,12 +259,17 @@ class HhHybridVacancyRelevanceClassifier:
             except (TimeoutError, UnexpectedModelBehavior):
                 if len(current_indexes) > 1:
                     middle = len(current_indexes) // 2
-                    pending_batches.extend((current_indexes[middle:], current_indexes[:middle]))
+                    groups = await asyncio.gather(
+                        classify_batch(current_indexes[:middle]),
+                        classify_batch(current_indexes[middle:]),
+                    )
+                    return [index for group in groups for index in group]
                 else:
-                    description_indexes.extend(current_indexes)
+                    return current_indexes
             except Exception:  # noqa: BLE001
-                description_indexes.extend(current_indexes)
+                return current_indexes
             else:
+                description_indexes: list[int] = []
                 for local_index, title_decision in mapped.items():
                     global_index = current_indexes[local_index]
                     if title_decision.status == "uncertain":
@@ -271,7 +281,10 @@ class HhHybridVacancyRelevanceClassifier:
                         reason=title_decision.reason,
                         method="llm",
                     )
-        return sorted(description_indexes)
+                return description_indexes
+
+        groups = await asyncio.gather(*(classify_batch(batch) for batch in pending_batches))
+        return sorted(index for group in groups for index in group)
 
     async def _classify_descriptions(
         self,
@@ -366,31 +379,6 @@ class HhHybridVacancyRelevanceClassifier:
 HybridHhVacancyRelevanceClassifier = HhHybridVacancyRelevanceClassifier
 HhVacancyRelevanceClassifier = HhHybridVacancyRelevanceClassifier
 HhClassifiedVacancy = HhVacancyRelevance
-
-
-def _map_batch_decisions(
-    decisions: Sequence[HhVacancyLlmDecision],
-    batch_length: int,
-) -> dict[int, HhVacancyLlmDecision]:
-    return _map_indexed_decisions(decisions, batch_length)
-
-
-def _map_indexed_decisions[T](
-    decisions: Sequence[T],
-    batch_length: int,
-    *,
-    context: str = "",
-) -> dict[int, T]:
-    if len(decisions) != batch_length:
-        raise ValueError(f"LLM вернула неполный пакет решений{context}")
-    indexes = [decision.index for decision in decisions]
-    zero_based = set(indexes) == set(range(batch_length))
-    one_based = set(indexes) == set(range(1, batch_length + 1))
-    if not zero_based and not one_based:
-        raise ValueError(f"LLM вернула некорректные индексы вакансий{context}")
-    if one_based:
-        return {decision.index - 1: decision for decision in decisions}
-    return {decision.index: decision for decision in decisions}
 
 
 def _script_decision(*, query: str, title: str) -> dict[str, object] | None:

@@ -96,6 +96,9 @@ class Settings(BaseSettings):
         validation_alias="HH_SEARCH_TIMEOUT_MS",
     )
     hh_vacancy_limit: int = Field(default=10, ge=1, validation_alias="HH_VACANCY_LIMIT")
+    hh_title_llm_max_concurrency: int = Field(
+        default=3, ge=1, validation_alias="HH_TITLE_LLM_MAX_CONCURRENCY"
+    )
     hh_parse_debug_enabled: bool = Field(
         default=False,
         validation_alias="HH_PARSE_DEBUG_ENABLED",

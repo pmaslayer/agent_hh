@@ -22,12 +22,14 @@ async def classify_hh_vacancies(
     browser_runner: HhBrowserRunner | None,
     collection_policy: HhCollectionPolicy,
     title_analyzer: HhVacancyTitleBatchAnalyzer | None = None,
+    title_llm_max_concurrency: int = 3,
     description_debug_directory: Path | None = None,
 ) -> list[HhVacancyRelevance]:
     if browser_runner is None:
         return await HhHybridVacancyRelevanceClassifier(
             analyzer,
             title_analyzer=title_analyzer,
+            title_llm_max_concurrency=title_llm_max_concurrency,
         ).classify(
             query=query,
             vacancies=vacancies,
@@ -71,6 +73,7 @@ async def classify_hh_vacancies(
         relevance_classifier = HhHybridVacancyRelevanceClassifier(
             analyzer,
             title_analyzer=title_analyzer,
+            title_llm_max_concurrency=title_llm_max_concurrency,
             description_loader=load_description,
         )
         return await relevance_classifier.classify(query=query, vacancies=vacancies)

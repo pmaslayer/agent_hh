@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 from src.agents.hh.models import HhVacancy
 from src.agents.hh.relevance import (
@@ -179,7 +181,36 @@ async def test_title_batches_use_ten_vacancies() -> None:
     ).classify(query="AI инженер", vacancies=vacancies)
 
     assert len(result) == len(vacancies)
-    assert [len(titles) for _, titles in title_analyzer.calls] == [10, 1]
+    assert sorted(len(titles) for _, titles in title_analyzer.calls) == [1, 10]
+
+
+@pytest.mark.asyncio
+async def test_title_batches_are_concurrent_with_configured_limit_and_keep_order() -> None:
+    class DelayedAnalyzer(FakeTitleAnalyzer):
+        def __init__(self) -> None:
+            super().__init__(["relevant"])
+            self.active = 0
+            self.maximum_active = 0
+
+        async def analyze(
+            self, *, query: str, vacancies: list[HhVacancy]
+        ) -> HhVacancyTitleLlmBatchResult:
+            self.active += 1
+            self.maximum_active = max(self.maximum_active, self.active)
+            try:
+                await asyncio.sleep(0.02 if vacancies[0].title.endswith("1") else 0.001)
+                return await super().analyze(query=query, vacancies=vacancies)
+            finally:
+                self.active -= 1
+
+    analyzer = DelayedAnalyzer()
+    vacancies = [vacancy(f"Python Engineer {index}", index) for index in range(1, 32)]
+    result = await HhHybridVacancyRelevanceClassifier(
+        title_analyzer=analyzer, title_llm_max_concurrency=2
+    ).classify(query="AI Engineer", vacancies=vacancies)
+
+    assert analyzer.maximum_active == 2
+    assert [item.vacancy.url for item in result] == [item.url for item in vacancies]
 
 
 @pytest.mark.asyncio
