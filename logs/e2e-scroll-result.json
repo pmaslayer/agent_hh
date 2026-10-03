@@ -1,9 +1,9 @@
 {
   "запрос": "найди 100 вакансий Python разработчика",
-  "ответ": "Готово: найдено вакансий: 100. Релевантных: 7, нерелевантных: 93. Прикреплены два Markdown-отчёта: relevant и irrelevant.",
+  "ответ": "Готово: найдено вакансий: 100. Релевантных: 11, нерелевантных: 89. Прикреплены два Markdown-отчёта: relevant и irrelevant.",
   "отчёты": [
-    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.28_07-25_Python_разработчик_relevant.md",
-    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.28_07-25_Python_разработчик_irrelevant.md"
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.29_13-32_Python_разработчик_relevant.md",
+    "C:\\Users\\mearbye\\Documents\\MyProject\\agent_hh\\vacancy\\2026.09.29_13-32_Python_разработчик_irrelevant.md"
   ],
   "замеры_границы": [
     {
@@ -11,21 +11,21 @@
       "подтверждено": false,
       "координаты": [
         0,
-        16843.19921875,
-        24970
+        17076,
+        25506
       ]
     },
     {
-      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=35428508-343f-4737-9671-f70483f5c994&hhtmFrom=vacancy_search_list",
+      "url": "https://kaliningrad.hh.ru/search/vacancy?text=python&order_by=publication_time&page=1&search_session_id=4d546e81-71ef-4308-9091-4850c0c42b1b&hhtmFrom=vacancy_search_list",
       "подтверждено": false,
       "координаты": [
         0,
-        17546.400390625,
-        24582
+        16900.80078125,
+        24898
       ]
     }
   ],
-  "время_сек": 259.12,
-  "trace_id": "d76d939d56b591fbc5100c2ee556b4ff",
+  "время_сек": 409.11,
+  "trace_id": "2bc7aa2959f69a201adb71b41ab6862c",
   "таймаут_прокрутки_мс": 150000
 }

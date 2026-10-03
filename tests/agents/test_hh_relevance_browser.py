@@ -21,9 +21,11 @@ class FakeAnalyzer:
     def __init__(self, decisions: list[HhVacancyLlmDecision]) -> None:
         self.decisions = decisions
         self.calls: list[list[str]] = []
+        self.descriptions: list[list[str | None]] = []
 
     async def analyze(self, *, query: str, vacancies: list[HhVacancy]) -> HhVacancyLlmBatchResult:
         self.calls.append([vacancy.title for vacancy in vacancies])
+        self.descriptions.append([vacancy.description for vacancy in vacancies])
         return HhVacancyLlmBatchResult(decisions=self.decisions)
 
 
@@ -177,6 +179,7 @@ async def test_description_extraction_log_keeps_errors_and_preserves_llm_indexes
     assert result[2].vacancy.url == vacancies[2].url
     assert result[2].relevant is False
     assert analyzer.calls == [["Python Engineer", "Python Engineer"]]
+    assert analyzer.descriptions == [["Описание второй", "Описание третьей"]]
 
 
 @pytest.mark.asyncio
@@ -214,3 +217,49 @@ async def test_browser_loads_description_only_for_uncertain_title_decision(
     assert FakeDescriptionLoader.calls == [vacancies[2].url]
     assert title_analyzer.calls == [[vacancy.title for vacancy in vacancies]]
     assert page.goto_calls == []
+
+
+@pytest.mark.asyncio
+async def test_standard_route_loads_all_pending_descriptions_and_sends_titles_together(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    FakeDescriptionLoader.calls = []
+    vacancies = [
+        HhVacancy(title="Frontend-разработчик (AI Agent)", url="https://hh.ru/vacancy/1"),
+        HhVacancy(title="AI-разметчик данных", url="https://hh.ru/vacancy/2"),
+        HhVacancy(title="PHP-разработчик", url="https://hh.ru/vacancy/3"),
+    ]
+    FakeDescriptionLoader.descriptions = {
+        vacancies[1].url: "Разметка данных для обучения AI-моделей",
+        vacancies[2].url: "Разработка AI-агентов на PHP",
+    }
+    FakeDescriptionLoader.errors = {}
+    monkeypatch.setattr(
+        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        FakeDescriptionLoader,
+    )
+    analyzer = FakeAnalyzer(
+        [
+            HhVacancyLlmDecision(index=0, relevant=True, reason="разметка для моделей"),
+            HhVacancyLlmDecision(index=1, relevant=True, reason="разработка агентов"),
+        ]
+    )
+
+    result = await classify_hh_vacancies(
+        query="AI разработчик",
+        vacancies=vacancies,
+        analyzer=analyzer,
+        browser_runner=FakeHhBrowserRunner(FakePage()),
+        collection_policy=HhCollectionPolicy(),
+    )
+
+    assert result[0].method == "script" and not result[0].relevant
+    assert FakeDescriptionLoader.calls == [vacancies[1].url, vacancies[2].url]
+    assert analyzer.calls == [[vacancies[1].title, vacancies[2].title]]
+    assert analyzer.descriptions == [
+        [
+            "Разметка данных для обучения AI-моделей",
+            "Разработка AI-агентов на PHP",
+        ]
+    ]
+    assert all(item.relevant and item.method == "llm" for item in result[1:])

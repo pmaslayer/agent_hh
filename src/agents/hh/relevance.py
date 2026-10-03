@@ -23,6 +23,12 @@ from src.agents.hh.relevance_llm import (
     build_title_relevance_prompt,  # noqa: F401
 )
 from src.agents.hh.relevance_mapping import _map_batch_decisions, _map_indexed_decisions
+from src.agents.hh.relevance_negative_titles import is_confirmed_negative_ai_developer_title
+from src.agents.hh.relevance_rules import (
+    ROLE_COMPATIBILITY,
+    ROLE_MATCHES,
+    unrelated_ai_developer_title,
+)
 
 DecisionMethod = Literal["script", "llm", "fallback"]
 
@@ -87,44 +93,6 @@ _ROLE_ALIASES: dict[str, tuple[str, ...]] = {
     "marketing": ("marketing", "маркетинг", "маркетолог"),
     "designer": ("designer", "дизайнер"),
     "teacher": ("teacher", "преподаватель", "учитель", "тренер"),
-}
-
-_ROLE_COMPATIBILITY: dict[str, set[str]] = {
-    "developer": {
-        "developer",
-        "backend",
-        "frontend",
-        "fullstack",
-        "mobile",
-        "data_engineer",
-        "data_scientist",
-    },
-    "backend": {"developer", "backend", "fullstack", "data_engineer"},
-    "frontend": {"developer", "frontend", "fullstack"},
-    "fullstack": {"developer", "backend", "frontend", "fullstack"},
-    "mobile": {"developer", "mobile"},
-    "data_engineer": {"developer", "backend", "data_engineer"},
-    "analyst": {"analyst", "data_scientist"},
-    "data_scientist": {"developer", "data_scientist", "analyst"},
-}
-
-_ROLE_MATCHES: dict[str, set[str]] = {
-    "developer": {
-        "developer",
-        "backend",
-        "frontend",
-        "fullstack",
-        "mobile",
-        "data_engineer",
-        "data_scientist",
-    },
-    "backend": {"backend", "fullstack"},
-    "frontend": {"frontend", "fullstack"},
-    "fullstack": {"fullstack"},
-    "mobile": {"mobile"},
-    "data_engineer": {"data_engineer"},
-    "analyst": {"analyst", "data_scientist"},
-    "data_scientist": {"data_scientist"},
 }
 
 _SR = "qa devops sre dba sysadmin security manager sales hr marketing designer teacher"
@@ -386,6 +354,40 @@ def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
     title_profile = _build_profile(title)
     ai_context = _is_ai_context_query(query)
 
+    if (
+        ai_context
+        and "frontend" in title_profile.roles
+        and not title_profile.roles.intersection({"backend", "fullstack"})
+        and "frontend" not in query_profile.roles
+    ):
+        return {
+            "relevant": False,
+            "reason": "Основная должность — frontend-разработчик вне запроса на AI-фронтенд.",
+            "method": "script",
+        }
+
+    if query_profile.roles == {"developer"} and ai_context:
+        if is_confirmed_negative_ai_developer_title(title):
+            return {
+                "relevant": False,
+                "reason": "Название отмечено как нерелевантное для AI-разработчика.",
+                "method": "script",
+            }
+
+    if ai_context and "developer" in query_profile.roles:
+        unrelated_role = unrelated_ai_developer_title(
+            normalized_title=_normalize_text(title),
+            has_ai_context=_is_ai_context_query(title),
+            technologies=title_profile.technologies,
+            roles=title_profile.roles,
+        )
+        if unrelated_role is not None:
+            return {
+                "relevant": False,
+                "reason": f"В названии указана должность {unrelated_role} вне разработки AI.",
+                "method": "script",
+            }
+
     if not ai_context and _has_incompatible_role(query_profile.roles, title_profile.roles):
         return {
             "relevant": False,
@@ -400,14 +402,14 @@ def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
                 "method": "script",
             }
 
-    if ai_context and not title_profile.roles.intersection(_ROLE_MATCHES):
+    if ai_context and not title_profile.roles.intersection(ROLE_MATCHES):
         return None
 
     missing_technologies = query_profile.technologies - title_profile.technologies
     missing_roles = {
         role
         for role in query_profile.roles
-        if not title_profile.roles.intersection(_ROLE_MATCHES.get(role, {role}))
+        if not title_profile.roles.intersection(ROLE_MATCHES.get(role, {role}))
     }
     missing_terms = query_profile.terms - title_profile.terms
     if not missing_technologies and not missing_roles and not missing_terms:
@@ -480,7 +482,7 @@ def _has_incompatible_role(query_roles: set[str], title_roles: set[str]) -> bool
         if title_role not in query_roles:
             return True
     for query_role in query_roles:
-        compatible = _ROLE_COMPATIBILITY.get(query_role, {query_role})
+        compatible = ROLE_COMPATIBILITY.get(query_role, {query_role})
         if title_roles.intersection(compatible):
             continue
         if title_roles.intersection(_SR.split()):

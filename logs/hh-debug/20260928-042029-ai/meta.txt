@@ -1,8 +1,0 @@
-started_at: 2026-09-28T04:20:29
-query: AI
-area: 
-only_remote: None
-experience: 
-published_period: all_time
-limit: 150
-start_url: https://hh.ru/search/vacancy?text=AI&order_by=publication_time

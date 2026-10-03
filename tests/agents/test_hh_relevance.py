@@ -105,6 +105,57 @@ async def test_ai_query_keeps_accidental_ai_mention_irrelevant() -> None:
     assert analyzer.calls == [("AI инженер", ["Ассистент руководителя"], [description])]
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Фронтенд разработчик",
+        "Frontend-разработчик (AI Agent / SDLC Automation)",
+        "Senior Frontend Developer (GigaCode)",
+    ],
+)
+async def test_general_ai_developer_query_excludes_frontend_position(title: str) -> None:
+    analyzer = FixedBatchAnalyzer(relevant=True)
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="AI разработчик", vacancies=[vacancy(title, 1)]
+    )
+
+    assert result[0].relevant is False
+    assert result[0].method == "script"
+    assert analyzer.calls == []
+
+
+@pytest.mark.asyncio
+async def test_explicit_ai_frontend_query_keeps_frontend_position() -> None:
+    analyzer = FixedBatchAnalyzer(relevant=True)
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="AI frontend разработчик",
+        vacancies=[vacancy("Frontend-разработчик (AI Agent)", 1)],
+    )
+
+    assert result[0].relevant is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Full-stack разработчик AI-first",
+        "Junior-разработчик / Junior-программист",
+        "AI-разметчик данных",
+        "Технический руководитель / AI Tech Lead продукта",
+        "PHP-разработчик AI-агентов",
+    ],
+)
+async def test_ai_adjacent_roles_remain_candidates(title: str) -> None:
+    analyzer = FixedBatchAnalyzer(relevant=True)
+    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+        query="AI разработчик", vacancies=[vacancy(title, 1)]
+    )
+
+    assert result[0].relevant is True
+
+
 @pytest.mark.parametrize(
     "query",
     ["автоматизацией", "автоматизация бизнес-процессов"],

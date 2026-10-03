@@ -66,24 +66,6 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
                 ]
             )
 
-    class FakeTitleAnalyzer:
-        async def analyze(self, *, query: str, vacancies: list[Any]) -> Any:
-            from src.agents.hh.relevance import (
-                HhVacancyTitleLlmBatchResult,
-                HhVacancyTitleLlmDecision,
-            )
-
-            return HhVacancyTitleLlmBatchResult(
-                decisions=[
-                    HhVacancyTitleLlmDecision(
-                        index=index,
-                        status="uncertain",
-                        reason="тест",
-                    )
-                    for index in range(len(vacancies))
-                ]
-            )
-
     monkeypatch.setattr("src.agents.hh.tool.PlaywrightBrowserService", FakeBrowserService)
     monkeypatch.setattr(
         "src.agents.hh.tool.build_hh_vacancy_batch_analyzer",
@@ -91,7 +73,8 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
     )
     monkeypatch.setattr(
         "src.agents.hh.tool.build_hh_vacancy_title_batch_analyzer",
-        lambda settings: FakeTitleAnalyzer(),
+        lambda settings: pytest.fail("Штатный поиск не должен создавать анализатор названий"),
+        raising=False,
     )
 
     result = await search_hh_vacancies(
