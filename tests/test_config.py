@@ -58,7 +58,7 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.hh_page_dwell_chance == 0.35
     assert settings.hh_page_dwell_delay_min_ms == 2_000
     assert settings.hh_page_dwell_delay_max_ms == 4_000
-    assert settings.hh_vacancy_dwell_delay_min_ms == 1_000
+    assert settings.hh_vacancy_dwell_delay_min_ms == 2_000
     assert settings.hh_vacancy_dwell_delay_max_ms == 2_000
     assert settings.hh_reverse_scroll_chance == 0.18
     assert settings.hh_scroll_step_min_px == 600

@@ -6,9 +6,9 @@ from src.agents.hh.relevance import (
     HhHybridVacancyRelevanceClassifier,
     HhVacancyLlmBatchResult,
     HhVacancyLlmDecision,
-    _is_ai_context_query,
     build_relevance_prompt,
 )
+from src.agents.hh.relevance_rules import _is_ai_context_query
 
 
 def vacancy(title: str, number: int) -> HhVacancy:

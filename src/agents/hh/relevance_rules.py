@@ -1,6 +1,93 @@
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
+
+from src.agents.hh.relevance_negative_titles import is_confirmed_negative_ai_developer_title
+from src.agents.hh.relevance_unrelated_titles import unrelated_ai_developer_title
+
+_TOKEN_RE = re.compile(r"[\w+#.]+", re.UNICODE)
+_TEXT_RE = re.compile(r"[^\w+#.]+", re.UNICODE)
+
+_TECHNOLOGY_ALIASES: dict[str, tuple[str, ...]] = {
+    "python": ("python", "python3", "пайтон"),
+    "javascript": ("javascript", "js", "ecmascript", "джаваскрипт"),
+    "typescript": ("typescript", "ts", "тайпскрипт"),
+    "java": ("java", "джава"),
+    "cpp": ("c++", "cpp", "с++", "си плюс плюс"),
+    "csharp": ("c#", "c sharp", "csharp", "с#", "сишарп"),
+    "golang": ("golang", "go"),
+    "php": ("php",),
+    "ruby": ("ruby",),
+    "kotlin": ("kotlin",),
+    "swift": ("swift",),
+    "1c": ("1c", "1с", "1 с"),
+    "sql": ("sql",),
+    "react": ("react", "react.js", "реакт"),
+    "angular": ("angular",),
+    "nodejs": ("node.js", "nodejs", "node js"),
+    "django": ("django",),
+    "fastapi": ("fastapi",),
+    "ai": ("ai", "ии", "искусственный интеллект"),
+    "ml": ("ml", "machine learning", "машинное обучение"),
+    "llm": ("llm", "large language model", "большие языковые модели"),
+    "rag": ("rag",),
+}
+
+_ROLE_ALIASES: dict[str, tuple[str, ...]] = {
+    "developer": (
+        "developer",
+        "software engineer",
+        "software developer",
+        "engineer",
+        "разработчик",
+        "программист",
+        "инженер-программист",
+        "инженер разработчик",
+        "инженер-разработчик",
+    ),
+    "backend": ("backend", "back end", "бэкенд", "бекенд", "серверная разработка"),
+    "frontend": ("frontend", "front end", "фронтенд", "клиентская разработка"),
+    "fullstack": ("fullstack", "full stack", "фулстек"),
+    "mobile": ("mobile developer", "мобильный разработчик", "ios developer", "android developer"),
+    "data_engineer": ("data engineer", "инженер данных"),
+    "analyst": ("analyst", "аналитик", "data analyst", "аналитик данных"),
+    "data_scientist": ("data scientist", "дата саентист", "специалист по data science"),
+    "qa": ("qa", "qa automation", "тестировщик", "tester", "инженер по тестированию"),
+    "devops": ("devops", "dev ops", "девопс"),
+    "sre": ("sre", "site reliability", "инженер надежности"),
+    "dba": ("dba", "database administrator", "администратор баз данных"),
+    "sysadmin": ("sysadmin", "system administrator", "системный администратор"),
+    "security": ("security engineer", "инженер по безопасности", "кибербезопасность"),
+    "manager": ("manager", "менеджер", "руководитель", "product manager", "project manager"),
+    "sales": ("sales", "sales manager", "продажи", "менеджер по продажам"),
+    "hr": ("hr", "human resources", "рекрутер", "подбор персонала"),
+    "marketing": ("marketing", "маркетинг", "маркетолог"),
+    "designer": ("designer", "дизайнер"),
+    "teacher": ("teacher", "преподаватель", "учитель", "тренер"),
+}
+
+
+_IGNORED_QUERY_WORDS = {
+    "a",
+    "and",
+    "для",
+    "в",
+    "и",
+    "ищу",
+    "на",
+    "по",
+    "с",
+    "senior",
+    "middle",
+    "junior",
+    "lead",
+    "стажер",
+    "стажёр",
+    "старший",
+    "младший",
+}
+
 
 _STRICT_ROLES = "qa devops sre dba sysadmin security manager sales hr marketing designer teacher"
 
@@ -58,76 +145,127 @@ ROLE_MATCHES: dict[str, set[str]] = {
     "data_scientist": {"data_scientist"},
 }
 
-_UNRELATED_TITLES: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"(?<!\w)кассир\w*(?!\w)"), "кассира"),
-    (
-        re.compile(r"(?<!\w)(?:smm|смм)[\s/-]+(?:специалист|менеджер|маркетолог)\d*(?!\w)"),
-        "SMM-специалиста",
-    ),
-    (re.compile(r"(?<!\w)бухгалтер\w*(?!\w)"), "бухгалтера"),
-    (re.compile(r"(?<!\w)(?:агент|брокер)\s+по\s+недвижимости(?!\w)"), "агента по недвижимости"),
-    (re.compile(r"(?<!\w)менеджер\s+назначения\s+встреч(?!\w)"), "менеджера назначения встреч"),
-    (re.compile(r"(?<!\w)кредитн\w*\s+специалист(?!\w)"), "кредитного специалиста"),
-    (
-        re.compile(
-            r"(?<!\w)(?:менеджер|консультант|специалист|сотрудник)\s+в\s+отделение\s+банка(?!\w)"
-        ),
-        "сотрудника отделения банка",
-    ),
-    (re.compile(r"(?<!\w)руководител\w*\s+сети\s+отделений(?!\w)"), "руководителя сети отделений"),
-    (
-        re.compile(r"(?<!\w)менеджер\s+по\s+(?:активным\s+)?продажам(?!\w)"),
-        "менеджера по продажам",
-    ),
-    (re.compile(r"(?<!\w)sales\s+manager(?!\w)"), "менеджера по продажам"),
-    (
-        re.compile(r"(?<!\w)customer\s+(?:care|support)\s+(?:agent|specialist|manager)(?!\w)"),
-        "сотрудника поддержки клиентов",
-    ),
-    (re.compile(r"(?<!\w)(?:vip\s+)?support\s+manager(?!\w)"), "сотрудника поддержки клиентов"),
-    (
-        re.compile(
-            r"(?<!\w)(?:менеджер|специалист|супервайзер)\s+(?:службы\s+)?поддержки\s+клиентов(?!\w)"
-        ),
-        "сотрудника поддержки клиентов",
-    ),
-    (re.compile(r"(?<!\w)оператор\s+контакт\s+центра(?!\w)"), "оператора контакт-центра"),
-)
 
-_TECHNICAL_ROLES = {
-    "developer",
-    "backend",
-    "frontend",
-    "fullstack",
-    "mobile",
-    "data_engineer",
-    "analyst",
-    "data_scientist",
-    "qa",
-    "devops",
-    "sre",
-    "dba",
-    "sysadmin",
-    "security",
-}
-_TECHNICAL_HINT_RE = re.compile(
-    r"(?<!\w)(?:разметк\w*\s+данных|техническ\w*|technical|tech|it|айти)(?!\w)"
-)
-_AI_TITLE_HINT_RE = re.compile(r"gpt|нейросет\w*|neural|genai|generative")
+def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
+    query_profile = _build_profile(query)
+    title_profile = _build_profile(title)
+    ai_context = _is_ai_context_query(query)
 
-
-def unrelated_ai_developer_title(
-    *, normalized_title: str, has_ai_context: bool, technologies: set[str], roles: set[str]
-) -> str | None:
     if (
-        has_ai_context
-        or _AI_TITLE_HINT_RE.search(normalized_title)
-        or technologies
-        or roles.intersection(_TECHNICAL_ROLES)
-        or _TECHNICAL_HINT_RE.search(normalized_title)
+        ai_context
+        and "frontend" in title_profile.roles
+        and not title_profile.roles.intersection({"backend", "fullstack"})
+        and "frontend" not in query_profile.roles
     ):
+        return {
+            "relevant": False,
+            "reason": "Основная должность — frontend-разработчик вне запроса на AI-фронтенд.",
+            "method": "script",
+        }
+
+    if query_profile.roles == {"developer"} and ai_context:
+        if is_confirmed_negative_ai_developer_title(title):
+            return {
+                "relevant": False,
+                "reason": "Название отмечено как нерелевантное для AI-разработчика.",
+                "method": "script",
+            }
+
+    if ai_context and "developer" in query_profile.roles:
+        unrelated_role = unrelated_ai_developer_title(
+            normalized_title=_normalize_text(title),
+            technologies=title_profile.technologies,
+            roles=title_profile.roles,
+        )
+        if unrelated_role is not None:
+            return {
+                "relevant": False,
+                "reason": f"В названии указана должность {unrelated_role} вне разработки AI.",
+                "method": "script",
+            }
+
+    if not ai_context and has_incompatible_role(query_profile.roles, title_profile.roles):
+        return {
+            "relevant": False,
+            "reason": "В названии указана несовместимая роль.",
+            "method": "script",
+        }
+    if not ai_context and query_profile.technologies and title_profile.technologies:
+        if not query_profile.technologies.intersection(title_profile.technologies):
+            return {
+                "relevant": False,
+                "reason": "В названии указана другая технология.",
+                "method": "script",
+            }
+
+    if ai_context and not title_profile.roles.intersection(ROLE_MATCHES):
         return None
-    for pattern, role in _UNRELATED_TITLES:
-        if pattern.search(normalized_title):
-            return role
+
+    missing_technologies = query_profile.technologies - title_profile.technologies
+    missing_roles = {
+        role
+        for role in query_profile.roles
+        if not title_profile.roles.intersection(ROLE_MATCHES.get(role, {role}))
+    }
+    missing_terms = query_profile.terms - title_profile.terms
+    if not missing_technologies and not missing_roles and not missing_terms:
+        return {
+            "relevant": True,
+            "reason": "Все значимые части запроса найдены в названии.",
+            "method": "script",
+        }
     return None
+
+
+class _Profile(NamedTuple):
+    technologies: set[str]
+    roles: set[str]
+    terms: set[str]
+
+
+def _build_profile(value: str) -> _Profile:
+    normalized = _normalize_text(value)
+    technologies, technology_words = _find_aliases(normalized, _TECHNOLOGY_ALIASES)
+    roles, role_words = _find_aliases(normalized, _ROLE_ALIASES)
+    covered_words = technology_words | role_words
+    terms = {
+        token
+        for token in _TOKEN_RE.findall(normalized)
+        if token not in covered_words and token not in _IGNORED_QUERY_WORDS and len(token) > 1
+    }
+    return _Profile(technologies=technologies, roles=roles, terms=terms)
+
+
+def _find_aliases(
+    normalized: str,
+    aliases_by_concept: dict[str, tuple[str, ...]],
+) -> tuple[set[str], set[str]]:
+    concepts: set[str] = set()
+    covered_words: set[str] = set()
+    for concept, aliases in aliases_by_concept.items():
+        for alias in sorted(aliases, key=len, reverse=True):
+            alias_normalized = _normalize_text(alias)
+            if _contains_alias(normalized, alias_normalized):
+                concepts.add(concept)
+                covered_words.update(_TOKEN_RE.findall(alias_normalized))
+                break
+    return concepts, covered_words
+
+
+def _contains_alias(text: str, alias: str) -> bool:
+    pattern = re.escape(alias).replace(r"\ ", r"\s+")
+    return re.search(rf"(?<![\w]){pattern}(?![\w])", text, re.UNICODE) is not None
+
+
+def _normalize_text(value: str) -> str:
+    normalized = value.casefold().replace("ё", "е")
+    return _TEXT_RE.sub(" ", normalized).strip()
+
+
+def _is_ai_context_query(value: str) -> bool:
+    normalized = _normalize_text(value)
+    technologies, _ = _find_aliases(normalized, _TECHNOLOGY_ALIASES)
+    return (
+        bool(technologies.intersection({"ai", "ml", "llm", "rag"}))
+        or re.search(r"(?<![\w])(?:automat|автоматиз)\w*(?![\w])", normalized) is not None
+    )

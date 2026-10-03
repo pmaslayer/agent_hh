@@ -203,7 +203,7 @@ class Settings(BaseSettings):
         validation_alias="HH_PAGE_DWELL_DELAY_MAX_MS",
     )
     hh_vacancy_dwell_delay_min_ms: int = Field(
-        default=1_000,
+        default=2_000,
         ge=0,
         validation_alias="HH_VACANCY_DWELL_DELAY_MIN_MS",
     )

@@ -66,15 +66,38 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
                 ]
             )
 
+    class FakeTitleAnalyzer:
+        async def analyze(self, *, query: str, vacancies: list[Any]) -> Any:
+            from src.agents.hh.relevance import (
+                HhVacancyTitleLlmBatchResult,
+                HhVacancyTitleLlmDecision,
+            )
+
+            return HhVacancyTitleLlmBatchResult(
+                decisions=[
+                    HhVacancyTitleLlmDecision(
+                        index=index, status="uncertain", reason="нужно описание"
+                    )
+                    for index in range(len(vacancies))
+                ]
+            )
+
+    from src.agents.hh.relevance_browser import classify_hh_vacancies_detailed
+
+    async def classify_with_capture(**kwargs: Any) -> Any:
+        created["classified_title_analyzer"] = kwargs["title_analyzer"]
+        created["title_llm_max_concurrency"] = kwargs["title_llm_max_concurrency"]
+        return await classify_hh_vacancies_detailed(**kwargs)
+
     monkeypatch.setattr("src.agents.hh.tool.PlaywrightBrowserService", FakeBrowserService)
+    monkeypatch.setattr("src.agents.hh.tool.classify_hh_vacancies_detailed", classify_with_capture)
     monkeypatch.setattr(
         "src.agents.hh.tool.build_hh_vacancy_batch_analyzer",
         lambda settings: FakeRelevanceAnalyzer(),
     )
     monkeypatch.setattr(
         "src.agents.hh.tool.build_hh_vacancy_title_batch_analyzer",
-        lambda settings: pytest.fail("Штатный поиск не должен создавать анализатор названий"),
-        raising=False,
+        lambda settings: created.setdefault("title_analyzer", FakeTitleAnalyzer()),
     )
 
     result = await search_hh_vacancies(
@@ -84,6 +107,7 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
             BROWSER_TIMEOUT_MS="31000",
             HH_BROWSER_PROFILE_DIR=".browser/custom-hh",
             HH_VACANCY_LIMIT="1",
+            HH_TITLE_LLM_MAX_CONCURRENCY="2",
         ),
     )
 
@@ -93,6 +117,9 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         "Прикреплены два Markdown-отчёта: relevant и irrelevant."
     )
     assert created["config"].headless is True
+    assert isinstance(created["title_analyzer"], FakeTitleAnalyzer)
+    assert created["classified_title_analyzer"] is created["title_analyzer"]
+    assert created["title_llm_max_concurrency"] == 2
     assert created["config"].hh_timeout_ms == 150_000
     assert str(created["config"].hh_profile_dir).endswith(".browser\\custom-hh") or str(
         created["config"].hh_profile_dir

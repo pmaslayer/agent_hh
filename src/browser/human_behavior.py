@@ -30,7 +30,7 @@ class HumanBehaviorPolicy(BaseModel):
     page_dwell_chance: float = Field(default=0.35, ge=0, le=1)
     page_dwell_delay_min_ms: int = Field(default=2_000, ge=0)
     page_dwell_delay_max_ms: int = Field(default=4_000, ge=0)
-    vacancy_dwell_delay_min_ms: int = Field(default=1_000, ge=0)
+    vacancy_dwell_delay_min_ms: int = Field(default=2_000, ge=0)
     vacancy_dwell_delay_max_ms: int = Field(default=2_000, ge=0)
     reverse_scroll_chance: float = Field(default=0.18, ge=0, le=1)
     scroll_step_min_px: int = Field(default=600, ge=1)
@@ -112,12 +112,16 @@ class HumanBehavior:
             page, self.policy.page_dwell_delay_min_ms, self.policy.page_dwell_delay_max_ms
         )
 
-    async def wait_before_next_vacancy(self, page: Any) -> None:
-        await self._wait_random_range(
-            page,
+    async def wait_for_vacancy_dwell(self, page: Any, opened_at: float) -> None:
+        if not self.policy.human_scroll_enabled:
+            return
+        delay_ms = random.randint(
             self.policy.vacancy_dwell_delay_min_ms,
             self.policy.vacancy_dwell_delay_max_ms,
         )
+        remaining_ms = max(0, round(delay_ms - (time.monotonic() - opened_at) * 1_000))
+        if remaining_ms:
+            await page.wait_for_timeout(remaining_ms)
 
     async def type_text(self, locator: Any, text: str) -> None:
         delay = random.randint(self.policy.typing_delay_min_ms, self.policy.typing_delay_max_ms)

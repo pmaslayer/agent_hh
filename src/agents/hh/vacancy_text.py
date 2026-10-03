@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from src.agents.hh.models import HhCollectionPolicy, HhVacancy
@@ -96,12 +97,9 @@ class HhVacancyDescriptionLoader:
         self._page = page
         self._timeout_ms = timeout_ms
         self._collection_policy = collection_policy or HhCollectionPolicy()
-        self._loaded_count = 0
 
     async def load(self, vacancy: HhVacancy) -> HhVacancy:
-        if self._loaded_count:
-            await HumanBehavior(self._collection_policy).wait_before_next_vacancy(self._page)
-        self._loaded_count += 1
+        opened_at = time.monotonic()
         page = await self._page.context.new_page()
         try:
             try:
@@ -126,15 +124,22 @@ class HhVacancyDescriptionLoader:
             if manual_check_message is not None:
                 raise HhVacancyInspectionStopped(manual_check_message)
 
-            locator = page.locator(", ".join(_VACANCY_DESCRIPTION_SELECTORS)).first
-            try:
-                await locator.wait_for(state="visible", timeout=min(self._timeout_ms, 5_000))
-            except Exception:  # noqa: BLE001
-                pass  # На некоторых страницах описание есть только в общем тексте.
-            else:
-                behavior = HumanBehavior(self._collection_policy)
-                await behavior.wait_like_user(page)
-                await behavior.scroll_into_view(page, locator, self._timeout_ms)
+            description = await extract_clean_hh_vacancy_text(page)
+            if not description:
+                locator = page.locator(", ".join(_VACANCY_DESCRIPTION_SELECTORS)).first
+                try:
+                    await locator.wait_for(state="visible", timeout=self._timeout_ms)
+                except Exception:  # noqa: BLE001
+                    pass  # На некоторых страницах описание есть только в общем тексте.
+                else:
+                    description = await extract_clean_hh_vacancy_text(page)
+                    if not description:
+                        await HumanBehavior(self._collection_policy).scroll_into_view(
+                            page, locator, self._timeout_ms
+                        )
+                        description = await extract_clean_hh_vacancy_text(page)
+
+            await HumanBehavior(self._collection_policy).wait_for_vacancy_dwell(page, opened_at)
 
             if requires_manual_login(
                 str(getattr(page, "url", vacancy.url)), await get_body_text(page)
@@ -146,7 +151,6 @@ class HhVacancyDescriptionLoader:
             if manual_check_message is not None:
                 raise HhVacancyInspectionStopped(manual_check_message)
 
-            description = await extract_clean_hh_vacancy_text(page)
             if not description:
                 raise HhVacancyDescriptionError("Описание вакансии не найдено на странице HH.ru")
             return vacancy.model_copy(update={"description": description})

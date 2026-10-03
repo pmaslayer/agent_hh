@@ -48,6 +48,7 @@ from src.agents.hh.query import normalize_hh_search_query
 from src.agents.hh.relevance_browser import classify_hh_vacancies_detailed
 from src.agents.hh.relevance_llm import (
     build_hh_vacancy_batch_analyzer,
+    build_hh_vacancy_title_batch_analyzer,
 )
 from src.agents.hh.response import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import build_hh_question_answer_generator
@@ -403,10 +404,13 @@ async def search_hh_vacancies(
     if settings is not None and result.vacancies:
         try:
             analyzer = build_hh_vacancy_batch_analyzer(settings)
+            title_analyzer = build_hh_vacancy_title_batch_analyzer(settings)
             classification = await classify_hh_vacancies_detailed(
                 query=original_query,
                 vacancies=result.vacancies,
                 analyzer=analyzer,
+                title_analyzer=title_analyzer,
+                title_llm_max_concurrency=settings.hh_title_llm_max_concurrency,
                 browser_runner=browser_runner,
                 description_debug_directory=result.debug_run_directory,
                 collection_policy=getattr(
