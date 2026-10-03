@@ -5,14 +5,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from src.agents.hh.models import HhCollectionPolicy, HhVacancy
+from src.agents.hh.models import HhCollectionPolicy, HhSearchRequest, HhSearchResult, HhVacancy
 from src.agents.hh.relevance import (
     HhVacancyLlmBatchResult,
     HhVacancyLlmDecision,
     HhVacancyTitleLlmBatchResult,
     HhVacancyTitleLlmDecision,
 )
-from src.agents.hh.relevance_browser import classify_hh_vacancies
+from src.agents.hh.relevance_browser import (
+    classify_hh_vacancies,
+    classify_hh_vacancies_detailed,
+)
+from src.agents.hh.storage import HhVacancyReportStorage
+from src.agents.hh.vacancy_text import HhVacancyInspectionStopped
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
 
@@ -263,3 +268,53 @@ async def test_standard_route_loads_all_pending_descriptions_and_sends_titles_to
         ]
     ]
     assert all(item.relevant and item.method == "llm" for item in result[1:])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reason", ["HH просит войти", "HH просит пройти капчу"])
+async def test_manual_stop_keeps_completed_batch_and_omits_unread_from_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reason: str
+) -> None:
+    FakeDescriptionLoader.calls = []
+    vacancies = [
+        HhVacancy(title="Python Engineer", url=f"https://hh.ru/vacancy/{index}")
+        for index in range(1, 4)
+    ]
+    FakeDescriptionLoader.descriptions = {vacancies[0].url: "Описание первой"}
+    FakeDescriptionLoader.errors = {vacancies[1].url: HhVacancyInspectionStopped(reason)}
+    monkeypatch.setattr(
+        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader", FakeDescriptionLoader
+    )
+    analyzer = FakeAnalyzer([HhVacancyLlmDecision(index=0, relevant=True, reason="подходит")])
+
+    classified = await classify_hh_vacancies_detailed(
+        query="Python backend developer",
+        vacancies=vacancies,
+        analyzer=analyzer,
+        browser_runner=FakeHhBrowserRunner(FakePage()),
+        collection_policy=HhCollectionPolicy(),
+    )
+
+    assert FakeDescriptionLoader.calls == [vacancies[0].url, vacancies[1].url]
+    assert analyzer.calls == [[vacancies[0].title]]
+    assert classified.stop_reason == reason
+    assert classified.unread_count == 2
+    assert [item.vacancy.url for item in classified.decisions] == [vacancies[0].url]
+    result = HhSearchResult(
+        request=HhSearchRequest(query="Python backend developer"), text="", vacancies=vacancies
+    )
+    paths = HhVacancyReportStorage(tmp_path).save_relevance_reports(
+        result,
+        original_query="Python developer",
+        relevant=classified.decisions,
+        irrelevant=[],
+        unread_count=classified.unread_count,
+        classification_stop_reason=classified.stop_reason,
+    )
+    for path in paths:
+        report = path.read_text(encoding="utf-8")
+        assert "Оценено вакансий: 1" in report
+        assert "Осталось непрочитанных: 2" in report
+        assert reason in report
+        assert vacancies[1].url not in report
+        assert vacancies[2].url not in report

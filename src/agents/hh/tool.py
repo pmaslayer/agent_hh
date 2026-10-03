@@ -45,7 +45,7 @@ from src.agents.hh.page import (
 from src.agents.hh.parser import extract_vacancies, render_report
 from src.agents.hh.policy import collection_policy_from_settings
 from src.agents.hh.query import normalize_hh_search_query
-from src.agents.hh.relevance_browser import classify_hh_vacancies
+from src.agents.hh.relevance_browser import classify_hh_vacancies_detailed
 from src.agents.hh.relevance_llm import (
     build_hh_vacancy_batch_analyzer,
 )
@@ -403,7 +403,7 @@ async def search_hh_vacancies(
     if settings is not None and result.vacancies:
         try:
             analyzer = build_hh_vacancy_batch_analyzer(settings)
-            classified = await classify_hh_vacancies(
+            classification = await classify_hh_vacancies_detailed(
                 query=original_query,
                 vacancies=result.vacancies,
                 analyzer=analyzer,
@@ -415,14 +415,16 @@ async def search_hh_vacancies(
                     getattr(workflow, "_collection_policy", HhCollectionPolicy()),
                 ),
             )
-            relevant = [item for item in classified if item.relevant]
-            irrelevant = [item for item in classified if not item.relevant]
+            relevant = [item for item in classification.decisions if item.relevant]
+            irrelevant = [item for item in classification.decisions if not item.relevant]
             storage = HhVacancyReportStorage(settings.hh_vacancy_storage_path)
             paths = storage.save_relevance_reports(
                 result,
                 original_query=original_query,
                 relevant=relevant,
                 irrelevant=irrelevant,
+                unread_count=classification.unread_count,
+                classification_stop_reason=classification.stop_reason,
                 started_at=result.started_at,
             )
         except Exception:  # noqa: BLE001
@@ -436,6 +438,8 @@ async def search_hh_vacancies(
                 len(result.vacancies),
                 relevant_count=len(relevant),
                 irrelevant_count=len(irrelevant),
+                unread_count=classification.unread_count,
+                stop_reason=classification.stop_reason,
             )
 
     return result.text

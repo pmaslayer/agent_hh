@@ -29,7 +29,7 @@ MANUAL_CHECK_HEADLESS_HINT = (
 MANUAL_CHECK_HINT = (
     "HH.ru просит пройти ручную проверку. "
     "Запустите `python -m scripts.hh_login`, решите проверку в открывшемся Chromium, "
-    "закройте окно или нажмите Enter в консоли, затем повторите поиск."
+    "затем закройте окно браузера и повторите поиск."
 )
 
 MANUAL_CHECK_TIMEOUT_HINT = (

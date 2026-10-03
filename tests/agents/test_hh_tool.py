@@ -88,7 +88,8 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
     )
 
     assert result == (
-        "Готово: найдено вакансий: 2. Релевантных: 1, нерелевантных: 1. "
+        "Готово: найдено вакансий: 2. Оценено: 2, непрочитанных: 0. "
+        "Релевантных: 1, нерелевантных: 1. "
         "Прикреплены два Markdown-отчёта: relevant и irrelevant."
     )
     assert created["config"].headless is True
@@ -195,7 +196,8 @@ async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
 
     files = list((tmp_path / "vacancy").glob("*.md"))
     assert result == (
-        "Готово: найдено вакансий: 1. Релевантных: 1, нерелевантных: 0. "
+        "Готово: найдено вакансий: 1. Оценено: 1, непрочитанных: 0. "
+        "Релевантных: 1, нерелевантных: 0. "
         "Прикреплены два Markdown-отчёта: relevant и irrelevant."
     )
     assert len(files) == 2
@@ -206,6 +208,50 @@ async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
     assert "# HH: python разработчик" in relevant_text
     assert "Запрос для HH: python" in relevant_text
     assert "Python Developer" in relevant_text
+
+
+@pytest.mark.asyncio
+async def test_search_hh_vacancies_reports_manual_stop_and_unread_count(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from src.agents.hh.models import HhSearchResult, HhVacancy
+    from src.agents.hh.relevance import HhClassificationResult, HhVacancyRelevance
+
+    vacancies = [
+        HhVacancy(title="Python Engineer", url=f"https://hh.ru/vacancy/{index}")
+        for index in range(1, 4)
+    ]
+
+    class DetailedWorkflow:
+        async def run_detailed(self, request: HhSearchRequest) -> HhSearchResult:
+            return HhSearchResult(request=request, text="Найдено вакансий: 3", vacancies=vacancies)
+
+    async def classify(**kwargs: Any) -> HhClassificationResult:
+        return HhClassificationResult(
+            decisions=[
+                HhVacancyRelevance(
+                    vacancy=vacancies[0], relevant=True, reason="подходит", method="llm"
+                )
+            ],
+            unread_count=2,
+            stop_reason="HH просит пройти ручную проверку",
+        )
+
+    monkeypatch.setattr("src.agents.hh.tool.classify_hh_vacancies_detailed", classify)
+    result = await search_hh_vacancies(
+        "Python developer",
+        workflow=DetailedWorkflow(),  # type: ignore[arg-type]
+        settings=make_settings(HH_VACANCY_STORAGE_DIR=str(tmp_path)),
+    )
+
+    assert "найдено вакансий: 3" in result
+    assert "Оценено: 1, непрочитанных: 2" in result
+    assert "HH просит пройти ручную проверку" in result
+    for path in tmp_path.glob("*.md"):
+        report = path.read_text(encoding="utf-8")
+        assert "Оценено вакансий: 1" in report
+        assert "Осталось непрочитанных: 2" in report
+        assert vacancies[1].url not in report
 
 
 @pytest.mark.asyncio

@@ -2,6 +2,24 @@ from __future__ import annotations
 
 import re
 
+_STRICT_ROLES = "qa devops sre dba sysadmin security manager sales hr marketing designer teacher"
+
+
+def has_incompatible_role(query_roles: set[str], title_roles: set[str]) -> bool:
+    if not query_roles or not title_roles:
+        return False
+    for title_role in title_roles.intersection(_STRICT_ROLES.split()):
+        if title_role not in query_roles:
+            return True
+    for query_role in query_roles:
+        compatible = ROLE_COMPATIBILITY.get(query_role, {query_role})
+        if title_roles.intersection(compatible):
+            continue
+        if title_roles.intersection(_STRICT_ROLES.split()):
+            return True
+    return False
+
+
 ROLE_COMPATIBILITY: dict[str, set[str]] = {
     "developer": {
         "developer",

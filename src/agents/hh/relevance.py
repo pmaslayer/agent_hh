@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import re
 from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass
 from typing import Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -25,10 +26,11 @@ from src.agents.hh.relevance_llm import (
 from src.agents.hh.relevance_mapping import _map_batch_decisions, _map_indexed_decisions
 from src.agents.hh.relevance_negative_titles import is_confirmed_negative_ai_developer_title
 from src.agents.hh.relevance_rules import (
-    ROLE_COMPATIBILITY,
     ROLE_MATCHES,
+    has_incompatible_role,
     unrelated_ai_developer_title,
 )
+from src.agents.hh.vacancy_text import HhVacancyInspectionStopped
 
 DecisionMethod = Literal["script", "llm", "fallback"]
 
@@ -95,7 +97,6 @@ _ROLE_ALIASES: dict[str, tuple[str, ...]] = {
     "teacher": ("teacher", "преподаватель", "учитель", "тренер"),
 }
 
-_SR = "qa devops sre dba sysadmin security manager sales hr marketing designer teacher"
 
 _IGNORED_QUERY_WORDS = {
     "a",
@@ -139,6 +140,13 @@ class HhVacancyRelevance(HhVacancyRelevanceDecision):
     vacancy: HhVacancy
 
 
+@dataclass(frozen=True)
+class HhClassificationResult:
+    decisions: list[HhVacancyRelevance]
+    unread_count: int = 0
+    stop_reason: str | None = None
+
+
 HhVacancyDescriptionLoaderCallback = Callable[[HhVacancy], Awaitable[HhVacancy | str]]
 
 
@@ -174,6 +182,14 @@ class HhHybridVacancyRelevanceClassifier:
         query: str,
         vacancies: Sequence[HhVacancy],
     ) -> list[HhVacancyRelevance]:
+        return (await self.classify_detailed(query=query, vacancies=vacancies)).decisions
+
+    async def classify_detailed(
+        self,
+        *,
+        query: str,
+        vacancies: Sequence[HhVacancy],
+    ) -> HhClassificationResult:
         decisions: list[HhVacancyRelevance | None] = [None] * len(vacancies)
         pending_indexes: list[int] = []
         for index, vacancy in enumerate(vacancies):
@@ -191,13 +207,14 @@ class HhHybridVacancyRelevanceClassifier:
                 vacancies=vacancies,
                 decisions=decisions,
             )
-        await self._classify_descriptions(
+        stop_reason = await self._classify_descriptions(
             query=query,
             indexes=description_indexes,
             vacancies=vacancies,
             decisions=decisions,
         )
-        return [decision for decision in decisions if decision is not None]
+        complete = [decision for decision in decisions if decision is not None]
+        return HhClassificationResult(complete, len(vacancies) - len(complete), stop_reason)
 
     async def _classify_titles(
         self,
@@ -261,7 +278,8 @@ class HhHybridVacancyRelevanceClassifier:
         indexes: Sequence[int],
         vacancies: Sequence[HhVacancy],
         decisions: list[HhVacancyRelevance | None],
-    ) -> None:
+    ) -> str | None:
+        stop_reason: str | None = None
         for offset in range(0, len(indexes), self._batch_size):
             batch_indexes = list(indexes[offset : offset + self._batch_size])
 
@@ -276,6 +294,9 @@ class HhHybridVacancyRelevanceClassifier:
             for global_index in batch_indexes:
                 try:
                     loaded_vacancy = await self._load_description(vacancies[global_index])
+                except HhVacancyInspectionStopped as exc:
+                    stop_reason = str(exc)
+                    break
                 except Exception as exc:  # noqa: BLE001
                     detail = str(exc).strip() or type(exc).__name__
                     fallback([global_index], f"Не удалось загрузить описание вакансии: {detail}")
@@ -313,6 +334,9 @@ class HhHybridVacancyRelevanceClassifier:
                             reason=llm_decision.reason,
                             method="llm",
                         )
+            if stop_reason is not None:
+                break
+        return stop_reason
 
     async def _load_description(self, vacancy: HhVacancy) -> HhVacancy:
         if self._description_loader is None:
@@ -388,7 +412,7 @@ def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
                 "method": "script",
             }
 
-    if not ai_context and _has_incompatible_role(query_profile.roles, title_profile.roles):
+    if not ai_context and has_incompatible_role(query_profile.roles, title_profile.roles):
         return {
             "relevant": False,
             "reason": "В названии указана несовместимая роль.",
@@ -473,18 +497,3 @@ def _is_ai_context_query(value: str) -> bool:
         bool(technologies.intersection({"ai", "ml", "llm", "rag"}))
         or re.search(r"(?<![\w])(?:automat|автоматиз)\w*(?![\w])", normalized) is not None
     )
-
-
-def _has_incompatible_role(query_roles: set[str], title_roles: set[str]) -> bool:
-    if not query_roles or not title_roles:
-        return False
-    for title_role in title_roles.intersection(_SR.split()):
-        if title_role not in query_roles:
-            return True
-    for query_role in query_roles:
-        compatible = ROLE_COMPATIBILITY.get(query_role, {query_role})
-        if title_roles.intersection(compatible):
-            continue
-        if title_roles.intersection(_SR.split()):
-            return True
-    return False

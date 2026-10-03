@@ -75,6 +75,8 @@ class HhVacancyReportStorage:
         original_query: str,
         relevant: Sequence[HhVacancyRelevance],
         irrelevant: Sequence[HhVacancyRelevance],
+        unread_count: int = 0,
+        classification_stop_reason: str | None = None,
         started_at: datetime | None = None,
     ) -> tuple[Path, Path]:
         """Сохранить два отчёта с одинаковым временем запуска."""
@@ -94,6 +96,8 @@ class HhVacancyReportStorage:
                 items=relevant,
                 relevant_count=len(relevant),
                 irrelevant_count=len(irrelevant),
+                unread_count=unread_count,
+                classification_stop_reason=classification_stop_reason,
                 method_counts=method_counts,
                 report_time=report_time,
             ),
@@ -107,6 +111,8 @@ class HhVacancyReportStorage:
                 items=irrelevant,
                 relevant_count=len(relevant),
                 irrelevant_count=len(irrelevant),
+                unread_count=unread_count,
+                classification_stop_reason=classification_stop_reason,
                 method_counts=method_counts,
                 report_time=report_time,
             ),
@@ -155,6 +161,8 @@ def render_relevance_report(
     items: Sequence[HhVacancyRelevance],
     relevant_count: int,
     irrelevant_count: int,
+    unread_count: int = 0,
+    classification_stop_reason: str | None = None,
     method_counts: dict[str, int],
     report_time: datetime,
 ) -> str:
@@ -182,6 +190,8 @@ def render_relevance_report(
         "## Итоги",
         "",
         f"- Всего найдено вакансий: {len(result.vacancies)}",
+        f"- Оценено вакансий: {relevant_count + irrelevant_count}",
+        f"- Осталось непрочитанных: {unread_count}",
         f"- Релевантных: {relevant_count}",
         f"- Нерелевантных: {irrelevant_count}",
         f"- В этом отчёте: {len(all_items)}",
@@ -194,6 +204,8 @@ def render_relevance_report(
         f"{sum(item.method == 'fallback' for item in all_items)}",
         f"- Причина остановки: {_format_filter(result.stop_reason)}",
     ]
+    if classification_stop_reason is not None:
+        lines.append(f"- Причина остановки оценки: {classification_stop_reason}")
     if result.warnings:
         lines.extend(["", "## Предупреждения", ""])
         lines.extend(f"- {warning}" for warning in result.warnings)

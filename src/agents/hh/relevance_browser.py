@@ -6,6 +6,7 @@ from typing import Any
 from src.agents.hh.debug import append_description_extraction_log
 from src.agents.hh.models import HhBrowserRunner, HhCollectionPolicy, HhVacancy
 from src.agents.hh.relevance import (
+    HhClassificationResult,
     HhHybridVacancyRelevanceClassifier,
     HhVacancyBatchAnalyzer,
     HhVacancyRelevance,
@@ -25,17 +26,42 @@ async def classify_hh_vacancies(
     title_llm_max_concurrency: int = 3,
     description_debug_directory: Path | None = None,
 ) -> list[HhVacancyRelevance]:
+    return (
+        await classify_hh_vacancies_detailed(
+            query=query,
+            vacancies=vacancies,
+            analyzer=analyzer,
+            browser_runner=browser_runner,
+            collection_policy=collection_policy,
+            title_analyzer=title_analyzer,
+            title_llm_max_concurrency=title_llm_max_concurrency,
+            description_debug_directory=description_debug_directory,
+        )
+    ).decisions
+
+
+async def classify_hh_vacancies_detailed(
+    *,
+    query: str,
+    vacancies: list[HhVacancy],
+    analyzer: HhVacancyBatchAnalyzer,
+    browser_runner: HhBrowserRunner | None,
+    collection_policy: HhCollectionPolicy,
+    title_analyzer: HhVacancyTitleBatchAnalyzer | None = None,
+    title_llm_max_concurrency: int = 3,
+    description_debug_directory: Path | None = None,
+) -> HhClassificationResult:
     if browser_runner is None:
         return await HhHybridVacancyRelevanceClassifier(
             analyzer,
             title_analyzer=title_analyzer,
             title_llm_max_concurrency=title_llm_max_concurrency,
-        ).classify(
+        ).classify_detailed(
             query=query,
             vacancies=vacancies,
         )
 
-    async def classify_on_page(page: Any) -> list[HhVacancyRelevance]:
+    async def classify_on_page(page: Any) -> HhClassificationResult:
         description_loader = HhVacancyDescriptionLoader(
             page,
             timeout_ms=browser_runner.hh_timeout_ms,
@@ -76,6 +102,6 @@ async def classify_hh_vacancies(
             title_llm_max_concurrency=title_llm_max_concurrency,
             description_loader=load_description,
         )
-        return await relevance_classifier.classify(query=query, vacancies=vacancies)
+        return await relevance_classifier.classify_detailed(query=query, vacancies=vacancies)
 
     return await browser_runner.run_with_hh_page(classify_on_page)

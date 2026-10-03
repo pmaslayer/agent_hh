@@ -33,6 +33,7 @@ class FakeLocator:
         self.page = page
         self.selector = selector
 
+    @property
     def first(self) -> FakeLocator:
         return self
 

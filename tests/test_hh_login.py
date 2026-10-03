@@ -1,67 +1,41 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import pytest
-from scripts.hh_login import _wait_for_login_confirmation, _wait_for_page_close
+from scripts.hh_login import _open_login_page_and_wait
+
+
+class FakeBrowserContext:
+    def __init__(self) -> None:
+        self.closed = asyncio.Event()
+        self.waited_events: list[tuple[str, int]] = []
+
+    async def wait_for_event(self, event_name: str, **kwargs: Any) -> None:
+        self.waited_events.append((event_name, kwargs["timeout"]))
+        await self.closed.wait()
 
 
 class FakeLoginPage:
     def __init__(self) -> None:
-        self.waited_events: list[str] = []
-        self.closed = False
+        self.context = FakeBrowserContext()
+        self.navigation: tuple[str, str] | None = None
 
-    async def wait_for_event(self, event_name: str) -> None:
-        self.waited_events.append(event_name)
-        self.closed = True
-
-    def is_closed(self) -> bool:
-        return self.closed
+    async def goto(self, url: str, *, wait_until: str) -> None:
+        self.navigation = (url, wait_until)
 
 
 @pytest.mark.asyncio
-async def test_login_confirmation_uses_enter_when_stdin_is_available() -> None:
+async def test_login_stays_open_until_browser_closes() -> None:
     page = FakeLoginPage()
 
-    await _wait_for_login_confirmation(page, input_func=lambda: "")
+    login = asyncio.create_task(_open_login_page_and_wait(page))
+    await asyncio.sleep(0)
 
-    assert page.waited_events == []
-    assert page.closed is False
+    assert page.navigation == ("https://hh.ru/account/login", "commit")
+    assert page.context.waited_events == [("close", 0)]
+    assert not login.done()
 
-
-@pytest.mark.asyncio
-async def test_login_confirmation_waits_for_browser_close_when_stdin_is_unavailable(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    page = FakeLoginPage()
-
-    def raise_eof() -> str:
-        raise EOFError
-
-    await _wait_for_login_confirmation(page, input_func=raise_eof)
-
-    captured = capsys.readouterr()
-    assert "Консольный ввод недоступен" in captured.out
-    assert page.waited_events == ["close"]
-    assert page.closed is True
-
-
-@pytest.mark.asyncio
-async def test_wait_for_page_close_supports_pages_without_close_event(monkeypatch: Any) -> None:
-    class PollOnlyPage:
-        def __init__(self) -> None:
-            self.calls = 0
-
-        def is_closed(self) -> bool:
-            self.calls += 1
-            return self.calls >= 2
-
-    async def fake_sleep(delay: float) -> None:
-        assert delay == 1
-
-    monkeypatch.setattr("scripts.hh_login.asyncio.sleep", fake_sleep)
-    page = PollOnlyPage()
-
-    await _wait_for_page_close(page)
-
-    assert page.calls == 2
+    page.context.closed.set()
+    await login

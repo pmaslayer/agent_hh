@@ -1,2 +1,89 @@
 [0920/223555.779:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
 [0920/223556.082:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0xd4c074c0200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1003/120220.089:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120228.777:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x35c02f77600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1003/120236.359:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120236.899:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120246.364:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x35c07fec600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1003/120246.739:ERROR:net\socket\ssl_client_socket_impl.cc:944] handshake failed; returned -1, SSL error code 1, net_error -202
+[1003/120246.739:ERROR:net\socket\ssl_client_socket_impl.cc:944] handshake failed; returned -1, SSL error code 1, net_error -202
+[1003/120246.948:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120312.408:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120314.031:ERROR:net\socket\ssl_client_socket_impl.cc:944] handshake failed; returned -1, SSL error code 1, net_error -202
+[1003/120314.046:ERROR:net\socket\ssl_client_socket_impl.cc:944] handshake failed; returned -1, SSL error code 1, net_error -202
+[1003/120320.962:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120321.394:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x35c02f7a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1003/120350.125:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120356.327:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120359.948:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120406.474:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120409.820:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120418.509:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120428.527:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120435.143:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120534.714:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120542.453:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120546.131:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120554.690:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120603.673:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120613.924:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120620.536:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120641.908:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120651.197:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120658.495:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120702.220:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120708.582:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120711.165:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120718.198:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120721.284:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120747.400:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120753.004:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/120755.822:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120803.894:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120813.497:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120823.763:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120858.565:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120908.073:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120917.482:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120925.640:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120935.355:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/120958.136:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121006.963:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121015.435:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121024.789:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121032.903:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121112.353:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121119.562:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121122.804:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121133.324:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121141.978:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121145.101:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121151.633:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121155.032:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121202.321:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121231.231:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121241.179:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121251.300:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121259.550:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121305.948:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121309.015:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121334.916:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121344.063:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121350.962:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121353.406:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121401.309:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121409.427:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121443.049:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121450.649:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121453.506:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121503.913:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121511.492:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121521.606:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121556.079:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121605.049:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121611.520:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121614.164:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121623.084:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121628.339:WARNING:third_party\webrtc\media\engine\webrtc_voice_engine.cc:804] Attempting to stop aecdump when no audio processing module is present
+[1003/121631.609:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.
+[1003/121701.562:INFO:third_party\blink\renderer\modules\peerconnection\peer_connection_dependency_factory.cc:941] Running WebRTC with a combined Network and Worker thread.

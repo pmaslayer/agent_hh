@@ -79,8 +79,12 @@ class HhVacancyDescriptionError(RuntimeError):
     """Ошибка открытия страницы или извлечения описания вакансии HH."""
 
 
+class HhVacancyInspectionStopped(HhVacancyDescriptionError):
+    """HH требует действия пользователя; остальные описания пока не открываем."""
+
+
 class HhVacancyDescriptionLoader:
-    """Последовательно загружает описания вакансий в текущей вкладке HH."""
+    """Последовательно загружает описания вакансий в отдельных вкладках HH."""
 
     def __init__(
         self,
@@ -98,32 +102,56 @@ class HhVacancyDescriptionLoader:
         if self._loaded_count:
             await HumanBehavior(self._collection_policy).wait_before_next_vacancy(self._page)
         self._loaded_count += 1
-
+        page = await self._page.context.new_page()
         try:
-            await self._page.goto(
-                vacancy.url,
-                wait_until="domcontentloaded",
-                timeout=self._timeout_ms,
+            try:
+                await page.goto(
+                    vacancy.url,
+                    wait_until="domcontentloaded",
+                    timeout=self._timeout_ms,
+                )
+            except Exception as exc:  # noqa: BLE001
+                raise HhVacancyDescriptionError(
+                    f"Не удалось открыть страницу вакансии: {exc}"
+                ) from exc
+
+            page_text = await get_body_text(page)
+            current_url = str(getattr(page, "url", vacancy.url))
+            if requires_manual_login(current_url, page_text):
+                raise HhVacancyInspectionStopped(LOGIN_HINT)
+
+            manual_check_message = await wait_for_manual_check_resolution(
+                page, self._collection_policy
             )
-        except Exception as exc:  # noqa: BLE001
-            raise HhVacancyDescriptionError(f"Не удалось открыть страницу вакансии: {exc}") from exc
+            if manual_check_message is not None:
+                raise HhVacancyInspectionStopped(manual_check_message)
 
-        page_text = await get_body_text(self._page)
-        current_url = str(getattr(self._page, "url", vacancy.url))
-        if requires_manual_login(current_url, page_text):
-            raise HhVacancyDescriptionError(LOGIN_HINT)
+            locator = page.locator(", ".join(_VACANCY_DESCRIPTION_SELECTORS)).first
+            try:
+                await locator.wait_for(state="visible", timeout=min(self._timeout_ms, 5_000))
+            except Exception:  # noqa: BLE001
+                pass  # На некоторых страницах описание есть только в общем тексте.
+            else:
+                behavior = HumanBehavior(self._collection_policy)
+                await behavior.wait_like_user(page)
+                await behavior.scroll_into_view(page, locator, self._timeout_ms)
 
-        manual_check_message = await wait_for_manual_check_resolution(
-            self._page,
-            self._collection_policy,
-        )
-        if manual_check_message is not None:
-            raise HhVacancyDescriptionError(manual_check_message)
+            if requires_manual_login(
+                str(getattr(page, "url", vacancy.url)), await get_body_text(page)
+            ):
+                raise HhVacancyInspectionStopped(LOGIN_HINT)
+            manual_check_message = await wait_for_manual_check_resolution(
+                page, self._collection_policy
+            )
+            if manual_check_message is not None:
+                raise HhVacancyInspectionStopped(manual_check_message)
 
-        description = await extract_clean_hh_vacancy_text(self._page)
-        if not description:
-            raise HhVacancyDescriptionError("Описание вакансии не найдено на странице HH.ru")
-        return vacancy.model_copy(update={"description": description})
+            description = await extract_clean_hh_vacancy_text(page)
+            if not description:
+                raise HhVacancyDescriptionError("Описание вакансии не найдено на странице HH.ru")
+            return vacancy.model_copy(update={"description": description})
+        finally:
+            await page.close()
 
 
 async def load_hh_vacancy_descriptions(
@@ -133,7 +161,7 @@ async def load_hh_vacancy_descriptions(
     timeout_ms: int,
     collection_policy: HhCollectionPolicy | None = None,
 ) -> list[HhVacancy]:
-    """Загрузить описания списка вакансий через одну авторизованную вкладку HH."""
+    """Загрузить описания списка вакансий через отдельные вкладки одного профиля HH."""
     loader = HhVacancyDescriptionLoader(
         page,
         timeout_ms=timeout_ms,
