@@ -83,8 +83,13 @@ class HhVacancyReportStorage:
         report_time = started_at or result.started_at or datetime.now().astimezone()
         stem = safe_vacancy_report_stem(original_query)
         method_counts = {method: 0 for method in ("script", "llm", "fallback")}
+        stage_counts = {stage: 0 for stage in ("title", "description", "fallback")}
+        llm_stage_counts = {stage: 0 for stage in ("title", "description")}
         for item in [*relevant, *irrelevant]:
             method_counts[item.method] += 1
+            stage_counts[item.decision_stage] += 1
+            if item.method == "llm":
+                llm_stage_counts[item.decision_stage] += 1
         self._storage_dir.mkdir(parents=True, exist_ok=True)
         relevant_path = self._storage_dir / f"{report_time:%Y.%m.%d_%H-%M}_{stem}_relevant.md"
         irrelevant_path = self._storage_dir / f"{report_time:%Y.%m.%d_%H-%M}_{stem}_irrelevant.md"
@@ -99,6 +104,8 @@ class HhVacancyReportStorage:
                 unread_count=unread_count,
                 classification_stop_reason=classification_stop_reason,
                 method_counts=method_counts,
+                stage_counts=stage_counts,
+                llm_stage_counts=llm_stage_counts,
                 report_time=report_time,
             ),
             encoding="utf-8",
@@ -114,6 +121,8 @@ class HhVacancyReportStorage:
                 unread_count=unread_count,
                 classification_stop_reason=classification_stop_reason,
                 method_counts=method_counts,
+                stage_counts=stage_counts,
+                llm_stage_counts=llm_stage_counts,
                 report_time=report_time,
             ),
             encoding="utf-8",
@@ -164,10 +173,18 @@ def render_relevance_report(
     unread_count: int = 0,
     classification_stop_reason: str | None = None,
     method_counts: dict[str, int],
+    stage_counts: dict[str, int],
+    llm_stage_counts: dict[str, int],
     report_time: datetime,
 ) -> str:
     """Сформировать отчёт одной категории после фильтрации по названию."""
     all_items = list(items)
+    report_llm_title_count = sum(
+        item.method == "llm" and item.decision_stage == "title" for item in all_items
+    )
+    report_llm_description_count = sum(
+        item.method == "llm" and item.decision_stage == "description" for item in all_items
+    )
     category_title = "Релевантные вакансии" if category == "relevant" else "Нерелевантные вакансии"
     lines = [
         f"# HH: {original_query}",
@@ -197,9 +214,16 @@ def render_relevance_report(
         f"- В этом отчёте: {len(all_items)}",
         f"- Решено скриптом (всего): {method_counts['script']}",
         f"- Решено через LLM (всего): {method_counts['llm']}",
+        f"- Решено по названию (всего): {stage_counts['title']}",
+        f"- Решено через LLM по названию (всего): {llm_stage_counts['title']}",
+        f"- Решено через LLM по описанию (всего): {llm_stage_counts['description']}",
         f"- Переведено в fallback (всего): {method_counts['fallback']}",
         f"- Решено скриптом в этом отчёте: {sum(item.method == 'script' for item in all_items)}",
         f"- Решено через LLM в этом отчёте: {sum(item.method == 'llm' for item in all_items)}",
+        "- Решено по названию в этом отчёте: "
+        f"{sum(item.decision_stage == 'title' for item in all_items)}",
+        f"- Решено через LLM по названию в этом отчёте: {report_llm_title_count}",
+        f"- Решено через LLM по описанию в этом отчёте: {report_llm_description_count}",
         "- Переведено в fallback в этом отчёте: "
         f"{sum(item.method == 'fallback' for item in all_items)}",
         f"- Причина остановки: {_format_filter(result.stop_reason)}",
@@ -236,6 +260,10 @@ def _render_relevance_vacancy(index: int, item: HhVacancyRelevance) -> list[str]
         f"- Релевантность: {'да' if item.relevant else 'нет'}",
         f"- Метод решения: {method_name}",
         f"- Метод решения (код): {item.method}",
+        "- Уровень классификации: "
+        + {"title": "название", "description": "описание", "fallback": "fallback"}[
+            item.decision_stage
+        ],
         f"- Причина: {item.reason}",
         "",
     ]

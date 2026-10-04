@@ -1,0 +1,464 @@
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=1&search_session_id=55e0429f-bd9d-4470-87d2-cd2b895129c3&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=2&search_session_id=55e0429f-bd9d-4470-87d2-cd2b895129c3&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=3&search_session_id=55e0429f-bd9d-4470-87d2-cd2b895129c3&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=4&search_session_id=55e0429f-bd9d-4470-87d2-cd2b895129c3&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=5&search_session_id=55e0429f-bd9d-4470-87d2-cd2b895129c3&hhtmFrom=vacancy_search_list).
+HH debug report
+URL: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=6&search_session_id=55e0429f-bd9d-4470-87d2-cd2b895129c3&hhtmFrom=vacancy_search_list
+cards_found: 50
+rows_before_filter: 50
+rows_after_filter: 50
+limit: 500
+rows_returned_to_llm: 50
+Parsed cards:
+1. included: true
+card_selector: [class*="vacancy-card"]
+title: Контент-редактор / SMM-продюсер | selector: [data-qa="serp-item__title"]
+company: ООО Брук Продакшн | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 50 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137609863?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Контент-редактор / SMM-продюсер от 50 000 ₽ за месяц, до вычета налогов Опыт 1-3 года ООО Брук Продакшн МоскваКропоткинская Разговаривать с основателем и командой и находить внутри этих разговоров темы. Следить за проектами и понимать, где появился хороший кейс... Умение пользоваться AI-инструментами как рабочим инструментом, а не заменой собственной мысли. — Самостоятельность, скорость и способность вести сразу два голоса... Откликнуться
+2. included: true
+card_selector: [class*="vacancy-card"]
+title: Операционный директор (COO/Chief Operating Officer) | selector: [data-qa="serp-item__title"]
+company: ООО СофтЭффект | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 150 000 – 400 000 ₽ за месяц, на руки Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137609834?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Операционный директор (COO/Chief Operating Officer) 150 000 – 400 000 ₽ за месяц, на руки Опыт 3-6 лет ООО СофтЭффект 4.3 • 19 отзывов МоскваБалтийская и еще 1 Разбирать нестандартные ситуации и системные проблемы. Пересматривать существующие бизнес-процессы с использованием AI и автоматизации: сокращать ручные операции, ускорять выполнение... Продвинутый практический опыт использования AI - обязательное требование. Важно применение AI не только для подготовки текстов и поиска информации, а для... Откликнуться
+3. included: true
+card_selector: [class*="vacancy-card"]
+title: Директор по маркетингу / Директор по развитию продуктов и каналов продаж | selector: [data-qa="serp-item__title"]
+company: ООО МК Групп | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137174904?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Директор по маркетингу / Директор по развитию продуктов и каналов продаж Опыт 3-6 лет ООО МК Групп 3.9 • 11 отзывов Санкт-ПетербургЛесная и еще 3 Принимать решения о масштабировании, изменении или закрытии экспериментов. Применять AI для исследований, анализа, подготовки прототипов и автоматизации, проверяя качество результата. - Какой опыт нам важен: Опыт руководства ростом, маркетингом, продуктом или бизнес-направлением. Подтверждённые кейсы создания и развития каналов, запуска продуктов... Откликнуться
+4. included: true
+card_selector: [class*="vacancy-card"]
+title: Python Backend Engineer Senior | selector: [data-qa="serp-item__title"]
+company: Копылова Татьяна Алексеевна | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 3 000 – 5 000 $ за месяц, до вычета налогов Опыт более 6 лет Можно удалённо Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Краснодар | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137765857?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Python Backend Engineer Senior 3 000 – 5 000 $ за месяц, до вычета налогов Опыт более 6 лет Можно удалённо Выплаты: Раз в месяц Копылова Татьяна Алексеевна 4.7 • 1 отзыв Краснодар Разрабатывать backend сложной SaaS/ERP-системы на Python. - Вместе с заказчиком и domain experts разбирать бизнес-процессы и переводить их... Определять границы bounded contexts, моделировать aggregates, entities, value objects, invariants и domain events. Обязательно. - Сильное знание Python. - Опыт создания и... Откликнуться
+5. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по работе с клиентами | selector: [data-qa="serp-item__title"]
+company: Ai-UP | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 100 000 – 250 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/136968844?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Менеджер по работе с клиентами 100 000 – 250 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц Ai-UP 4.6 • 5 отзывов Санкт-ПетербургЕлизаровская и еще 3 Возвращать пользователей, которые перестали пользоваться сервисом. — Предлагать дополнительные услуги AI-UP, в том числе колл-центр. — Вести клиентскую базу и... Связываться с новыми пользователями, зарегистрировавшимися в AI-UP. — Опыт в продажах или работе с клиентами от полугода — сфера не важна... Откликнуться
+6. included: true
+card_selector: [class*="vacancy-card"]
+title: Администратор HelpDeskEddy / Support Systems Owner | selector: [data-qa="serp-item__title"]
+company: ИП Глушкова Ксения Евгеньевна | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137174363?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Администратор HelpDeskEddy / Support Systems Owner Опыт 1-3 года Можно удалённо ИП Глушкова Ксения Евгеньевна Москва Определять, находится ли причина проблемы в настройках HDE, интеграции, AI-агенте или на стороне разработки. Воспроизводить ошибки, собирать необходимую техническую... Понимание основных ограничений LLM и способов тестирования AI-ответов. Опыт работы с Postman, SQL и no-code/low-code-инструментами. Откликнуться
+7. included: true
+card_selector: [class*="vacancy-card"]
+title: Администратор HelpDeskEddy / Support Systems Owner | selector: [data-qa="serp-item__title"]
+company: ИП Глушкова Ксения Евгеньевна | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137174364?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Администратор HelpDeskEddy / Support Systems Owner Опыт 1-3 года Можно удалённо ИП Глушкова Ксения Евгеньевна Минск Определять, находится ли причина проблемы в настройках HDE, интеграции, AI-агенте или на стороне разработки. Воспроизводить ошибки, собирать необходимую техническую... Понимание основных ограничений LLM и способов тестирования AI-ответов. Опыт работы с Postman, SQL и no-code/low-code-инструментами. Откликнуться
+8. included: true
+card_selector: [class*="vacancy-card"]
+title: Бренд- дизайнер | selector: [data-qa="serp-item__title"]
+company: look.online | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 100 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137539295?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Бренд- дизайнер от 100 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо look.online 4.6 • 43 отзыва МоскваЗорге и еще 3 Препресс: подготовка файлов в AI, PDF, SVG, вылеты, цветопроба, работа с типографией. Брендбук v1: логотип и его версии, палитра... Портфолио с системами, а не с отдельными красивыми макетами: покажите проект, где вы задали правила и их потом применяли другие. Откликнуться
+9. included: true
+card_selector: [class*="vacancy-card"]
+title: SEO-специалист | selector: [data-qa="serp-item__title"]
+company: Пономарев Андрей Юрьевич | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 60 000 – 110 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Волгоград | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138084232?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек SEO-специалист 60 000 – 110 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц Пономарев Андрей Юрьевич Волгоград Отвечает в течение 1 дня Можно без резюме Один раз в неделю проводить видеовстречу с клиентом: обсуждать результаты, отчётность, стратегию и дальнейший план работ. Использовать AI-инструменты и... Опыт самостоятельной работы с SEO-проектами от 1 года. Уверенное понимание технического SEO и принципов ранжирования. Опыт работы с семантикой... Откликнуться Связаться
+10. included: true
+card_selector: [class*="vacancy-card"]
+title: Бухгалтер по первичной документации (удаленно) | selector: [data-qa="serp-item__title"]
+company: ООО Блю Вэйл | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 70 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва, р-н Красносельский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137395562?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Бухгалтер по первичной документации (удаленно) 70 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо ООО Блю Вэйл Москва, р-н Красносельский Принимать, проверять и своевременно отражать в учёте первичные документы: УПД, ТОРГ-12, акты выполненных работ и оказанных услуг, кассовые чеки... Опыт работы бухгалтером по первичной документации от 2 лет. Профильное среднее профессиональное или высшее образование: бухгалтерский учёт, экономика, финансы, банковское... Откликнуться
+11. included: true
+card_selector: [class*="vacancy-card"]
+title: Веб-дизайнер | selector: [data-qa="serp-item__title"]
+company: look.online | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 70 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Можно удалённо Подработка | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137539183?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Веб-дизайнер от 70 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Можно удалённо Подработка look.online 4.6 • 43 отзыва МоскваЗорге и еще 3 Развивать UX/UI сайта: главную, листинги, карточку товара, поиск, избранное, корзину, checkout и личный кабинет. Создавать визуальные решения для дропов... Понимание того, как дизайн влияет на конверсию, клики, вовлечённость и продажи. Интерес к AI-инструментам, геймификации и прочим механикам эмоционального... Откликнуться
+12. included: true
+card_selector: [class*="vacancy-card"]
+title: IT менеджер | selector: [data-qa="serp-item__title"]
+company: Aston | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 60 000 – 170 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137539168?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек IT менеджер 60 000 – 170 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо Aston 4.6 • 320 отзывов Санкт-ПетербургВладимирская и еще 3 Delivery Manager (управление производственными процессами и качеством поставки ИТ-решений). ITSM-менеджер (управление ИТ-услугами). Ресурсный менеджер (стратегическое планирование команд). Английский язык на уровне B2 и выше. Интерес к инновациям: AI, Machine Learning и современным подходам к управлению разработкой. Откликнуться
+13. included: true
+card_selector: [class*="vacancy-card"]
+title: Дизайнер | selector: [data-qa="serp-item__title"]
+company: ИП ОРЛОВ МАКСИМ АЛЕКСЕЕВИЧ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 80 000 – 100 000 ₽ за месяц, на руки Без опыта Можно удалённо Выплаты: Раз в неделю | selector: [class*="compensation"]
+location: Суздаль | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137828334?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 13 человек Дизайнер 80 000 – 100 000 ₽ за месяц, на руки Без опыта Можно удалённо Выплаты: Раз в неделю ИП ОРЛОВ МАКСИМ АЛЕКСЕЕВИЧ Суздаль Можно без резюме Создавать красивые баннеры, карточки и другие визуалы. Оформлять публикации и материалы для HR-проектов. Адаптировать готовые макеты под разные форматы. Нам не важно, сделали вы часть работы вручную или использовали современные AI-инструменты. Не ждём от вас большого опыта. Откликнуться
+14. included: true
+card_selector: [class*="vacancy-card"]
+title: Middle PR-специалист (B2B инжиниринг и производство) | selector: [data-qa="serp-item__title"]
+company: ГК ЭнергоПроф | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137978762?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Middle PR-специалист (B2B инжиниринг и производство) Опыт 3-6 лет ГК ЭнергоПроф 4.6 • 41 отзыв МоскваИзмайлово и еще 3 Подготовка материалов: написание и выпуск колонок, кейсов, комментариев и релизов (с привлечением наших инженеров и внутренних экспертов, использованием AI-инструментов... Образование высшее (экономическое, гуманитарное, техническое). Переговорные навыки: подтвержденный опыт договоренностей со СМИ и организаторами мероприятий о бесплатных или льготных интеграциях. Откликнуться
+15. included: true
+card_selector: [class*="vacancy-card"]
+title: IT менеджер | selector: [data-qa="serp-item__title"]
+company: Aston | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 60 000 – 170 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137539094?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 18 человек IT менеджер 60 000 – 170 000 ₽ за месяц, до вычета налогов Без опыта Можно удалённо Aston 4.6 • 320 отзывов МоскваБотанический сад и еще 3 Delivery Manager (управление производственными процессами и качеством поставки ИТ-решений). ITSM-менеджер (управление ИТ-услугами). Ресурсный менеджер (стратегическое планирование команд). Английский язык на уровне B2 и выше. Интерес к инновациям: AI, Machine Learning и современным подходам к управлению разработкой. Откликнуться
+16. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по работе с клиентами | selector: [data-qa="serp-item__title"]
+company: ПАО Совкомбанк. Продажи | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 70 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Волхов, улица Юрия Гагарина, 11 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137765403?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Менеджер по работе с клиентами от 70 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц ПАО Совкомбанк. Продажи 4.3 • 9032 отзыва Волхов, улица Юрия Гагарина, 11 Интервью о жизни в компании Откликнитесь среди первых Консультировать клиентов в нашем современном офисе. Оформлять самые популярные продукты: карты «Халва», кредиты, вклады, страхование. Помогать клиентам решать финансовые вопросы... Откликнуться Связаться
+17. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по прогнозированию продаж (Demand Planner) | selector: [data-qa="serp-item__title"]
+company: Greencosmetics | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137538986?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Менеджер по прогнозированию продаж (Demand Planner) Опыт 3-6 лет Greencosmetics 4.4 • 60 отзывов МоскваКалужская Разработать и внедрить единый процесс прогнозирования продаж: определить этапы, сроки, участников, зоны ответственности и правила формирования прогноза. Организовать регулярные циклы... Опыт работы с APS- или Demand Planning-системами. Опыт применения AI-инструментов для анализа данных, прогнозирования спроса и автоматизации процессов. Откликнуться
+18. included: true
+card_selector: [class*="vacancy-card"]
+title: Старший программист 1С | selector: [data-qa="serp-item__title"]
+company: ТЕКСТАЙМ ГК | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/136037096?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Старший программист 1С Опыт более 6 лет ТЕКСТАЙМ ГК 4.0 • 29 отзывов МоскваБеговая Поддержка и развитие текущего функционала 1С:ERP, 1С:Документооборот, 1С:Бухгалтерия, 1С:ЗУП. Разработка и оптимизация... Опыт построения аналитических отчётов для руководства. Опыт применения vibe-coding (AI-инструментов) для разработки на 1С — при отсутствии готовы... Откликнуться Связаться
+19. included: true
+card_selector: [class*="vacancy-card"]
+title: Middle PHP developer | selector: [data-qa="serp-item__title"]
+company: ООО ДЕВХЭД | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137538958?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Middle PHP developer Опыт 1-3 года ООО ДЕВХЭД МинскАкадемия наук Develop complex e-commerce solutions, including warehouse operations management, order and payment management, and inventory management systems. Build APIs to... Ability to effectively integrate AI tools into the development workflow and critically evaluate AI-generated code and solution. Откликнуться
+20. included: true
+card_selector: [class*="vacancy-card"]
+title: IT Recruiter / Talent Acquisition Specialist | selector: [data-qa="serp-item__title"]
+company: ЧК Nova Vision AI | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо Подработка | selector: [class*="compensation"]
+location: Алматы | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137172673?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: IT Recruiter / Talent Acquisition Specialist Опыт 1-3 года Можно удалённо Подработка ЧК Nova Vision AI Алматы Совместно с founders формировать профиль кандидата и требования к вакансии. Размещать вакансии и работать с входящими откликами. Активно искать кандидатов... Сильная коммуникация. Ответственность за результат и соблюдение договорённостей. Опыт найма AI / ML / Computer Vision специалистов. Работа со стартапами и небольшими... Откликнуться
+21. included: true
+card_selector: [class*="vacancy-card"]
+title: Copywriter&Support Manager | selector: [data-qa="serp-item__title"]
+company: ООО ЭППИФАЙ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137608838?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Copywriter&Support Manager Опыт 1-3 года Можно удалённо ООО ЭППИФАЙ МинскМолодежная вести полный цикл ASO-оптимизации. - поддержка пользователей в App Store и через Email. - собирать feedback пользователей и анализировать паттерны. - опыт работы с ChatGPT, Claude или другими AI - ОБЯЗАТЕЛЬНО. - отличный английский (письменный и устный), дополнительные иностранные языки будут преимуществом. - Откликнуться Связаться
+22. included: true
+card_selector: [class*="vacancy-card"]
+title: Директор по информационным технологиям (CIO) / IT-Director | selector: [data-qa="serp-item__title"]
+company: Novo BI | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 400 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва, р-н Можайский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137608781?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек Директор по информационным технологиям (CIO) / IT-Director до 400 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Novo BI 4.1 • 4 отзыва Москва, р-н Можайский Техническая поддержка и сопровождение: выстраивание процессов технической поддержки и сопровождения, контроль SLA, NPS, управление инцидентами. AI в разработке: внедрение ИИ... Технологический стек и инструменты: Архитектура и тренды: микросервисная архитектура, облачные технологии, контейнеризация, DevOps-практики (CI/CD). AI-инструменты: Copilot, Cursor... Откликнуться
+23. included: true
+card_selector: [class*="vacancy-card"]
+title: Юрист по договорной работе | selector: [data-qa="serp-item__title"]
+company: Aviasales.ru | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137171918?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Юрист по договорной работе Опыт 3-6 лет Можно удалённо Aviasales.ru 4.2 • 41 отзыв Москва Самостоятельно готовить, проверять и согласовывать коммерческие договоры и дополнительные соглашения. Работать с агентскими схемами, лицензионными договорами и другими видами коммерческих... Опыт работы с агентскими и лицензионными договорами. Опыт с правом ОАЭ и другими иностранными юрисдикциями. Опыт использования AI для автоматизации... Откликнуться
+24. included: true
+card_selector: [class*="vacancy-card"]
+title: AI-инженер мультиагентных систем | selector: [data-qa="serp-item__title"]
+company: Домклик | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137608656?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек AI-инженер мультиагентных систем Опыт 1-3 года Можно удалённо Домклик 4.4 • 190 отзывов МоскваКутузовская и еще 2 Активное участие в проработке архитектур AI-агентов/мультиагентов и ML System Design (мультиагенты, RAG, structured output, настройка guardrails). Практический опыт, с упором в NLP и создание AI-агентов (от 2 лет). Знание NLP стека от tf-idf до... Откликнуться
+25. included: true
+card_selector: [class*="vacancy-card"]
+title: Sales Development Representative (SDR) | selector: [data-qa="serp-item__title"]
+company: InAppStory | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137171694?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Sales Development Representative (SDR) Опыт 1-3 года Можно удалённо InAppStory 4.1 • 3 отзыва Санкт-ПетербургГорьковская Можно без резюме Поиск и первичная квалификация компаний и контактов в соответствии с ICP-критериями. Проведение outreach-кампаний через LinkedIn, email и другие... Опыт работы с современным outbound-стеком и AI-инструментами. Будет преимуществом опыт работы в B2B SaaS. Откликнуться
+26. included: true
+card_selector: [class*="vacancy-card"]
+title: Руководителя продукта "Исполнители" | selector: [data-qa="serp-item__title"]
+company: ООО Верме | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137538447?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Руководителя продукта "Исполнители" Опыт более 6 лет ООО Верме 4.6 • 36 отзывов МоскваБелорусская и еще 3 Аналитикой и экспериментами: Управлять системой метрик направления. Обеспечивать валидность экспериментов. Внедрять AI-инструменты в продукт и процессы. Масштабировать успешные решения. Опыт найма и развития PM. Понимание ML/AI. Знание Python (pandas) будет плюсом. Опыт полевых исследований. Понимание 289-ФЗ и... Откликнуться
+27. included: true
+card_selector: [class*="vacancy-card"]
+title: Руководитель дизайн-проектов / Design Operations Lead (офис) | selector: [data-qa="serp-item__title"]
+company: АО Конаково | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 160 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137394359?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Руководитель дизайн-проектов / Design Operations Lead (офис) от 160 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц АО Конаково МоскваМнёвники и еще 3 Организовать работу нового дизайн-отдела. Управлять потоком задач по ассортименту (сотни SKU, регулярные обновления). Планировать сроки, приоритеты и загрузку команды. Опыт управления дизайн-командой / production-командой / креативным отделом. Сильные навыки организации процессов и многозадачности. Умение держать большой поток задач без... Откликнуться
+28. included: true
+card_selector: [class*="vacancy-card"]
+title: Системный аналитик | selector: [data-qa="serp-item__title"]
+company: ЗАО Интернет-магазин Евроопт | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135900849?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Системный аналитик Опыт 3-6 лет ЗАО Интернет-магазин Евроопт МинскКаменная Горка Собирать, анализировать, уточнять и формализировать требования, полученные от внутреннего заказчика или владельца продукта. Заниматься построением архитектуры решения совместно с лидом... Коммуникабельность и ориентированность на результат. Будет плюсом: - Инновационные технологии: опыт работы с AI-агентами,prompt-инжинирингом или LLM-сервисами. - Откликнуться Связаться
+29. included: true
+card_selector: [class*="vacancy-card"]
+title: AI-креатор / AI-дизайнер | selector: [data-qa="serp-item__title"]
+company: Созвездие Красоты - Smart Buy | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137606913?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек AI-креатор / AI-дизайнер Опыт 1-3 года Можно удалённо Созвездие Красоты - Smart Buy 4.2 • 42 отзыва Москва Генерация изображений и коротких AI-видео для Reels, Shorts, VK Клипов, Telegram. Создание рекламных креативов, визуальных концепций и серий в... Опыт создания коммерческого визуального контента для соцсетей. Практический опыт работы с нейросетями для генерации изображений и видео. Владение графическими редакторами... Откликнуться
+30. included: true
+card_selector: [class*="vacancy-card"]
+title: Team Lead клиентской поддержки | selector: [data-qa="serp-item__title"]
+company: ИП Глушкова Ксения Евгеньевна | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 120 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137271309?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Team Lead клиентской поддержки до 120 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц ИП Глушкова Ксения Евгеньевна Москва Значительная часть первой линии уже автоматизирована с помощью AI. Ежедневно контролировать состояние сервиса: входящий поток, нагрузку, бэклог, SLA, скорость решения... Практический опыт работы с чат-ботами, AI-автоматизацией или сценариями самообслуживания. Будет плюсом. Опыт работы в B2C-командах... Откликнуться
+31. included: true
+card_selector: [class*="vacancy-card"]
+title: Team Lead клиентской поддержки | selector: [data-qa="serp-item__title"]
+company: ИП Глушкова Ксения Евгеньевна | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 120 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Минск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137271310?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек Team Lead клиентской поддержки до 120 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц ИП Глушкова Ксения Евгеньевна Минск Значительная часть первой линии уже автоматизирована с помощью AI. Ежедневно контролировать состояние сервиса: входящий поток, нагрузку, бэклог, SLA, скорость решения... Практический опыт работы с чат-ботами, AI-автоматизацией или сценариями самообслуживания. Будет плюсом. Опыт работы в B2C-командах... Откликнуться
+32. included: true
+card_selector: [class*="vacancy-card"]
+title: Business Development Manager | selector: [data-qa="serp-item__title"]
+company: ТОО VAD ALLIANCE DISTRIBUTION | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 2 000 – 3 000 $ за месяц, на руки Опыт 3-6 лет Можно удалённо Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Ташкент | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138083954?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека Business Development Manager 2 000 – 3 000 $ за месяц, на руки Опыт 3-6 лет Можно удалённо Выплаты: Раз в месяц ТОО VAD ALLIANCE DISTRIBUTION Ташкент Мы работаем по всей территории СНГ, опираясь на AI-инструменты, партнёрскую модель и глубокую техническую экспертизу. Штаб-квартира находится в... Стратегическое мышление. Навыки развития партнёрских отношений. Ориентация на результат. Инициативность и предпринимательский подход. Понимание регионального контекста. Опыт с вендорами по... Откликнуться Связаться
+33. included: true
+card_selector: [class*="vacancy-card"]
+title: Специалист по нейросетям | selector: [data-qa="serp-item__title"]
+company: ИП Мусиенко Иван Александрович | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 80 000 ₽ за месяц, на руки Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137393976?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 10 человек Специалист по нейросетям от 80 000 ₽ за месяц, на руки Опыт 1-3 года ИП Мусиенко Иван Александрович МоскваГражданская и еще 3 Создание текстов, презентаций, изображений и визуальных материалов с помощью ИИ. Поиск и тестирование новых нейросетей и инструментов. Автоматизация рабочих процессов... Уверенное владение ChatGPT. Знание Claude, Midjourney и других ИИ-инструментов. Интерес к искусственному интеллекту и современным технологиям. Креативность, внимательность и... Откликнуться
+34. included: true
+card_selector: [class*="vacancy-card"]
+title: Рекрутер (iGaming) | selector: [data-qa="serp-item__title"]
+company: ИП Шлыков Станислав Игоревич | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Оренбург, р-н Ленинский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137537944?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Рекрутер (iGaming) Опыт 1-3 года Можно удалённо ИП Шлыков Станислав Игоревич 3.0 • 6 отзывов Оренбург, р-н Ленинский Ведение полного цикла подбора: от поиска кандидатов до оффера и преонбординга. Одновременное ведение 3–4 вакансий в обычном режиме, до... Самостоятельность, проактивность и готовность предлагать улучшения существующих процессов. Опыт использования AI-инструментов в рекрутменте (ChatGPT, Claude или аналоги) — для скрининга... Откликнуться
+35. included: true
+card_selector: [class*="vacancy-card"]
+title: Администратор магазина (Девонская) | selector: [data-qa="serp-item__title"]
+company: Fix Price. Магазины | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 58 600 – 95 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Альметьевск, Девонская улица, 89 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137407860?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Администратор магазина (Девонская) 58 600 – 95 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Fix Price. Магазины 3.9 • 5749 отзывов Альметьевск, Девонская улица, 89 Интервью о жизни в компании Можно без резюме Откликнитесь среди первых Организовывать работу грузчиков и продавцов-кассиров. Замещать заведующего магазином на время его отсутствия. Аккуратно выкладывать товар и актуализировать ценники. Опыт работы от 6 месяцев в розничной торговле. Вы уверенно владеете компьютером (ПК). При себе необходимо иметь паспорт, трудовую книжку... Откликнуться Связаться
+36. included: true
+card_selector: [class*="vacancy-card"]
+title: Администратор магазина (Усады) | selector: [data-qa="serp-item__title"]
+company: Fix Price. Магазины | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 62 600 – 100 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: село Усады, Дорожная улица, 6 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137967595?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Администратор магазина (Усады) 62 600 – 100 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Fix Price. Магазины 3.9 • 5749 отзывов село Усады, Дорожная улица, 6 Интервью о жизни в компании Можно без резюме Откликнитесь среди первых Организовывать работу грузчиков и продавцов-кассиров. Замещать заведующего магазином на время его отсутствия. Аккуратно выкладывать товар и актуализировать ценники. Опыт работы от 6 месяцев в розничной торговле. Вы уверенно владеете компьютером (ПК). При себе необходимо иметь паспорт, трудовую книжку... Откликнуться Связаться
+37. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер в банк (м. Купчино) | selector: [data-qa="serp-item__title"]
+company: ПАО Совкомбанк. Продажи | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 100 000 – 130 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137170565?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Менеджер в банк (м. Купчино) 100 000 – 130 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц ПАО Совкомбанк. Продажи 4.3 • 9032 отзыва Санкт-ПетербургКупчино Интервью о жизни в компании Можно без резюме Консультировать клиентов в нашем современном офисе. Оформлять самые популярные продукты: карты «Халва», кредиты, вклады, страхование. Помогать клиентам решать финансовые вопросы... Откликнуться Связаться
+38. included: true
+card_selector: [class*="vacancy-card"]
+title: Заместитель Руководителя | selector: [data-qa="serp-item__title"]
+company: ООО UNION STAFF | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 2 000 – 2 800 $ за месяц, на руки Опыт 1-3 года Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Ташкент, Юнусабадский район, массив Минор, 86А | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137537714?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Заместитель Руководителя 2 000 – 2 800 $ за месяц, на руки Опыт 1-3 года Выплаты: Раз в месяц ООО UNION STAFF Ташкент, Юнусабадский район, массив Минор, 86А Участие в реализации новых проектов компании. Использование современных AI-инструментов для фиксации итогов встреч, подготовки протоколов, постановки задач, систематизации информации... Уверенное владение Excel / Google Sheets, Word / Google Docs. Практический опыт использования AI-инструментов в ежедневной работе: протоколирование встреч, структурирование информации... Откликнуться
+39. included: true
+card_selector: [class*="vacancy-card"]
+title: Заместитель руководителя проектов | selector: [data-qa="serp-item__title"]
+company: ООО АйЭнДи Аркитектс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137977246?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Заместитель руководителя проектов Опыт 3-6 лет ООО АйЭнДи Аркитектс 4.5 • 18 отзывов МоскваПлощадь Ильича и еще 3 Отслеживание соответствия выполняемых работ техническому заданию. Согласование принятых проектных решений с Заказчиком. Контроль сроков и качества выпускаемой проектной и рабочей... Высшее техническое образование (инженерное или архитектурное). Свободное владение программами MS Office, AutoCAD, Revit (желательно). Знание норм, правил и стандартов, необходимых... Откликнуться Связаться
+40. included: true
+card_selector: [class*="vacancy-card"]
+title: Senior Software Test Engineer (Manual+Automation) | selector: [data-qa="serp-item__title"]
+company: Иностр. п. ОбъектСтиль/ Object Style | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет Можно удалённо | selector: [class*="compensation"]
+location: Тбилиси | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/135203792?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Senior Software Test Engineer (Manual+Automation) Опыт более 6 лет Можно удалённо Иностр. п. ОбъектСтиль/ Object Style Тбилиси Design, execute, and analyze automated test scripts for web UI, REST APIs, and database validation. Implement AI-assisted or agent... Strong hands-on test automation experience, including experience with AI-assisted or agent-driven testing. Practical experience with Grafana and... Откликнуться
+41. included: true
+card_selector: [class*="vacancy-card"]
+title: B2B Growth-маркетолог / Head of Marketing | selector: [data-qa="serp-item__title"]
+company: ООО Альфа-Информ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 120 000 – 250 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Пенза, р-н Первомайский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137170000?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека B2B Growth-маркетолог / Head of Marketing 120 000 – 250 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц ООО Альфа-Информ 4.7 • 6 отзывов Пенза, р-н Первомайский Анализировать продукты, клиентов, продажи и текущий маркетинг агентства. Находить и обосновывать точки роста. Определять приоритеты. Предлагать и запускать маркетинговые гипотезы. Способность принимать решения и объяснять их фактами. Готовность самостоятельно запускать первые проверки. Опыт использования AI для ускорения исследований, анализа и... Откликнуться Связаться
+42. included: true
+card_selector: [class*="vacancy-card"]
+title: Продавец-кассир (ул. Кожевенная, 8Б) | selector: [data-qa="serp-item__title"]
+company: Fix Price. Магазины | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 45 600 – 51 800 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Энгельс, 1-й микрорайон, 17А | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134228027?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Продавец-кассир (ул. Кожевенная, 8Б) 45 600 – 51 800 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц Fix Price. Магазины 3.9 • 5749 отзывов Энгельс, 1-й микрорайон, 17А Интервью о жизни в компании Можно без резюме Обслуживать покупателей на кассе и в зале, создавая комфортную атмосферу. Аккуратно выкладывать товар и актуализировать ценники. Держать магазин в чистоте... При себе необходимо иметь паспорт, трудовую книжку и военный билет или приписное свидетельство (для военнообязанных). Откликнуться Связаться
+43. included: true
+card_selector: [class*="vacancy-card"]
+title: Продавец-кассир (р-н Елшанки) | selector: [data-qa="serp-item__title"]
+company: Fix Price. Магазины | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 45 600 – 51 800 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Саратов, р-н Ленинский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/136715034?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Продавец-кассир (р-н Елшанки) 45 600 – 51 800 ₽ за месяц, до вычета налогов Без опыта Выплаты: Два раза в месяц Fix Price. Магазины 3.9 • 5749 отзывов Саратов, р-н Ленинский Интервью о жизни в компании Можно без резюме Откликнитесь среди первых Обслуживать покупателей на кассе и в зале, создавая комфортную атмосферу. Аккуратно выкладывать товар и актуализировать ценники. Держать магазин в чистоте... При себе необходимо иметь паспорт, трудовую книжку и военный билет или приписное свидетельство (для военнообязанных). Откликнуться Связаться
+44. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по развитию проектов розницы | selector: [data-qa="serp-item__title"]
+company: буше | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 82 676 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137605354?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Менеджер по развитию проектов розницы от 82 676 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: Два раза в месяц буше 4.0 • 541 отзыв Санкт-ПетербургГорьковская и еще 3 Разработка и реализация концепций оформления пекарен (сезон, праздники, инфоповоды), развитие визуального оформления гостевых зон и витрин. Обновление элементов гостевой среды... Свободное владение пакетами MS Office и Google Workspace. Уверенное использование AI-инструментов. Знание и умение работать в Miro будет преимуществом. Откликнуться Связаться
+45. included: true
+card_selector: [class*="vacancy-card"]
+title: Creative Producer (GameDev) | selector: [data-qa="serp-item__title"]
+company: Студия Кефир | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137169873?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Creative Producer (GameDev) Опыт 1-3 года Можно удалённо Студия Кефир 4.4 • 40 отзывов Москва Генерация идей для рекламных креативов. Написание сценариев для креативов. Ведение всех этапов продакшна креативов. Анализ внутренних запусков и рынка. Самостоятельность, умение организовывать свое рабочее время. Опыт работы с AI. Готовность выполнить тестовое задание. Понимание цикла производства видео креативов: от... Откликнуться
+46. included: true
+card_selector: [class*="vacancy-card"]
+title: Косметолог (лазерная эпиляция) | selector: [data-qa="serp-item__title"]
+company: LASERETTY | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 50 000 – 120 000 ₽ за месяц, на руки Без опыта | selector: [class*="compensation"]
+location: Новосибирск, р-н Ленинский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137604069?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Косметолог (лазерная эпиляция) 50 000 – 120 000 ₽ за месяц, на руки Без опыта LASERETTY 4.8 • 55 отзывов Новосибирск, р-н Ленинский Можно без резюме Специалист по лазерной эпиляции в Laseretty - профессия с нуля. Отбор проходят не все». Более 6 700 визитов клиентов в месяц... Опыт не нужен. Мы обучаем с нуля - и записываем клиентов к вам сами. «А если я не умею работать с... Откликнуться
+47. included: true
+card_selector: [class*="vacancy-card"]
+title: QA Lead (Payments) | selector: [data-qa="serp-item__title"]
+company: Xsolla | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137392697?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека QA Lead (Payments) Опыт 3-6 лет Можно удалённо Xsolla 3.1 • 7 отзывов Москва Руководить QA-инженерами в нескольких продуктовых командах: участвовать в найме и адаптации, помогать с профессиональным развитием. Определять приоритеты качества в... Опыт работы в финтехе, платежных системах или других продуктах с высокими требованиями к надежности и качеству. Практическое применение AI-агентов... Откликнуться
+48. included: true
+card_selector: [class*="vacancy-card"]
+title: Наставник в онлайн-школу программирования Хекслет | selector: [data-qa="serp-item__title"]
+company: Хекслет | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137392546?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Наставник в онлайн-школу программирования Хекслет Опыт 3-6 лет Можно удалённо Хекслет 4.2 • 29 отзывов Москва Проводить практические занятия и воркшопы. Отвечать на вопросы в учебных чатах. Проводить код-ревью проектов и практик. Делиться статьями, видео... От 3 лет практического опыта в выбранном направлении. Глубокое знание профильных инструментов и технологий. Опыт менторства, преподавания, публичных выступлений или... Откликнуться
+49. included: true
+card_selector: [class*="vacancy-card"]
+title: Директолог | selector: [data-qa="serp-item__title"]
+company: ООО Литегра | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 85 000 – 110 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Ижевск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137169680?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Директолог 85 000 – 110 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо ООО Литегра 4.0 • 6 отзывов Ижевск b2b-компании со сложным продуктом. - В агентстве есть собственный AI-сервис контроля рекламных кампаний, который ведет всю аналитику... Наличие опыта работы с рекламой: Яндекс.Директ, Яндекс.Промостраницы, Медийная реклама в Яндексе. - Работа только в Growth-подходе: анализ воронки, нахождение ограничений... Откликнуться
+50. included: true
+card_selector: [class*="vacancy-card"]
+title: Руководитель отдела автоматизации на базе 1С | selector: [data-qa="serp-item__title"]
+company: Стальпрокат | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: посёлок городского типа Томилино | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137169049?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Руководитель отдела автоматизации на базе 1С Опыт 3-6 лет Стальпрокат 4.4 • 29 отзывов посёлок городского типа ТомилиноКрасково и еще 3 Ваши решения напрямую меняют производство, экономику компании и операционные показатели. — Руководство, заинтересованное в развитии IT и цифровизации бизнеса. Успешный опыт реализации IT-проектов, включая проекты с использованием AI. — Высшее техническое образование. — Сильные коммуникативные навыки и умение выстраивать кросс... Откликнуться

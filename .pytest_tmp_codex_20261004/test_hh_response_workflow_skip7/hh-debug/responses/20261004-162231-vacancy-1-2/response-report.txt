@@ -1,0 +1,7 @@
+HH response debug report
+URL: https://hh.ru/vacancy/1
+current_url: https://hh.ru/vacancy/1
+reason: не удалось сгенерировать сопроводительное письмо
+
+page_text:
+Сопроводительное письмо Отправить отклик

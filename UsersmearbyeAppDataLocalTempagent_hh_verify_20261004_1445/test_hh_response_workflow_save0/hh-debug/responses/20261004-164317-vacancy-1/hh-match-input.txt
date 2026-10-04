@@ -1,0 +1,9 @@
+HH match debug report
+URL: https://hh.ru/vacancy/1
+reason: явно другая роль
+
+resume_text:
+Python developer full resume
+
+vacancy_text:
+Sales manager full vacancy

@@ -12,6 +12,7 @@ from src.agents.hh.relevance import (
     HhVacancyTitleLlmDecision,
     build_title_relevance_prompt,
 )
+from src.agents.hh.relevance_rules import needs_description_for_ai_product_growth
 
 
 def vacancy(title: str, number: int) -> HhVacancy:
@@ -100,6 +101,7 @@ async def test_title_decisions_are_final_and_skip_description_loading() -> None:
 
     assert [item.relevant for item in result] == [True, False]
     assert all(item.method == "llm" for item in result)
+    assert [item.decision_stage for item in result] == ["title", "title"]
     assert description_analyzer.calls == [] and loaded_urls == []
 
 
@@ -115,6 +117,7 @@ async def test_script_decisions_do_not_enter_title_stage_and_java_stays_rejected
 
     assert [item.relevant for item in result] == [True, False]
     assert [item.method for item in result] == ["script", "script"]
+    assert [item.decision_stage for item in result] == ["title", "title"]
     assert title_analyzer.calls == []
 
 
@@ -138,11 +141,52 @@ async def test_uncertain_title_is_sent_to_description_stage() -> None:
     )
 
     assert result[0].relevant and result[0].method == "llm"
+    assert result[0].decision_stage == "description"
     assert loaded_urls == ["https://hh.ru/vacancy/1"]
     assert description_analyzer.calls[0][1:] == (
         ["Программист разработчик (Python)"],
         ["Техническое описание"],
     )
+
+
+@pytest.mark.asyncio
+async def test_ai_product_growth_title_rejection_is_reviewed_by_description() -> None:
+    title_analyzer = FakeTitleAnalyzer(["irrelevant"])
+    description_analyzer = FixedBatchAnalyzer(relevant=True)
+    loaded_urls: list[str] = []
+
+    async def load_description(item: HhVacancy) -> HhVacancy:
+        loaded_urls.append(item.url)
+        return item.model_copy(update={"description": "Создание автоматизированных AI-решений"})
+
+    result = await HhHybridVacancyRelevanceClassifier(
+        description_analyzer,
+        title_analyzer=title_analyzer,
+        description_loader=load_description,
+    ).classify(
+        query="AI разработчик",
+        vacancies=[vacancy("Руководитель по росту продукта (AI-native)", 1)],
+    )
+
+    assert loaded_urls == ["https://hh.ru/vacancy/1"]
+    assert len(description_analyzer.calls) == 1
+    assert result[0].relevant is True
+    assert result[0].decision_stage == "description"
+
+
+@pytest.mark.parametrize(
+    ("query", "title", "expected"),
+    [
+        ("AI разработчик", "Руководитель по росту продукта (AI-native)", True),
+        ("AI разработчик", "Product Growth Lead (Gen AI)", True),
+        ("AI разработчик", "Growth-маркетолог AI-продукта", False),
+        ("AI разработчик", "Менеджер по продажам и росту AI-продукта", False),
+        ("AI разработчик", "Руководитель по росту продукта", False),
+        ("Python разработчик", "Руководитель по росту продукта (AI-native)", False),
+    ],
+)
+def test_ai_product_growth_review_boundary(query: str, title: str, expected: bool) -> None:
+    assert needs_description_for_ai_product_growth(query=query, title=title) is expected
 
 
 @pytest.mark.asyncio

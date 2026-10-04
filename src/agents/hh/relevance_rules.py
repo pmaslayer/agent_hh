@@ -269,3 +269,19 @@ def _is_ai_context_query(value: str) -> bool:
         bool(technologies.intersection({"ai", "ml", "llm", "rag"}))
         or re.search(r"(?<![\w])(?:automat|автоматиз)\w*(?![\w])", normalized) is not None
     )
+
+
+def needs_description_for_ai_product_growth(*, query: str, title: str) -> bool:
+    """Не отклонять по названию рост AI-продукта с неизвестными обязанностями."""
+    query_profile = _build_profile(query)
+    title_profile = _build_profile(title)
+    if "developer" not in query_profile.roles or not _is_ai_context_query(query):
+        return False
+    if not title_profile.technologies.intersection({"ai", "ml", "llm", "rag"}):
+        return False
+    if title_profile.roles.intersection({"marketing", "sales", "hr"}):
+        return False
+    words = _TOKEN_RE.findall(_normalize_text(title))
+    return any(word.startswith(("продукт", "product")) for word in words) and any(
+        word.startswith(("рост", "growth")) for word in words
+    )

@@ -257,7 +257,11 @@ async def test_search_hh_vacancies_reports_manual_stop_and_unread_count(
         return HhClassificationResult(
             decisions=[
                 HhVacancyRelevance(
-                    vacancy=vacancies[0], relevant=True, reason="подходит", method="llm"
+                    vacancy=vacancies[0],
+                    relevant=True,
+                    reason="подходит",
+                    method="llm",
+                    decision_stage="title",
                 )
             ],
             unread_count=2,

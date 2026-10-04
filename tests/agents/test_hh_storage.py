@@ -90,6 +90,7 @@ def test_hh_vacancy_report_storage_saves_two_relevance_reports(tmp_path) -> None
             vacancy=result.vacancies[0],
             relevant=True,
             method="script",
+            decision_stage="title",
             reason="Найден Python.",
         )
     ]
@@ -98,6 +99,7 @@ def test_hh_vacancy_report_storage_saves_two_relevance_reports(tmp_path) -> None
             vacancy=result.vacancies[1],
             relevant=False,
             method="fallback",
+            decision_stage="fallback",
             reason="LLM недоступна.",
         )
     ]
@@ -116,9 +118,11 @@ def test_hh_vacancy_report_storage_saves_two_relevance_reports(tmp_path) -> None
     irrelevant_text = paths[1].read_text(encoding="utf-8")
     assert "# HH: Python разработчик" in relevant_text
     assert "Метод решения: скрипт" in relevant_text
+    assert "Уровень классификации: название" in relevant_text
     assert "- URL: https://hh.ru/vacancy/1" in relevant_text
     assert "Java Developer" not in relevant_text
     assert "Метод решения: fallback" in irrelevant_text
+    assert "Уровень классификации: fallback" in irrelevant_text
 
 
 def test_hh_vacancy_report_storage_creates_empty_category_report(tmp_path) -> None:
@@ -132,6 +136,7 @@ def test_hh_vacancy_report_storage_creates_empty_category_report(tmp_path) -> No
         vacancy=result.vacancies[0],
         relevant=True,
         method="script",
+        decision_stage="title",
         reason="Совпадение.",
     )
 
@@ -143,3 +148,54 @@ def test_hh_vacancy_report_storage_creates_empty_category_report(tmp_path) -> No
     )
 
     assert "В этой категории вакансий нет." in irrelevant_path.read_text(encoding="utf-8")
+
+
+def test_relevance_reports_count_decision_stages_and_exclude_unread(tmp_path) -> None:
+    vacancies = [
+        HhVacancy(title=f"Вакансия {index}", url=f"https://hh.ru/vacancy/{index}")
+        for index in range(5)
+    ]
+    result = HhSearchResult(
+        request=HhSearchRequest(query="AI"),
+        text="Найдено вакансий: 5",
+        vacancies=vacancies,
+    )
+    decisions = [
+        HhVacancyRelevance(
+            vacancy=vacancies[index],
+            relevant=index < 2,
+            method=method,
+            decision_stage=stage,
+            reason="Причина.",
+        )
+        for index, method, stage in (
+            (0, "script", "title"),
+            (1, "llm", "title"),
+            (2, "llm", "description"),
+            (3, "fallback", "fallback"),
+        )
+    ]
+    relevant_path, irrelevant_path = HhVacancyReportStorage(tmp_path).save_relevance_reports(
+        result,
+        original_query="AI разработчик",
+        relevant=decisions[:2],
+        irrelevant=decisions[2:],
+        unread_count=1,
+    )
+    relevant = relevant_path.read_text(encoding="utf-8")
+    irrelevant = irrelevant_path.read_text(encoding="utf-8")
+    for report in (relevant, irrelevant):
+        assert "- Оценено вакансий: 4" in report
+        assert "- Осталось непрочитанных: 1" in report
+        assert "- Решено через LLM (всего): 2" in report
+        assert "- Решено по названию (всего): 2" in report
+        assert "- Решено через LLM по названию (всего): 1" in report
+        assert "- Решено через LLM по описанию (всего): 1" in report
+        assert "https://hh.ru/vacancy/4" not in report
+    assert "- Решено по названию в этом отчёте: 2" in relevant
+    assert "- Решено через LLM по названию в этом отчёте: 1" in relevant
+    assert "- Решено через LLM по описанию в этом отчёте: 0" in relevant
+    assert "- Решено по названию в этом отчёте: 0" in irrelevant
+    assert "- Решено через LLM по описанию в этом отчёте: 1" in irrelevant
+    assert relevant.count("- Уровень классификации:") == 2
+    assert irrelevant.count("- Уровень классификации:") == 2

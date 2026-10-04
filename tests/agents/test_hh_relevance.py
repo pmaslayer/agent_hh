@@ -334,6 +334,7 @@ async def test_incomplete_llm_result_becomes_fallback_irrelevant() -> None:
 
     assert [item.relevant for item in result] == [False, False]
     assert all(item.method == "fallback" for item in result)
+    assert all(item.decision_stage == "fallback" for item in result)
 
 
 def test_relevance_prompt_contains_query_title_and_description_only() -> None:

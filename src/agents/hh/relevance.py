@@ -23,10 +23,11 @@ from src.agents.hh.relevance_llm import (
     build_title_relevance_prompt,  # noqa: F401
 )
 from src.agents.hh.relevance_mapping import _map_batch_decisions, _map_indexed_decisions
-from src.agents.hh.relevance_rules import _script_decision
+from src.agents.hh.relevance_rules import _script_decision, needs_description_for_ai_product_growth
 from src.agents.hh.vacancy_text import HhVacancyInspectionStopped
 
 DecisionMethod = Literal["script", "llm", "fallback"]
+DecisionStage = Literal["title", "description", "fallback"]
 
 _DEFAULT_BATCH_SIZE = 5
 _DEFAULT_TITLE_BATCH_SIZE = 10
@@ -40,6 +41,7 @@ class HhVacancyRelevanceDecision(BaseModel):
     relevant: bool
     reason: str = Field(min_length=1)
     method: DecisionMethod
+    decision_stage: DecisionStage
 
     @field_validator("reason")
     @classmethod
@@ -110,7 +112,9 @@ class HhHybridVacancyRelevanceClassifier:
             if scripted is None:
                 pending_indexes.append(index)
             else:
-                decisions[index] = HhVacancyRelevance(vacancy=vacancy, **scripted)
+                decisions[index] = HhVacancyRelevance(
+                    vacancy=vacancy, decision_stage="title", **scripted
+                )
         if self._title_analyzer is None:
             description_indexes = pending_indexes
         else:
@@ -170,7 +174,12 @@ class HhHybridVacancyRelevanceClassifier:
                 description_indexes: list[int] = []
                 for local_index, title_decision in mapped.items():
                     global_index = current_indexes[local_index]
-                    if title_decision.status == "uncertain":
+                    if title_decision.status == "uncertain" or (
+                        title_decision.status == "irrelevant"
+                        and needs_description_for_ai_product_growth(
+                            query=query, title=vacancies[global_index].title
+                        )
+                    ):
                         description_indexes.append(global_index)
                         continue
                     decisions[global_index] = HhVacancyRelevance(
@@ -178,6 +187,7 @@ class HhHybridVacancyRelevanceClassifier:
                         relevant=title_decision.status == "relevant",
                         reason=title_decision.reason,
                         method="llm",
+                        decision_stage="title",
                     )
                 return description_indexes
 
@@ -246,6 +256,7 @@ class HhHybridVacancyRelevanceClassifier:
                             relevant=llm_decision.relevant,
                             reason=llm_decision.reason,
                             method="llm",
+                            decision_stage="description",
                         )
             if stop_reason is not None:
                 break
@@ -278,6 +289,7 @@ class HhHybridVacancyRelevanceClassifier:
                 relevant=False,
                 reason=reason,
                 method="fallback",
+                decision_stage="fallback",
             )
 
 
