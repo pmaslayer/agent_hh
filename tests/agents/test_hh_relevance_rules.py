@@ -16,6 +16,7 @@ from src.agents.hh.relevance_rules import (
     _build_profile,
     _normalize_text,
     _script_decision,
+    needs_description_for_ai_assistant_or_sysadmin,
     unrelated_ai_developer_title,
 )
 
@@ -71,14 +72,19 @@ async def test_all_confirmed_titles_skip_description_and_both_llm_stages() -> No
         loaded.append(item.title)
         return "Описание"
 
+    titles = [
+        title
+        for title in _CONFIRMED_TITLES
+        if not needs_description_for_ai_assistant_or_sysadmin(query="AI разработчик", title=title)
+    ]
     result = await HhHybridVacancyRelevanceClassifier(
         analyzer, title_analyzer=title_analyzer, description_loader=load_description
     ).classify(
         query="AI разработчик",
-        vacancies=[vacancy(title, index) for index, title in enumerate(_CONFIRMED_TITLES, 1)],
+        vacancies=[vacancy(title, index) for index, title in enumerate(titles, 1)],
     )
 
-    assert len(result) == 590
+    assert len(result) == len(titles)
     assert all(not item.relevant and item.method == "script" for item in result)
     assert loaded == []
     assert title_analyzer.calls == 0
@@ -133,7 +139,6 @@ async def test_confirmed_frontend_title_remains_candidate_for_explicit_frontend_
         "Business Development Manager AI platform",
         "Рекрутер AI-команды",
         "Специалист по подбору персонала ML",
-        "Ассистент генерального директора AI-стартапа",
         "Офис-менеджер AI компании",
         "Менеджер по работе с клиентами AI-продукта",
         "Продавец-консультант нейросетевых устройств",
@@ -186,7 +191,6 @@ async def test_confirmed_frontend_title_remains_candidate_for_explicit_frontend_
         "Project-менеджер в e-com",
         "Менеджер маркетплейса AI товаров",
         "Оператор маркетплейса Ozon",
-        "Бизнес-ассистент AI-проекта",
         "Координатор учебного центра AI обучения",
         "Creative Producer AI-видео",
         "Affiliate Manager AI сервиса",
@@ -218,8 +222,6 @@ async def test_confirmed_frontend_title_remains_candidate_for_explicit_frontend_
         "Commercial director AI-фирмы",
         "2D Artist игровой студии",
         "Эксперт по монтажу вертикальных продающих Reels",
-        "Персональный ассистент по внешним связям AI-стартапа",
-        "Личный помощник в нейросетевой студии",
         "Креативный стратег контент-завода AI-канала",
         "Контент-стратег нейросетевого блога",
         "Главный архитектор проектов (ГАП)",
@@ -404,3 +406,37 @@ def test_prompt_engineering_mentor_is_not_rejected_by_script() -> None:
 def test_ai_creators_are_left_for_further_analysis(title: str) -> None:
     assert not is_confirmed_negative_ai_developer_title(title)
     assert _script_decision(query="AI разработчик", title=title) is None
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "AI-инженер",
+        "Разработчик AI-агентов",
+        "Бизнес-ассистент / ассистент руководителя",
+        "Системный администратор",
+        "QA-разработчик AI",
+        "Разработчик 1С AI",
+        "Менеджер по продажам AI-продукта",
+    ],
+)
+def test_equivalent_ai_queries_make_same_script_decision(title: str) -> None:
+    decisions = [
+        _script_decision(query=query, title=title)
+        for query in ("AI инженер", "ИИ инженер", "AI разработчик", "AI автоматизатор")
+    ]
+    assert decisions == [decisions[0]] * 4
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Senior Executive Assistant / Бизнес-ассистент в технологическую компанию",
+        "Бизнес-ассистент / ассистент руководителя",
+        "Системный администратор",
+        "QA-разработчик AI",
+        "Разработчик 1С AI",
+    ],
+)
+def test_ambiguous_ai_titles_are_not_decided_by_script(title: str) -> None:
+    assert _script_decision(query="AI инженер", title=title) is None

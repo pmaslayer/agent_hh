@@ -194,8 +194,8 @@ async def test_browser_loads_description_only_for_uncertain_title_decision(
 ) -> None:
     FakeDescriptionLoader.calls = []
     vacancies = [
-        HhVacancy(title="AI Engineer", url="https://hh.ru/vacancy/1"),
-        HhVacancy(title="Ассистент AI", url="https://hh.ru/vacancy/2"),
+        HhVacancy(title="ML-инженер", url="https://hh.ru/vacancy/1"),
+        HhVacancy(title="Data Scientist", url="https://hh.ru/vacancy/2"),
         HhVacancy(title="Python Engineer", url="https://hh.ru/vacancy/3"),
     ]
     FakeDescriptionLoader.descriptions = {vacancies[2].url: "Описание Python вакансии"}

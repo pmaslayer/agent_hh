@@ -96,7 +96,7 @@ async def test_title_decisions_are_final_and_skip_description_loading() -> None:
         description_loader=load_description,
     ).classify(
         query="AI инженер",
-        vacancies=[vacancy("AI Engineer", 1), vacancy("Ассистент AI", 2)],
+        vacancies=[vacancy("ML-инженер", 1), vacancy("Data Scientist", 2)],
     )
 
     assert [item.relevant for item in result] == [True, False]
@@ -211,8 +211,36 @@ async def test_ai_adjacent_roles_are_allowed_by_title_and_random_ai_roles_are_no
         description_loader=load_description,
     ).classify(query="AI инженер", vacancies=vacancies)
 
-    assert [item.relevant for item in result] == [True, True, False, False]
-    assert loaded_urls == [] and description_analyzer.calls == []
+    assert [item.relevant for item in result] == [True, True, True, False]
+    assert loaded_urls == ["https://hh.ru/vacancy/3"]
+    assert len(description_analyzer.calls) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("title", "status"),
+    [
+        ("Ассистент руководителя", "irrelevant"),
+        ("Системный администратор", "irrelevant"),
+        ("Разработчик 1С AI", "relevant"),
+        ("QA-разработчик AI", "relevant"),
+    ],
+)
+async def test_ambiguous_ai_title_requires_description(title: str, status: str) -> None:
+    title_analyzer = FakeTitleAnalyzer([status])
+    description_analyzer = FixedBatchAnalyzer(relevant=True)
+
+    async def load_description(item: HhVacancy) -> HhVacancy:
+        return item.model_copy(update={"description": "Внедрение AI-автоматизации"})
+
+    result = await HhHybridVacancyRelevanceClassifier(
+        description_analyzer,
+        title_analyzer=title_analyzer,
+        description_loader=load_description,
+    ).classify(query="ИИ инженер", vacancies=[vacancy(title, 1)])
+
+    assert result[0].decision_stage == "description"
+    assert description_analyzer.calls
 
 
 @pytest.mark.asyncio

@@ -23,6 +23,7 @@ from src.agents.hh.response_question_controls import (
     has_unsupported_required_question_controls,
     has_visible_radio_question_controls,
 )
+from src.agents.hh.response_question_log import record_hh_response_questions
 from src.agents.hh.response_question_prompt import (
     QUESTION_ANSWER_INSTRUCTIONS,
     build_question_answer_prompt,
@@ -175,6 +176,12 @@ async def fill_question_answer_form(
         if len(exact_fields) == len(questions):
             fields = exact_fields
     radio_groups = await find_radio_question_groups(page)
+    await record_hh_response_questions(
+        url=url,
+        questions=questions,
+        text_field_count=len(fields),
+        radio_groups=radio_groups,
+    )
     has_radio_questions = bool(radio_groups)
     has_text_questions = bool(fields)
     if not has_radio_questions and await has_visible_radio_question_controls(page):

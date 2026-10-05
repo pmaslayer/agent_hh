@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from src.agents.hh.query import normalize_hh_search_query
+from src.agents.hh.query import normalize_ai_classification_query, normalize_hh_search_query
 from src.agents.hh.tool import search_hh_vacancies
 
 
@@ -24,10 +24,29 @@ from src.agents.hh.tool import search_hh_vacancies
         ("engineer AI", "AI"),
         ("AI Python engineer", "AI"),
         ("AI tools", "AI tools"),
+        ("ИИ инженер", "AI"),
+        ("AI автоматизатор", "AI"),
+        ("автоматизатор-ИИ", "AI"),
     ],
 )
 def test_normalize_hh_search_query(query: str, expected: str) -> None:
     assert normalize_hh_search_query(query) == expected
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "AI инженер",
+        "ИИ инженер",
+        "AI разработчик",
+        "AI автоматизатор",
+        "Инженер-AI",
+        "РАЗРАБОТЧИК-ИИ",
+        "автоматизатор AI",
+    ],
+)
+def test_equivalent_ai_roles_have_one_classification_query(query: str) -> None:
+    assert normalize_ai_classification_query(query) == "AI разработчик"
 
 
 @pytest.mark.asyncio

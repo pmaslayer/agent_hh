@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
+from src.agents.hh.query import normalize_ai_classification_query
 from src.agents.hh.relevance_negative_titles import is_confirmed_negative_ai_developer_title
 from src.agents.hh.relevance_unrelated_titles import unrelated_ai_developer_title
 
@@ -147,9 +148,15 @@ ROLE_MATCHES: dict[str, set[str]] = {
 
 
 def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
+    query = normalize_ai_classification_query(query)
     query_profile = _build_profile(query)
     title_profile = _build_profile(title)
     ai_context = _is_ai_context_query(query)
+
+    if ai_context and "developer" in query_profile.roles:
+        normalized_title = _normalize_text(title)
+        if _needs_ai_description_by_title(normalized_title):
+            return None
 
     if (
         ai_context
@@ -208,13 +215,47 @@ def _script_decision(*, query: str, title: str) -> dict[str, object] | None:
         if not title_profile.roles.intersection(ROLE_MATCHES.get(role, {role}))
     }
     missing_terms = query_profile.terms - title_profile.terms
-    if not missing_technologies and not missing_roles and not missing_terms:
+    if (
+        not missing_technologies
+        and not missing_roles
+        and not missing_terms
+        and not (
+            ai_context and "developer" in query_profile.roles and _is_qa_or_1c_title(title_profile)
+        )
+    ):
         return {
             "relevant": True,
             "reason": "Все значимые части запроса найдены в названии.",
             "method": "script",
         }
     return None
+
+
+def _needs_ai_description_by_title(normalized_title: str) -> bool:
+    return bool(
+        re.search(
+            r"(?<!\w)(?:ассистент\w*|помощник\w*|assistant|"
+            r"системн\w*\s+администратор\w*|sysadmin|system\s+administrator)(?!\w)",
+            normalized_title,
+        )
+    )
+
+
+def needs_description_for_ai_assistant_or_sysadmin(*, query: str, title: str) -> bool:
+    normalized_query = normalize_ai_classification_query(query)
+    return normalized_query == "AI разработчик" and _needs_ai_description_by_title(
+        _normalize_text(title)
+    )
+
+
+def needs_description_for_ai_qa_or_1c(*, query: str, title: str) -> bool:
+    return normalize_ai_classification_query(query) == "AI разработчик" and _is_qa_or_1c_title(
+        _build_profile(title)
+    )
+
+
+def _is_qa_or_1c_title(profile: _Profile) -> bool:
+    return "qa" in profile.roles or "1c" in profile.technologies
 
 
 class _Profile(NamedTuple):

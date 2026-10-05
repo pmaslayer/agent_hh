@@ -68,10 +68,6 @@ class FixedBatchAnalyzer:
             "Бизнес-аналитик по автоматизации и AI",
             "Поиск процессов для автоматизации, создание AI-прототипов и интеграций.",
         ),
-        (
-            "Маркетолог B2B (AI-продукт)",
-            "Продвижение технического AI-продукта с голосовыми моделями и RAG.",
-        ),
     ],
 )
 async def test_ai_query_sends_adjacent_ai_roles_to_llm(
@@ -86,7 +82,7 @@ async def test_ai_query_sends_adjacent_ai_roles_to_llm(
 
     assert result[0].relevant is True
     assert result[0].method == "llm"
-    assert analyzer.calls == [("AI инженер", [title], [description])]
+    assert analyzer.calls == [("AI разработчик", [title], [description])]
 
 
 @pytest.mark.asyncio
@@ -102,7 +98,7 @@ async def test_ai_query_keeps_accidental_ai_mention_irrelevant() -> None:
 
     assert result[0].relevant is False
     assert result[0].method == "llm"
-    assert analyzer.calls == [("AI инженер", ["Ассистент руководителя"], [description])]
+    assert analyzer.calls == [("AI разработчик", ["Ассистент руководителя"], [description])]
 
 
 @pytest.mark.asyncio

@@ -20,3 +20,5 @@ tmp-*.log
 .codex-*-trace*.json
 .pytest_tmp/
 vacancy/
+logs/hh-response-questions*.log
+logs/hh-response-questions.md

@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_ai import UnexpectedModelBehavior
 
 from src.agents.hh.models import HhVacancy
+from src.agents.hh.query import normalize_ai_classification_query
 from src.agents.hh.relevance_llm import (
     HhVacancyBatchAnalyzer,
     HhVacancyLlmBatchResult,
@@ -23,7 +24,12 @@ from src.agents.hh.relevance_llm import (
     build_title_relevance_prompt,  # noqa: F401
 )
 from src.agents.hh.relevance_mapping import _map_batch_decisions, _map_indexed_decisions
-from src.agents.hh.relevance_rules import _script_decision, needs_description_for_ai_product_growth
+from src.agents.hh.relevance_rules import (
+    _script_decision,
+    needs_description_for_ai_assistant_or_sysadmin,
+    needs_description_for_ai_product_growth,
+    needs_description_for_ai_qa_or_1c,
+)
 from src.agents.hh.vacancy_text import HhVacancyInspectionStopped
 
 DecisionMethod = Literal["script", "llm", "fallback"]
@@ -105,6 +111,7 @@ class HhHybridVacancyRelevanceClassifier:
         query: str,
         vacancies: Sequence[HhVacancy],
     ) -> HhClassificationResult:
+        query = normalize_ai_classification_query(query)
         decisions: list[HhVacancyRelevance | None] = [None] * len(vacancies)
         pending_indexes: list[int] = []
         for index, vacancy in enumerate(vacancies):
@@ -174,10 +181,22 @@ class HhHybridVacancyRelevanceClassifier:
                 description_indexes: list[int] = []
                 for local_index, title_decision in mapped.items():
                     global_index = current_indexes[local_index]
-                    if title_decision.status == "uncertain" or (
-                        title_decision.status == "irrelevant"
-                        and needs_description_for_ai_product_growth(
+                    if (
+                        title_decision.status == "uncertain"
+                        or needs_description_for_ai_assistant_or_sysadmin(
                             query=query, title=vacancies[global_index].title
+                        )
+                        or (
+                            title_decision.status == "relevant"
+                            and needs_description_for_ai_qa_or_1c(
+                                query=query, title=vacancies[global_index].title
+                            )
+                        )
+                        or (
+                            title_decision.status == "irrelevant"
+                            and needs_description_for_ai_product_growth(
+                                query=query, title=vacancies[global_index].title
+                            )
                         )
                     ):
                         description_indexes.append(global_index)
