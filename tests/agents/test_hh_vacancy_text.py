@@ -66,6 +66,8 @@ async def test_description_loader_uses_vacancy_urls_and_existing_extractor(
         assert 0 < tab.wait_calls[0] <= 2_000
     assert first.description == "Очищенное описание"
     assert second.description == "Очищенное описание"
+    assert loader.navigation_duration_seconds is not None
+    assert loader.navigation_duration_seconds >= 0
 
 
 @pytest.mark.asyncio
@@ -167,3 +169,5 @@ async def test_description_loader_closes_tab_on_stop_or_error(condition: str) ->
         with pytest.raises(HhVacancyInspectionStopped):
             await loader.load(HhVacancy(title="Python Engineer", url="https://hh.ru/vacancy/1"))
     assert tab.actions[-1] == ("close",)
+    assert loader.navigation_duration_seconds is not None
+    assert loader.navigation_duration_seconds >= 0

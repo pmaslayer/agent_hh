@@ -97,11 +97,14 @@ class HhVacancyDescriptionLoader:
         self._page = page
         self._timeout_ms = timeout_ms
         self._collection_policy = collection_policy or HhCollectionPolicy()
+        self.navigation_duration_seconds: float | None = None
 
     async def load(self, vacancy: HhVacancy) -> HhVacancy:
+        self.navigation_duration_seconds = None
         opened_at = time.monotonic()
         page = await self._page.context.new_page()
         try:
+            navigation_started = time.monotonic()
             try:
                 await page.goto(
                     vacancy.url,
@@ -112,6 +115,8 @@ class HhVacancyDescriptionLoader:
                 raise HhVacancyDescriptionError(
                     f"Не удалось открыть страницу вакансии: {exc}"
                 ) from exc
+            finally:
+                self.navigation_duration_seconds = time.monotonic() - navigation_started
 
             page_text = await get_body_text(page)
             current_url = str(getattr(page, "url", vacancy.url))

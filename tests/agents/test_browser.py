@@ -117,6 +117,15 @@ def test_agent_uses_configured_fallback_model() -> None:
     ]
 
 
+def test_agent_uses_one_model_when_fallback_matches_primary() -> None:
+    from pydantic_ai.models.openai import OpenAIChatModel
+
+    agent = build_agent(make_settings(LLM_MODEL="qwen3.6-35b-a3b"))
+
+    assert isinstance(agent.model, OpenAIChatModel)
+    assert agent.model.model_name == "qwen3.6-35b-a3b"
+
+
 @pytest.mark.asyncio
 async def test_browser_actions_use_page_refs_timeouts_and_step_limit() -> None:
     page = FakePage()

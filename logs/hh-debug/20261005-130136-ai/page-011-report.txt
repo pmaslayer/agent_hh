@@ -1,0 +1,468 @@
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=1&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=2&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=3&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=4&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=5&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=6&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=7&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=8&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+Переход на следующую страницу выполнен без подтверждения конца прокрутки (текущая страница: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=9&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list).
+HH debug report
+URL: https://hh.ru/search/vacancy?text=AI&order_by=publication_time&page=10&search_session_id=ca26fa0b-fde4-4712-9670-3f655a79f18f&hhtmFrom=vacancy_search_list
+cards_found: 50
+rows_before_filter: 50
+rows_after_filter: 50
+limit: 500
+rows_returned_to_llm: 50
+Parsed cards:
+1. included: true
+card_selector: [class*="vacancy-card"]
+title: Кредитный менеджер в DNS (г.Краснокаменск) | selector: [data-qa="serp-item__title"]
+company: ПАО Совкомбанк. Продажи | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 60 000 ₽ за месяц, на руки Без опыта Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Краснокаменск, проспект Шахтёров, 4 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138099528?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Кредитный менеджер в DNS (г.Краснокаменск) от 60 000 ₽ за месяц, на руки Без опыта Выплаты: Два раза в месяц ПАО Совкомбанк. Продажи 4.3 • 9032 отзыва Краснокаменск, проспект Шахтёров, 4 Интервью о жизни в компании Откликнитесь среди первых Оформлять кредиты и рассрочки в магазинах DNS. - Активно взаимодействовать с посетителями магазинов. - Обеспечивать высокий уровень обслуживания клиентов. Создавать комфортный клиентский опыт. - Коммуникабельность, умение находить подход к людям и убеждать. - Готовность учиться новому и расти в банковской сфере. - Откликнуться Связа
+2. included: true
+card_selector: [class*="vacancy-card"]
+title: Full-stack разработчик AI-first | selector: [data-qa="serp-item__title"]
+company: BANKON24 | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Бишкек | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137887880?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Full-stack разработчик AI-first Опыт 3-6 лет BANKON24 4.8 • 27 отзывов Бишкек Разрабатывать frontend и backend. Проектировать REST API, бизнес-логику и работать с SQL/базами данных. Создавать интеграции с внешними API... Уверенный JavaScript / TypeScript. Опыт с современным frontend-фреймворком. Уверенный backend и работа с REST API. SQL и понимание баз данных. Откликнуться Связаться
+3. included: true
+card_selector: [class*="vacancy-card"]
+title: Специалист по регламентации процессов | selector: [data-qa="serp-item__title"]
+company: Ломбардико | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 70 000 – 80 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Красноярск | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138099447?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 16 человек Специалист по регламентации процессов 70 000 – 80 000 ₽ за месяц, на руки Опыт 1-3 года Можно удалённо Выплаты: Два раза в месяц Ломбардико 4.8 • 27 отзывов Красноярск Актуализировать действующие регламенты: вносить содержательные, технические и редакционные изменения, поддерживать документы в актуальном состоянии. Активно использовать AI-инструменты при подготовке... Умение работать с большим объёмом информации и собирать из него понятный, структурированный документ. Грамотная письменная речь и умение понятно формулировать... Откликнуться
+4. included: true
+card_selector: [class*="vacancy-card"]
+title: SMM-менеджер | selector: [data-qa="serp-item__title"]
+company: ООО THE ONE (Terra Pro) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Ташкент, Яккасарайский район, махаллинский сход граждан Ракат | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137083413?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека SMM-менеджер Опыт 1-3 года ООО THE ONE (Terra Pro) Ташкент, Яккасарайский район, махаллинский сход граждан Ракат Создание и развитие системного контента, который: увеличивает узнаваемость бренда Terra PRO формирует эмоциональную связь с аудиторией привлекает и удерживает подписчиков... Навыки монтажа (CapCut / Premiere / Final Cut). -Обработка фото (Lightroom / Photoshop). -Понимание алгоритмов соцсетей. Работа с AI-инструментами (ChatGPT, Midjourney и... Откликнуться Связаться
+5. included: true
+card_selector: [class*="vacancy-card"]
+title: Специалист по контекстной рекламе, поисковому продвижению и SMM (ОФИС) | selector: [data-qa="serp-item__title"]
+company: ООО ГК УРАЛ МАРТ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет | selector: [class*="compensation"]
+location: Екатеринбург, р-н Верх-Исетский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138035877?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Специалист по контекстной рекламе, поисковому продвижению и SMM (ОФИС) Опыт 3-6 лет ООО ГК УРАЛ МАРТ 4.4 • 22 отзыва Екатеринбург, р-н Верх-Исетский Отвечает в течение 1 дня Настройка, запуск и ведение рекламных кампаний. Контроль эффективности и расходования рекламного бюджета. Анализ показателей и поиск точек оптимизации. Грамотный письменный русский язык. Самостоятельность, инициативность и желание развиваться. Готовность осваивать новые инструменты и использовать AI в работе. Откликнуться Связаться
+6. included: true
+card_selector: [class*="vacancy-card"]
+title: Специалист в офис Самолет Плюс (Центр) | selector: [data-qa="serp-item__title"]
+company: Самолет Плюс (Самолет Плюс Омск-Центр) | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 90 000 – 150 000 ₽ за месяц, на руки Без опыта | selector: [class*="compensation"]
+location: Омск, р-н Центральный | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/136886223?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Специалист в офис Самолет Плюс (Центр) 90 000 – 150 000 ₽ за месяц, на руки Без опыта Самолет Плюс (Самолет Плюс Омск-Центр) 4.5 • 19 отзывов Омск, р-н Центральный Можно без резюме Проводить показы, переговоры, сопровождать сделку «от заявки до ключей». Работать в удобной CRM системе. Работа с Ai помощником, который помогает... Желание обучаться новому. Умение работать в команде. Желание расти и развиваться. Откликнуться Связаться
+7. included: true
+card_selector: [class*="vacancy-card"]
+title: Эксперт / Спикер направления «VR/AR» | selector: [data-qa="serp-item__title"]
+company: ЧОУ ДПО Профиль | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо Подработка | selector: [class*="compensation"]
+location: Улан-Удэ, улица Цивилева, 27 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138098901?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Эксперт / Спикер направления «VR/AR» Опыт 1-3 года Можно удалённо Подработка ЧОУ ДПО Профиль 3.7 • 11 отзывов Улан-Удэ, улица Цивилева, 27 Откликнитесь среди первых Проведение онлайн-вебинаров и практических занятий. Запись видеоуроков. Демонстрация разработки VR/AR-приложений на реальных примерах. Проведение практических разборов. Практический опыт разработки VR/AR/XR-проектов. Понимание полного цикла создания VR/AR-продукта. Опыт работы хотя бы с одним... Откликнуться
+8. included: true
+card_selector: [class*="vacancy-card"]
+title: Product & Fashion Content Lead / Координатор образов и контента / Коммерческий стилист бренда | selector: [data-qa="serp-item__title"]
+company: ООО TWISTER JEANS | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 1 500 $ за месяц, на руки Опыт 1-3 года | selector: [class*="compensation"]
+location: Ташкент, улица Бабура, 6 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137226972?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Product & Fashion Content Lead / Координатор образов и контента / Коммерческий стилист бренда до 1 500 $ за месяц, на руки Опыт 1-3 года ООО TWISTER JEANS Ташкент, улица Бабура, 6 Создавать коммерчески сильные образы из новых коллекций. Определять, какие модели и категории необходимо продвигать в первую очередь. Формировать идеи для... ...если вы уже работали или готовы глубоко изучать такие инструменты, как Claude, Gemini, DeepSeek, ChatGPT и другие современные AI-сервисы. Откликнуться
+9. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий менеджер по маркетингу / продуктовый маркетолог (B2B) | selector: [data-qa="serp-item__title"]
+company: АО Мейджерпак Рус | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 140 000 – 162 000 ₽ за месяц, на руки Опыт 3-6 лет Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134033869?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Ведущий менеджер по маркетингу / продуктовый маркетолог (B2B) 140 000 – 162 000 ₽ за месяц, на руки Опыт 3-6 лет Выплаты: Два раза в месяц АО Мейджерпак Рус 4.1 • 13 отзывов МоскваКурская и еще 3 Провести анализ рынка конкурентов, форматов сервиса и стратегий продвижения, проанализировать потребности и запросы потребителей (как самостоятельно, так и через подрядчиков). Сильные навыки работы с сайтом, контентом, соцсетями, презентационными и печатными материалами. Владение AI-инструментами анализа информации, генерации визуального и текстового... Откликнуться
+10. included: true
+card_selector: [class*="vacancy-card"]
+title: Эксперт / Спикер направления БАС и беспилотных технологиях | selector: [data-qa="serp-item__title"]
+company: ЧОУ ДПО Профиль | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо Подработка | selector: [class*="compensation"]
+location: Улан-Удэ, улица Цивилева, 27 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138098034?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Эксперт / Спикер направления БАС и беспилотных технологиях Опыт 1-3 года Можно удалённо Подработка ЧОУ ДПО Профиль 3.7 • 11 отзывов Улан-Удэ, улица Цивилева, 27 Откликнитесь среди первых Проведение онлайн-вебинаров и практических занятий. Запись видеоуроков. Демонстрация работы с беспилотными системами. Проведение практических разборов. Ответы на вопросы участников. Практический опыт работы с БАС/БПЛА. Понимание устройства и принципов работы беспилотных авиационных систем. Опыт эксплуатации, разработки, программирования, настройки или... Откликнуться
+11. included: true
+card_selector: [class*="vacancy-card"]
+title: Инженер/аналитик по информационной безопасности (офис) | selector: [data-qa="serp-item__title"]
+company: SpectrumData | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 150 000 ₽ за месяц, на руки Опыт 3-6 лет Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Екатеринбург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/136818894?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Инженер/аналитик по информационной безопасности (офис) от 150 000 ₽ за месяц, на руки Опыт 3-6 лет Выплаты: Два раза в месяц SpectrumData 4.6 • 50 отзывов ЕкатеринбургГеологическая Мониторинг и анализ событий информационной безопасности в реальном времени (SIEM, XDR, IDS/IPS, DLP и др. системы). Расследование инцидентов ИБ... Сертификаты и курсы по ИБ. Опыт автоматизации SOC или работы с AI-инструментами (например, для корреляции, анализа логов, threat hunting). Откликнуться
+12. included: true
+card_selector: [class*="vacancy-card"]
+title: SMM-специалист | selector: [data-qa="serp-item__title"]
+company: Сеть Ломбард КОРУНД и ювелирных салонов Изумруд | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Красноярск, Соревнования улица, 25 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137562460?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 4 человека SMM-специалист Опыт 1-3 года Можно удалённо Сеть Ломбард КОРУНД и ювелирных салонов Изумруд 3.8 • 19 отзывов Красноярск, Соревнования улица, 25 Следить за трендами в SMM и в нише ювелирных и люксовых брендов, адаптировать лучшие практики под наш стиль. Использовать AI... Опыт работы SMM‑специалистом 1–2 года (приветствуется опыт в ювелирной, luxury, fashion или beauty‑сфере). Портфолио с примерами ведения... Откликнуться Связаться
+13. included: true
+card_selector: [class*="vacancy-card"]
+title: Видеомонтажёр Reels / AI-контент специалист / SMM | selector: [data-qa="serp-item__title"]
+company: TechHotels | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 50 000 – 80 000 ₽ за месяц, до вычета налогов Опыт 1-3 года | selector: [class*="compensation"]
+location: Барнаул, р-н Центральный | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138097052?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек Видеомонтажёр Reels / AI-контент специалист / SMM 50 000 – 80 000 ₽ за месяц, до вычета налогов Опыт 1-3 года TechHotels Барнаул, р-н Центральный Откликнитесь среди первых Делать обложки и несложные макеты для соцсетей. Использовать AI для генерации и доработки видео, изображений, сцен и эффектов. Важно: уверенный монтаж коротких видео, хороший визуальный вкус, опыт работы с AI-инструментами, самостоятельность и внимание к деталям. Откликнуться Связаться
+14. included: true
+card_selector: [class*="vacancy-card"]
+title: Маркетолог | selector: [data-qa="serp-item__title"]
+company: ООО Компания СИВИК, НПО | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Омск, р-н Центральный | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/134921352?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Маркетолог Опыт 1-3 года ООО Компания СИВИК, НПО 4.3 • 53 отзыва Омск, р-н Центральный Можно без резюме Разрабатывать и реализовывать маркетинговые стратегии для конкретных продуктов в B2B-сегменте. Формировать продуктовое позиционирование и уникальные торговые предложения. Высшее маркетинговое образование или по другой специальности + пройденные профильные курсы. Умение превращать сложный продукт в понятную ценность для клиента. Откликнуться Связаться
+15. included: true
+card_selector: [class*="vacancy-card"]
+title: Ведущий технолог-обогатитель (гравитация) | selector: [data-qa="serp-item__title"]
+company: АРЕАЛ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт более 6 лет | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137832954?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Ведущий технолог-обогатитель (гравитация) Опыт более 6 лет АРЕАЛ 3.9 • 284 отзыва МоскваДеловой центр и еще 2 Тесты на измельчаемость и абразивность (Bond BWi / RWi / CWi, Ai, SMC, JK Drop Weight) и их интерпретация для подбора оборудования. Высшее: обогащение полезных ископаемых. Плюс: второе высшее / курсы по экономике горного производства. От 10 лет в технологии переработки золотосодержащих руд... Откликнуться
+16. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по сопровождению действующих клиентов | selector: [data-qa="serp-item__title"]
+company: Wowworks | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 80 000 – 150 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Самара | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137081230?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Менеджер по сопровождению действующих клиентов 80 000 – 150 000 ₽ за месяц, до вычета налогов Опыт 1-3 года Выплаты: Два раза в месяц Wowworks 4.3 • 46 отзывов СамараРоссийская Работаем с более чем 150 федеральными компаниями. Работаем в России, Германии, Австрии и Польше. Развиваем собственную IT-платформу для управления... Умеете вести деловую переписку и переговоры. Умеете работать с цифрами и анализировать показатели. Используете ChatGPT или другие AI-инструменты в... Откликнуться Связаться
+17. included: true
+card_selector: [class*="vacancy-card"]
+title: Супервайзер службы поддержки клиентов | selector: [data-qa="serp-item__title"]
+company: ТОО Paloma365 | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 300 000 – 500 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Алматы | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137457534?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Супервайзер службы поддержки клиентов 300 000 – 500 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Выплаты: Раз в месяц ТОО Paloma365 АлматыАлмалы и еще 3 Можно без резюме Следить за очередью чатов и звонков, чтобы ни одно обращение не зависло. Разбирать обращения с оценкой «Нормально» или «Плохо», находить... Свободный казахский и русский — устно и письменно. Опыт старшего смены, супервайзера или наставника — или вы были тем, к кому коллеги... Откликнуться
+18. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по продажам новостроек (входящие заявки) | selector: [data-qa="serp-item__title"]
+company: СВОИ КВАДРАТЫ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 149 400 – 204 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: За проект | selector: [class*="compensation"]
+location: Иркутск, р-н Октябрьский | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137929865?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Менеджер по продажам новостроек (входящие заявки) 149 400 – 204 000 ₽ за месяц, до вычета налогов Без опыта Выплаты: За проект СВОИ КВАДРАТЫ 5.0 • 7 отзывов Иркутск, р-н Октябрьский Можно без резюме Обрабатывать входящий поток заявок — мы даём тебе живых, тёплых клиентов. Работать с личным кругом контактов — научим запускать сарафанное радио без... Ответственный и порядочный — твоё слово имеет вес, ты не пропадаешь и доводишь дела до конца. Упорный и инициативный — тебе не... Откликнуться Связаться
+19. included: true
+card_selector: [class*="vacancy-card"]
+title: SMM-менеджер / контент-маркетолог | selector: [data-qa="serp-item__title"]
+company: ООО Габол Дисконт Гомель | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 300 – 2 500 Br за месяц, до вычета налогов Без опыта Можно удалённо | selector: [class*="compensation"]
+location: Гомель | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138096228?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 14 человек SMM-менеджер / контент-маркетолог 300 – 2 500 Br за месяц, до вычета налогов Без опыта Можно удалённо ООО Габол Дисконт Гомель Гомель Анализ результатов публикаций, отслеживание трендов и поиск способов улучшения показателей. Использование AI-инструментов в работе с контентом. Участие в разработке... Интерес к социальным сетям, маркетингу и созданию контента. Понимание современных форматов Reels, TikTok и Shorts. Навыки монтажа и работы с... Откликнуться
+20. included: true
+card_selector: [class*="vacancy-card"]
+title: Product manager | selector: [data-qa="serp-item__title"]
+company: ООО KIRO TECHNOLOGIES | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 5 000 $ за месяц, до вычета налогов Опыт 3-6 лет | selector: [class*="compensation"]
+location: Ташкент, улица Братислава, 2 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137665941?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Product manager до 5 000 $ за месяц, до вычета налогов Опыт 3-6 лет ООО KIRO TECHNOLOGIES Ташкент, улица Братислава, 2 1. Product Strategy. 2. Customer & Problem Discovery. 3. Product Roadmap. 6. Product Development. 9. Launch Management. 14. Product Documentation & Systems. Agile / Scrum experience. Experience managing products across multiple markets. Experience with AI-enabled products. Tools. Experience with tools such as... Откликнуться
+21. included: true
+card_selector: [class*="vacancy-card"]
+title: Founding Engineer - Generative Video & AI Product | selector: [data-qa="serp-item__title"]
+company: DRIVE EXCHANGE | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 1 200 000 – 2 000 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Астана, проспект Туран, 58/1 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138096060?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 122 человека Founding Engineer - Generative Video & AI Product 1 200 000 – 2 000 000 ₸ за месяц, до вычета налогов Опыт 3-6 лет Можно удалённо Выплаты: Два раза в месяц DRIVE EXCHANGE Астана, проспект Туран, 58/1 AI video pipeline: vehicle assets → generation → text/motion → voice/audio → final video. — integrations с Kling, Veo, Runway и другими AI... Откликнуться
+22. included: true
+card_selector: [class*="vacancy-card"]
+title: SMM-менеджер | selector: [data-qa="serp-item__title"]
+company: ИП Щербакова Анна Петровна | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 100 000 – 120 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Владивосток, Черёмуховая улица | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/131440502?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек SMM-менеджер 100 000 – 120 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц ИП Щербакова Анна Петровна 2.5 • 4 отзыва Владивосток, Черёмуховая улица Анализировать результаты – следить за статистикой, выявлять успешные кейсы и масштабировать их, а также вовремя корректировать стратегию. Использовать AI-инструменты — чтобы... Гуру SMM с опытом от 1 года (покажи нам свое портфолио — мы впечатлимся!). Мастер цепляющих текстов и стильного визуала. Откликнуться Связаться
+23. included: true
+card_selector: [class*="vacancy-card"]
+title: СММ-менеджер (офис) | selector: [data-qa="serp-item__title"]
+company: ООО Смарт Бьюти | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 120 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138094554?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 7 человек СММ-менеджер (офис) от 120 000 ₽ за месяц, на руки Опыт 1-3 года Выплаты: Два раза в месяц ООО Смарт Бьюти 4.7 • 45 отзывов МоскваГенерала Тюленева и еще 3 Планировать контент. — составлять контент-план на месяц вперёд. — вести и актуализировать календарь публикаций. — распределять форматы и темы так, чтобы контент... Выстраивать контентные воронки. Использовать AI-инструменты. ️ понимаешь основные SMM-метрики и умеешь делать выводы на основе цифр. ️ используешь AI-инструменты... Откликнуться
+24. included: true
+card_selector: [class*="vacancy-card"]
+title: СММ менеджер | selector: [data-qa="serp-item__title"]
+company: ООО Форвард Консалт | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 70 000 – 90 000 ₽ за смену, на руки Опыт 1-3 года Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Владивосток, проспект Острякова, 13 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138094420?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: СММ менеджер 70 000 – 90 000 ₽ за смену, на руки Опыт 1-3 года Выплаты: Два раза в месяц ООО Форвард Консалт 4.5 • 1 отзыв Владивосток, проспект Острякова, 13 Откликнитесь среди первых Разработка стратегии продвижения компании в социальных сетях и реализация SMM-стратегии. Создание продающего контента, написание текстов для постов, сторис и... Опыт создания и ведения SMM-активностей от года. Навыки работы с AI - приветствуются. Откликнуться Связаться
+25. included: true
+card_selector: [class*="vacancy-card"]
+title: Head of Sales / Руководитель коммерческого направления | selector: [data-qa="serp-item__title"]
+company: ООО Георанк | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138094356?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 25 человек Head of Sales / Руководитель коммерческого направления Опыт 1-3 года Можно удалённо ООО Георанк МоскваБиблиотека им.Ленина и еще 3 Самостоятельно привлекать новых партнеров среди SEO-, digital- и маркетинговых агентств. Использовать собственные связи и контакты на рынке. Выходить на собственников... Сильный опыт B2B-продаж в SEO, digital, MarTech или смежных направлениях. Хорошее понимание рынка SEO- и digital-агентств. Откликнуться
+26. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по закупкам (e-commerce / FMCG) | selector: [data-qa="serp-item__title"]
+company: ООО Инфинити | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: до 180 000 ₽ за месяц, на руки Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137884362?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Менеджер по закупкам (e-commerce / FMCG) до 180 000 ₽ за месяц, на руки Опыт 1-3 года ООО Инфинити 4.7 • 24 отзыва МоскваНижегородская Формировать планы закупок на основе плана продаж и входящих задач от отдела RnD. Рассчитывать потребность в запасах с учётом сезонности... Плюсом будет опыт автоматизации закупочных процессов, в том числе с помощью AI-инструментов (вайб-кодинг, no-code). Китайский язык на... Откликнуться
+27. included: true
+card_selector: [class*="vacancy-card"]
+title: Hr / диджитал рекрутер | selector: [data-qa="serp-item__title"]
+company: ООО Сократика | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 100 000 – 150 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Можно удалённо Подработка | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138094061?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 33 человека Hr / диджитал рекрутер 100 000 – 150 000 ₽ за месяц, до вычета налогов Опыт 3-6 лет Можно удалённо Подработка ООО Сократика МоскваБиблиотека им.Ленина и еще 3 Провести ресерч рынка: где искать, актуальные зарплатные вилки, что предлагают конкуренты. ∙ Искать и привлекать кандидатов: работные сайты, LinkedIn, Telegram-каналы... Навыки хантинга и работы с пассивными кандидатами. Будет плюсом. ∙ Опыт найма в IT-продукты, стартапы, EdTech или AI-сервисы. Откликнуться
+28. included: true
+card_selector: [class*="vacancy-card"]
+title: AI инженер в Коммерческий департамент (AI агенты) | selector: [data-qa="serp-item__title"]
+company: СИНЕРГИЯ | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137455971?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек AI инженер в Коммерческий департамент (AI агенты) Опыт 1-3 года СИНЕРГИЯ 4.4 • 1340 отзывов МоскваВойковская и еще 3 Проектирование и разработка сложных сценариев автоматизации (воркфлоу). Интеграция разнородных веб-сервисов и внутренних систем через REST API, GraphQL, Webhook'и. Уверенная работа с Claude Code. API и форматы данных: Глубокое понимание принципов работы REST API (методы, заголовки, аутентификация). Откликнуться
+29. included: true
+card_selector: [class*="vacancy-card"]
+title: Контент-маркетолог в AI-агентство | selector: [data-qa="serp-item__title"]
+company: ПрофайлЛаб | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 70 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137811958?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 5 человек Контент-маркетолог в AI-агентство от 70 000 ₽ за месяц, на руки Опыт 3-6 лет Можно удалённо ПрофайлЛаб Москва Холодные рассылки и лидген — сбор и сегментация баз девелоперов, создание и тестирование цепочек писем, работа с сервисом рассылок, обработка входящих... AI в работе — обязательно. Уверенно работаешь с Claude/ChatGPT, умеешь собирать рабочие процессы. Не просто «пользуюсь для текстов», а объясняешь... Откликнуться
+30. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Баку | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092320?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Баку Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+31. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Тбилиси | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092321?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Тбилиси Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+32. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Армения | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092322?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 3 человека Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Армения Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+33. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Израиль | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092323?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Израиль Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+34. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Турция | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092324?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Турция Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+35. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Сербия | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092325?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Сербия Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+36. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Черногория | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092326?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 2 человека Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Черногория Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+37. included: true
+card_selector: [class*="vacancy-card"]
+title: Salesforce Developer | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Литва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092327?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрит 1 человек Salesforce Developer Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Литва Design, develop, and maintain applications on Salesforce Financial cloud platform using Low Code / No Code methodologies. Establish integrations of Salesforce... Knowledge of Salesforce data modeling, security architecture, and performance tuning. Experience with AI tools like GitLab Duo, Claude and Co... Откликнуться
+38. included: true
+card_selector: [class*="vacancy-card"]
+title: Руководитель отдела продаж | selector: [data-qa="serp-item__title"]
+company: ND Corp | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 100 000 – 300 000 сом за месяц, до вычета налогов Опыт 1-3 года Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Бишкек, улица Ибраимова, 115/1 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092208?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 6 человек Руководитель отдела продаж 100 000 – 300 000 сом за месяц, до вычета налогов Опыт 1-3 года Выплаты: Раз в месяц ND Corp Бишкек, улица Ибраимова, 115/1 Постоянное улучшение процессов продаж. Использование AI-инструментов для повышения эффективности команды. Использование Claude и других AI-инструментов в ежедневной работе. Готовность отвечать за результат всего отдела, а не только за собственные продажи. Интерес к AI, CRM и автоматизации бизнеса. Откликнуться Связаться
+39. included: true
+card_selector: [class*="vacancy-card"]
+title: Начинающий Reels-мейкер / SMM-креатор (Reels & Shorts) | selector: [data-qa="serp-item__title"]
+company: Точка Любви | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: от 50 000 ₽ за месяц, на руки Без опыта Можно удалённо Выплаты: Два раза в месяц | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/137664125?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 43 человека Начинающий Reels-мейкер / SMM-креатор (Reels & Shorts) от 50 000 ₽ за месяц, на руки Без опыта Можно удалённо Выплаты: Два раза в месяц Точка Любви 4.2 • 75 отзывов МоскваКрестьянская застава и еще 3 Дополнительный контент: Stories и live. Простые анимации текста, GIF, AI-анимации в CapCut. Атмосферные подсъёмы. Контент для магазина и офиса. Что важно уметь. Базово работать со светом и звуком. Важно: Мы ценим желание расти, вкус и насмотренность выше идеального опыта. Откликнуться
+40. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Израиль | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092086?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 28 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Израиль Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+41. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Турция | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092087?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 18 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Турция Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+42. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Тбилиси | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092088?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 23 человека Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Тбилиси Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+43. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Армения | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092089?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 10 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Армения Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+44. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Баку | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092090?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 17 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Баку Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+45. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Сербия | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092091?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 47 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Сербия Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+46. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Литва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092092?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 27 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Литва Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+47. included: true
+card_selector: [class*="vacancy-card"]
+title: Frontend Developer (React/TypeScript) | selector: [data-qa="serp-item__title"]
+company: Nitka Technologies, Inc. | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 3-6 лет Можно удалённо | selector: [class*="compensation"]
+location: Черногория | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092093?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 35 человек Frontend Developer (React/TypeScript) Опыт 3-6 лет Можно удалённо Nitka Technologies, Inc. Черногория Flexible schedule, but presence at the workplace is possible until 22 gmt+3 for collaboration with the US team. 5+ years of experience in web analytics and real-time event tracking. Strong proficiency in React, TypeScript, and WebAssembly. Откликнуться
+48. included: true
+card_selector: [class*="vacancy-card"]
+title: Продажник/Специалист по технической поддержке | selector: [data-qa="serp-item__title"]
+company: ND Corp | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: 70 000 – 120 000 сом за месяц, на руки Без опыта Выплаты: Раз в месяц | selector: [class*="compensation"]
+location: Бишкек, улица Ибраимова, 115/1 | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138092048?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 8 человек Продажник/Специалист по технической поддержке 70 000 – 120 000 сом за месяц, на руки Без опыта Выплаты: Раз в месяц ND Corp Бишкек, улица Ибраимова, 115/1 Обучение клиентов работе с CRM и AI-инструментами. Техническая поддержка и решение возникающих вопросов. Использование Claude и других AI-инструментов... Умение работать с Claude и AI-инструментами. Желание развиваться в сфере AI, CRM и продаж. Пол соискателя значения не имеет. Откликнуться Связаться
+49. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по корпоративной культуре | selector: [data-qa="serp-item__title"]
+company: ООО Доксинбокс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Санкт-Петербург | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138091962?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 17 человек Менеджер по корпоративной культуре Опыт 1-3 года Можно удалённо ООО Доксинбокс 3.5 • 117 отзывов Санкт-Петербург Мы - DocsInBox, продуктовая IT-компания, 300 человек помогает ресторанам работать быстрее и безопаснее, избавляя их от бумажных накладных, сложностей с... ...компании оставались энергия, юмор, ощущение команды и вкус к жизни. Доступ к AI-инструментам для твоих экспериментов и оптимизации рутины. Откликнуться
+50. included: true
+card_selector: [class*="vacancy-card"]
+title: Менеджер по корпоративной культуре | selector: [data-qa="serp-item__title"]
+company: ООО Доксинбокс | selector: [data-qa="vacancy-serp__vacancy-employer"]
+salary: Опыт 1-3 года Можно удалённо | selector: [class*="compensation"]
+location: Москва | selector: [data-qa="vacancy-serp__vacancy-address"]
+url: https://hh.ru/vacancy/138091963?query=AI&hhtmFrom=vacancy_search_list | selector: a[data-qa="serp-item__title"]
+drop_reason: 
+raw_text: Сейчас смотрят 49 человек Менеджер по корпоративной культуре Опыт 1-3 года Можно удалённо ООО Доксинбокс 3.5 • 117 отзывов Москва Мы - DocsInBox, продуктовая IT-компания, 300 человек помогает ресторанам работать быстрее и безопаснее, избавляя их от бумажных накладных, сложностей с... ...компании оставались энергия, юмор, ощущение команды и вкус к жизни. Доступ к AI-инструментам для твоих экспериментов и оптимизации рутины. Откликнуться

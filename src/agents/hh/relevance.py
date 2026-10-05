@@ -3,11 +3,15 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from time import monotonic
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_ai import UnexpectedModelBehavior
 
+from src.agents.hh.debug import append_description_model_log
 from src.agents.hh.models import HhVacancy
 from src.agents.hh.query import normalize_ai_classification_query
 from src.agents.hh.relevance_llm import (
@@ -85,6 +89,7 @@ class HhHybridVacancyRelevanceClassifier:
         title_llm_max_concurrency: int = 3,
         description_batch_size: int | None = None,
         description_loader: HhVacancyDescriptionLoaderCallback | None = None,
+        description_debug_directory: Path | None = None,
     ) -> None:
         if llm_analyzer is not None and description_analyzer is not None:
             raise ValueError("укажите только один анализатор описаний")
@@ -96,6 +101,7 @@ class HhHybridVacancyRelevanceClassifier:
         self._title_batch_size = title_batch_size
         self._title_llm_max_concurrency = title_llm_max_concurrency
         self._description_loader = description_loader
+        self._description_debug_directory = description_debug_directory
 
     async def classify(
         self,
@@ -248,13 +254,18 @@ class HhHybridVacancyRelevanceClassifier:
             pending_batches = [(batch, loaded_indexes)] if batch else []
             while pending_batches:
                 current_batch, current_indexes = pending_batches.pop()
+                started = monotonic()
+                error: Exception | None = None
                 try:
                     raw_result = await self._description_analyzer.analyze(
                         query=query, vacancies=current_batch
                     )
+                    finished = monotonic()
                     result = HhVacancyLlmBatchResult.model_validate(raw_result)
                     mapped = _map_batch_decisions(result.decisions, len(current_batch))
                 except (TimeoutError, UnexpectedModelBehavior) as exc:
+                    finished = monotonic()
+                    error = exc
                     if len(current_batch) > 1:
                         middle = len(current_batch) // 2
                         pending_batches.extend(
@@ -266,6 +277,8 @@ class HhHybridVacancyRelevanceClassifier:
                     else:
                         fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
                 except Exception as exc:  # noqa: BLE001
+                    finished = monotonic()
+                    error = exc
                     fallback(current_indexes, f"LLM-анализ не выполнен: {type(exc).__name__}")
                 else:
                     for local_index, llm_decision in mapped.items():
@@ -276,6 +289,20 @@ class HhHybridVacancyRelevanceClassifier:
                             reason=llm_decision.reason,
                             method="llm",
                             decision_stage="description",
+                        )
+                finally:
+                    if self._description_debug_directory is not None:
+                        await append_description_model_log(
+                            self._description_debug_directory,
+                            {
+                                "timestamp": datetime.now().astimezone().isoformat(),
+                                "duration_seconds": finished - started,
+                                "status": "error" if error is not None else "success",
+                                "error_type": type(error).__name__ if error is not None else None,
+                                "error": str(error) if error is not None else None,
+                                "indexes": current_indexes,
+                                "urls": [vacancy.url for vacancy in current_batch],
+                            },
                         )
             if stop_reason is not None:
                 break

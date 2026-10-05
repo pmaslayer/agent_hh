@@ -10,7 +10,10 @@ from src.config import Settings
 
 def build_openrouter_model(settings: Settings) -> OpenAIChatModel | FallbackModel:
     primary_model = build_openai_chat_model(settings, settings.openrouter_model)
-    if not settings.openrouter_fallback_model:
+    if (
+        not settings.openrouter_fallback_model
+        or settings.openrouter_fallback_model == settings.openrouter_model
+    ):
         return primary_model
     fallback_model = build_openai_chat_model(settings, settings.openrouter_fallback_model)
     return FallbackModel(primary_model, fallback_model)

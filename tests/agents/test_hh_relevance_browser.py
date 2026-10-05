@@ -114,12 +114,16 @@ async def test_description_extraction_log_keeps_full_unicode_text_and_skips_scri
     readable_log = (tmp_path / "description-extraction.md").read_text(encoding="utf-8")
     assert FakeDescriptionLoader.calls == [vacancies[1].url]
     assert len(records) == 1
+    assert isinstance(records[0]["duration_seconds"], float)
+    assert records[0]["duration_seconds"] >= 0
     assert records[0] == {
         "timestamp": records[0]["timestamp"],
         "index": 1,
         "title": "Python Specialist",
         "url": "https://hh.ru/vacancy/2",
         "status": "success",
+        "duration_seconds": records[0]["duration_seconds"],
+        "navigation_seconds": None,
         "description": description,
     }
     assert "## Вакансия 1: Python Specialist" in readable_log
@@ -172,6 +176,7 @@ async def test_description_extraction_log_keeps_errors_and_preserves_llm_indexes
     assert records[0]["status"] == "error"
     assert records[0]["error"] == "нет доступа"
     assert records[0]["error_type"] == "ValueError"
+    assert records[0]["duration_seconds"] >= 0
     assert records[1]["description"] == "Описание второй"
     assert records[2]["description"] == "Описание третьей"
     assert "## Вакансия 0: Python Engineer" in readable_log
@@ -185,6 +190,12 @@ async def test_description_extraction_log_keeps_errors_and_preserves_llm_indexes
     assert result[2].relevant is False
     assert analyzer.calls == [["Python Engineer", "Python Engineer"]]
     assert analyzer.descriptions == [["Описание второй", "Описание третьей"]]
+    model_records = _read_records(tmp_path / "description-model.jsonl")
+    assert len(model_records) == 1
+    assert model_records[0]["indexes"] == [1, 2]
+    assert model_records[0]["urls"] == [vacancies[1].url, vacancies[2].url]
+    assert model_records[0]["status"] == "success"
+    assert model_records[0]["duration_seconds"] >= 0
 
 
 @pytest.mark.asyncio

@@ -1,0 +1,7 @@
+HH response debug report
+URL: https://hh.ru/vacancy/1
+current_url: https://hh.ru/vacancy/1
+reason: кнопка отклика не найдена после ожидания загрузки страницы
+
+page_text:
+Python developer

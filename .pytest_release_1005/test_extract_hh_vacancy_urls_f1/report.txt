@@ -1,0 +1,1 @@
+- URL: https://hh.ru/vacancy/1

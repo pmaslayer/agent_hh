@@ -1,0 +1,10 @@
+- Вакансия 0: https://hh.ru/vacancy/1; общее время пачки 0.000 с; статус error; ошибка TimeoutError
+- Вакансия 1: https://hh.ru/vacancy/2; общее время пачки 0.000 с; статус error; ошибка TimeoutError
+- Вакансия 2: https://hh.ru/vacancy/3; общее время пачки 0.000 с; статус error; ошибка TimeoutError
+- Вакансия 3: https://hh.ru/vacancy/4; общее время пачки 0.000 с; статус error; ошибка TimeoutError
+- Вакансия 4: https://hh.ru/vacancy/5; общее время пачки 0.000 с; статус error; ошибка TimeoutError
+- Вакансия 0: https://hh.ru/vacancy/1; общее время пачки 0.000 с; статус success; ошибка нет
+- Вакансия 1: https://hh.ru/vacancy/2; общее время пачки 0.000 с; статус success; ошибка нет
+- Вакансия 2: https://hh.ru/vacancy/3; общее время пачки 0.000 с; статус success; ошибка нет
+- Вакансия 3: https://hh.ru/vacancy/4; общее время пачки 0.000 с; статус success; ошибка нет
+- Вакансия 4: https://hh.ru/vacancy/5; общее время пачки 0.000 с; статус success; ошибка нет

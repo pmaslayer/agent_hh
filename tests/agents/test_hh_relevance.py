@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 from src.agents.hh.models import HhVacancy
 from src.agents.hh.relevance import (
@@ -249,7 +252,7 @@ async def test_default_batch_size_is_five_and_keeps_order_around_scripted_decisi
 
 
 @pytest.mark.asyncio
-async def test_timeout_splits_batch_before_fallback() -> None:
+async def test_timeout_splits_batch_before_fallback(tmp_path: Path) -> None:
     class TimeoutOnFullBatchAnalyzer:
         def __init__(self) -> None:
             self.calls: list[int] = []
@@ -271,7 +274,9 @@ async def test_timeout_splits_batch_before_fallback() -> None:
     analyzer = TimeoutOnFullBatchAnalyzer()
     vacancies = [vacancy("Python Engineer", number) for number in range(1, 6)]
 
-    result = await HhHybridVacancyRelevanceClassifier(analyzer).classify(
+    result = await HhHybridVacancyRelevanceClassifier(
+        analyzer, description_debug_directory=tmp_path
+    ).classify(
         query="Python backend developer",
         vacancies=vacancies,
     )
@@ -279,6 +284,13 @@ async def test_timeout_splits_batch_before_fallback() -> None:
     assert analyzer.calls == [5, 2, 3]
     assert len(result) == 5
     assert all(item.relevant and item.method == "llm" for item in result)
+    records = [
+        json.loads(line)
+        for line in (tmp_path / "description-model.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert [record["indexes"] for record in records] == [[0, 1, 2, 3, 4], [0, 1], [2, 3, 4]]
+    assert [record["status"] for record in records] == ["error", "success", "success"]
+    assert records[0]["error_type"] == "TimeoutError"
 
 
 @pytest.mark.asyncio

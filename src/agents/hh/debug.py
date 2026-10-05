@@ -18,6 +18,8 @@ from src.agents.hh.utils import deduplicate_by_url
 logger = logging.getLogger(__name__)
 
 DESCRIPTION_EXTRACTION_LOG_NAME = "description-extraction.jsonl"
+DESCRIPTION_MODEL_LOG_NAME = "description-model.jsonl"
+DESCRIPTION_MODEL_READABLE_LOG_NAME = "description-model.md"
 DESCRIPTION_EXTRACTION_READABLE_LOG_NAME = "description-extraction.md"
 _DESCRIPTION_EXTRACTION_READABLE_HEADER = "# Журнал извлечения описаний вакансий\n\n"
 
@@ -107,6 +109,8 @@ async def append_description_extraction_log(
     description: str | None = None,
     error: str | None = None,
     error_type: str | None = None,
+    duration_seconds: float | None = None,
+    navigation_seconds: float | None = None,
 ) -> None:
     record: dict[str, Any] = {
         "timestamp": datetime.now().astimezone().isoformat(),
@@ -114,6 +118,8 @@ async def append_description_extraction_log(
         "title": title,
         "url": url,
         "status": status,
+        "duration_seconds": duration_seconds,
+        "navigation_seconds": navigation_seconds,
     }
     if status == "success":
         record["description"] = description or ""
@@ -153,6 +159,12 @@ def _render_description_extraction_record(record: dict[str, Any]) -> str:
         f"- Время: {record['timestamp']}",
         f"- Статус: `{record['status']}`",
         f"- URL: {record['url']}",
+        f"- Время открытия и извлечения: {record['duration_seconds']:.3f} с",
+        (
+            f"- Время перехода к странице: {record['navigation_seconds']:.3f} с"
+            if record["navigation_seconds"] is not None
+            else "- Время перехода к странице: не измерено"
+        ),
     ]
     if record["status"] == "success":
         lines.extend(["", "### Описание", "", str(record.get("description") or "")])
@@ -165,6 +177,35 @@ def _render_description_extraction_record(record: dict[str, Any]) -> str:
         )
     lines.extend(["", "---", "", ""])
     return "\n".join(lines)
+
+
+async def append_description_model_log(debug_directory: Path, record: dict[str, Any]) -> None:
+    """Сохраняет длительность каждой попытки анализа пачки описаний."""
+    try:
+        await asyncio.to_thread(
+            _append_model_record,
+            debug_directory / DESCRIPTION_MODEL_LOG_NAME,
+            debug_directory / DESCRIPTION_MODEL_READABLE_LOG_NAME,
+            record,
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("Не удалось записать журнал вызовов модели: %s", debug_directory)
+
+
+def _append_jsonl_record(path: Path, record: dict[str, Any]) -> None:
+    with path.open("a", encoding="utf-8") as output:
+        output.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def _append_model_record(jsonl_path: Path, readable_path: Path, record: dict[str, Any]) -> None:
+    _append_jsonl_record(jsonl_path, record)
+    with readable_path.open("a", encoding="utf-8") as output:
+        for index, url in zip(record["indexes"], record["urls"], strict=True):
+            output.write(
+                f"- Вакансия {index}: {url}; общее время пачки "
+                f"{record['duration_seconds']:.3f} с; статус {record['status']}"
+                f"; ошибка {record['error_type'] or 'нет'}\n"
+            )
 
 
 async def create_debug_run(
