@@ -1,8 +1,0 @@
-started_at: 2026-10-04T16:43:17
-query: Python Developer
-area: 
-only_remote: None
-experience: 
-published_period: all_time
-limit: 10
-start_url: https://hh.ru/search/vacancy?text=Python+Developer&order_by=publication_time

@@ -1,7 +1,0 @@
-HH response debug report
-URL: https://hh.ru/vacancy/1
-current_url: https://hh.ru/vacancy/1
-reason: нет ответа в hh-answers.md для вопроса: Пришлите GitHub
-
-page_text:
-Ответьте на вопросы Отправить отклик

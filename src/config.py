@@ -80,7 +80,9 @@ class Settings(BaseSettings):
         default=False,
         validation_alias="BROWSER_DEBUG_ENABLED",
     )
-    browser_debug_dir: str = Field(default=".browser/debug", validation_alias="BROWSER_DEBUG_DIR")
+    browser_debug_dir: str = Field(
+        default="logs/browser-debug", validation_alias="BROWSER_DEBUG_DIR"
+    )
     browser_max_steps: int = Field(default=20, ge=1, le=100, validation_alias="BROWSER_MAX_STEPS")
     browser_allowed_domains: Annotated[list[str], NoDecode] = Field(
         default_factory=list,
@@ -108,7 +110,7 @@ class Settings(BaseSettings):
         validation_alias="HH_PARSE_DEBUG_DIR",
     )
     hh_vacancy_storage_dir: str = Field(
-        default="vacancy",
+        default="logs/reports",
         validation_alias="HH_VACANCY_STORAGE_DIR",
     )
     hh_resume_path_value: str | None = Field(

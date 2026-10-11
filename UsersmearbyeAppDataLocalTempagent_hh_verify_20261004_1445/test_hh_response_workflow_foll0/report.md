@@ -1,1 +1,0 @@
-- URL: https://hh.ru/vacancy/126836794

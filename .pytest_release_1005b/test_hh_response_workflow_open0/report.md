@@ -1,2 +1,0 @@
-- URL: https://hh.ru/vacancy/1
-- URL: https://hh.ru/vacancy/2

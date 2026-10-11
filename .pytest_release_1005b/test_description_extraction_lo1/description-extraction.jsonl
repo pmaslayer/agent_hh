@@ -1,3 +1,0 @@
-{"timestamp": "2026-10-05T15:04:08.951959+02:00", "index": 0, "title": "Python Engineer", "url": "https://hh.ru/vacancy/1", "status": "error", "duration_seconds": 0.0, "error": "нет доступа", "error_type": "ValueError"}
-{"timestamp": "2026-10-05T15:04:08.953961+02:00", "index": 1, "title": "Python Engineer", "url": "https://hh.ru/vacancy/2", "status": "success", "duration_seconds": 0.0, "description": "Описание второй"}
-{"timestamp": "2026-10-05T15:04:08.954961+02:00", "index": 2, "title": "Python Engineer", "url": "https://hh.ru/vacancy/3", "status": "success", "duration_seconds": 0.0, "description": "Описание третьей"}

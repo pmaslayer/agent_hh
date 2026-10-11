@@ -1,1 +1,0 @@
-Python developer full resume

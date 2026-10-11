@@ -19,6 +19,6 @@ tmppytest-agent-hh/
 tmp-*.log
 .codex-*-trace*.json
 .pytest_tmp/
-vacancy/
+logs/
 logs/hh-response-questions*.log
 logs/hh-response-questions.md

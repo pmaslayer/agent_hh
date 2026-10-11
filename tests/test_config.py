@@ -32,13 +32,15 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.browser_max_steps == 20
     assert settings.browser_timeout_ms == 30_000
     assert settings.browser_debug_enabled is False
-    assert settings.browser_debug_dir == ".browser/debug"
+    assert settings.browser_debug_dir == "logs/browser-debug"
     assert settings.hh_browser_profile_dir == ".browser/hh"
     assert settings.effective_hh_search_timeout_ms == 150_000
     assert settings.hh_vacancy_limit == 10
     assert settings.hh_title_llm_max_concurrency == 3
     assert settings.hh_parse_debug_enabled is False
     assert settings.hh_parse_debug_dir == "logs/hh-debug"
+    assert settings.hh_vacancy_storage_dir == "logs/reports"
+    assert settings.hh_vacancy_storage_path == Path.cwd() / "logs" / "reports"
     assert settings.hh_answers_bank_path_value == "hh-answers.md"
     assert settings.hh_answers_bank_path == Path.cwd() / "hh-answers.md"
     assert settings.hh_human_scroll_enabled is True

@@ -1,3 +1,0 @@
-2026-10-05 16:46:06,294 INFO src.observability: Langfuse tracing is configured for http://localhost:3000/api/public/otel/v1/traces.
-2026-10-05 16:46:08,086 INFO aiogram.dispatcher: Start polling
-2026-10-05 16:46:08,139 INFO aiogram.dispatcher: Run polling for bot @myagent_hh_bot id=8725415339 - 'agent_hhbot'
