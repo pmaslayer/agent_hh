@@ -8,14 +8,17 @@ from aiogram.filters import Command, CommandStart
 from aiogram.types import FSInputFile, Message
 
 from src.agents import AgentReplyError, AgentReplyService, AgentReplyTimeoutError, AgentRequest
+from src.bot.memory_bank import MemoryQuestionBank, PendingQuestion
 from src.bot.utils import answer_long_rich_message
 from src.common import TelegramUserData
 from src.config import Settings
 
 logger = logging.getLogger(__name__)
 router = Router(name=__name__)
+memory_question_bank = MemoryQuestionBank()
 
 HELP_TEXT = (
+    "/start_questions — показать накопившиеся вопросы и ответить по номерам.\n"
     "Я AI-ассистент в Telegram.\n"
     "\n"
     "Что можно делать:\n"
@@ -59,10 +62,52 @@ HELP_TEXT = (
 
 @router.message(CommandStart())
 async def handle_start(message: Message) -> None:
-    await message.answer(
+    questions = await memory_question_bank.pending()
+    greeting = (
         "Привет. Я AI-ассистент. Напишите вопрос обычным сообщением.\n\n"
         "Команда /reset очистит память этого чата."
     )
+    if questions:
+        greeting += (
+            f"\n\nУ тебя накопилось {len(questions)} вопросов. "
+            "Чтобы получить список и ответить, вызови /start_questions."
+        )
+    await message.answer(greeting)
+
+
+@router.message(Command("start_questions"))
+async def handle_start_questions(message: Message, settings: Settings) -> None:
+    questions = await memory_question_bank.pending()
+    if not questions:
+        await message.answer("Сейчас вопросов для банка ответов нет.")
+        return
+
+    header = (
+        "Вот накопившиеся вопросы. Ответь на любые сообщением в формате «номер. ответ». "
+        "Нумерация продолжается в следующих сообщениях.\n\n"
+    )
+    chunks: list[list[tuple[int, PendingQuestion]]] = []
+    current: list[tuple[int, PendingQuestion]] = []
+    current_length = len(header)
+    for number, question in enumerate(questions, 1):
+        line = f"{number}. {question.text}"
+        if current and current_length + len(line) + 1 > settings.telegram_message_chunk_size:
+            chunks.append(current)
+            current = []
+            current_length = len(header)
+        current.append((number, question))
+        current_length += len(line) + 1
+    if current:
+        chunks.append(current)
+
+    for chunk in chunks:
+        prompt_text = header + "\n".join(f"{number}. {question.text}" for number, question in chunk)
+        sent = await message.answer(prompt_text)
+        await memory_question_bank.register_prompt(
+            chat_id=message.chat.id,
+            message_id=sent.message_id,
+            questions=questions,
+        )
 
 
 @router.message(Command("reset"))
@@ -74,6 +119,17 @@ async def handle_reset(message: Message, reply_service: AgentReplyService) -> No
         await message.answer("Не смог очистить память этого чата. Попробуйте ещё раз чуть позже.")
         return
     await message.answer("Память этого чата очищена.")
+
+
+@router.message(Command("clear_questions"))
+async def handle_clear_questions(message: Message) -> None:
+    try:
+        await memory_question_bank.clear_log()
+    except OSError:
+        logger.exception("Не удалось очистить журнал вопросов HH.")
+        await message.answer("Не удалось очистить журнал вопросов HH. Попробуйте ещё раз.")
+        return
+    await message.answer("Журнал вопросов HH очищен.")
 
 
 @router.message(Command("help"))
@@ -92,17 +148,50 @@ async def handle_text(
         await message.answer("Пришлите текстовое сообщение.")
         return
 
+    reply_to = getattr(message, "reply_to_message", None)
+    replied_message_id = getattr(reply_to, "message_id", None)
+    if replied_message_id is not None:
+        try:
+            saved_count = await memory_question_bank.answer_prompt(
+                chat_id=message.chat.id,
+                message_id=replied_message_id,
+                text=text,
+                answer_bank_path=settings.hh_answers_bank_path,
+            )
+        except OSError:
+            logger.exception("Не удалось сохранить ответ на вопрос банка памяти.")
+            await message.answer(
+                "Не удалось сохранить ответ. Вопрос останется в списке, попробуйте ещё раз."
+            )
+            return
+        if saved_count is not None:
+            if saved_count == 0:
+                await message.answer(
+                    "Не понял номера ответов. Ответьте на список в формате «1. ваш ответ»."
+                )
+                return
+            if saved_count < 0:
+                await message.answer("Эти ответы уже сохранены.")
+                return
+            await message.answer(f"Сохранил ответов: {saved_count}.")
+            return
+
     try:
         await message.bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
     except Exception:  # noqa: BLE001
         logger.info("Telegram не принял chat action, продолжаю без индикатора.")
 
     try:
+
+        async def notify_manual_check(text: str) -> None:
+            await message.answer(text)
+
         reply = await reply_service.answer(
             AgentRequest(
                 chat_id=message.chat.id,
                 user=_build_user_data(message),
                 text=text,
+                manual_check_notifier=notify_manual_check,
             )
         )
     except AgentReplyTimeoutError as exc:

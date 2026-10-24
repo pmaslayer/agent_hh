@@ -61,7 +61,9 @@ async def test_hh_response_workflow_skips_uncovered_answer_bank_question(
     generated = HhQuestionAnswers(
         answers=[
             HhQuestionAnswer(
+                question_id="q1",
                 question=GITHUB_QUESTION,
+                answer="",
                 can_answer=False,
                 reason=GITHUB_REASON,
             )
@@ -104,8 +106,10 @@ async def test_hh_response_workflow_saves_selected_answer_bank_card_to_debug(
     generated = HhQuestionAnswers(
         answers=[
             HhQuestionAnswer(
+                question_id="q1",
                 question=GITHUB_QUESTION,
                 answer=GITHUB_ANSWER,
+                can_answer=True,
                 answer_bank_title=GITHUB_TITLE,
             )
         ]

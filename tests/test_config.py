@@ -27,7 +27,8 @@ def test_settings_supports_llm_aliases(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.openrouter_model == "openai/gpt-4o-mini"
     assert settings.openrouter_fallback_model == "qwen3.6-35b-a3b"
     assert settings.async_database_url.startswith("postgresql+asyncpg://")
-    assert settings.agent_request_timeout_seconds == 60
+    assert settings.agent_request_timeout_seconds == 200
+    assert settings.agent_max_output_tokens == 15000
     assert settings.browser_agent_enabled is False
     assert settings.browser_max_steps == 20
     assert settings.browser_timeout_ms == 30_000

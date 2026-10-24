@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic_ai import Agent, ModelSettings, Tool, ToolOutput
+from pydantic_ai import Agent, ModelSettings, RunContext, Tool, ToolOutput
 
 from src.agents.browser import BrowserTaskRunner
 from src.agents.hh import respond_hh_vacancies_from_file as run_hh_response
@@ -52,9 +52,15 @@ def build_agent(settings: Settings) -> Agent[AgentDependencies, str]:
                 settings=settings,
             )
 
-        async def respond_hh_vacancies_from_file(report_path: str) -> str:
+        async def respond_hh_vacancies_from_file(
+            ctx: RunContext[AgentDependencies], report_path: str
+        ) -> str:
             """Откликнуться на вакансии HH.ru из сохранённого markdown-отчёта."""
-            return await run_hh_response(report_path, settings=settings)
+            return await run_hh_response(
+                report_path,
+                settings=settings,
+                on_manual_check=ctx.deps.manual_check_notifier,
+            )
 
         output_type = [
             str,

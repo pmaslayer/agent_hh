@@ -9,7 +9,8 @@ from pydantic_ai import Agent, ModelSettings
 from src.agents.llm import build_openrouter_model
 from src.config import Settings
 
-COVER_LETTER_INSTRUCTIONS = """
+COVER_LETTER_INSTRUCTIONS = (
+    """
 Ты помогаешь написать сопроводительное письмо для отклика на вакансию HH.
 Верни только структурированный ответ с полем text.
 Не выводи reasoning, thinking, markdown или пояснения вне финального структурированного ответа.
@@ -22,12 +23,25 @@ COVER_LETTER_INSTRUCTIONS = """
 - Если в вакансии есть явная просьба вроде "при отклике напишите ...", ответь на неё внутри письма.
 - Не добавляй тему письма, markdown, подпись с телефоном/email, если их нет в резюме.
 """.strip()
+    + """
+
+Дополнительные требования к отклику:
+- Найди явные требования к отклику: обязательные слова и фразы, а также вопросы работодателя.
+  Запрошенные слова включай в письмо точно, без изменения формы.
+- На вопросы из описания отвечай в письме, если для них нет отдельных полей формы HH.
+  Вопросы из переданных полей оставь отдельному обработчику и не дублируй в письме.
+- Если обязательный вопрос требует личного факта, которого нет в резюме или вакансии,
+  добавь точную формулировку вопроса в unanswered_questions. Не угадывай ответ.
+  Необязательные пожелания и просьбы о ключевых словах не включай.
+"""
+)
 
 
 class HhCoverLetter(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     text: str = Field(min_length=1)
+    unanswered_questions: list[str] = Field(default_factory=list)
 
     @field_validator("text")
     @classmethod
@@ -40,7 +54,9 @@ class HhCoverLetter(BaseModel):
 
 
 class HhCoverLetterGenerator(Protocol):
-    async def generate(self, *, resume_text: str, vacancy_text: str) -> HhCoverLetter: ...
+    async def generate(
+        self, *, resume_text: str, vacancy_text: str, form_questions: list[str] | None = None
+    ) -> HhCoverLetter: ...
 
 
 class LlmHhCoverLetterGenerator:
@@ -56,8 +72,12 @@ class LlmHhCoverLetterGenerator:
         )
         self._timeout_seconds = settings.agent_request_timeout_seconds
 
-    async def generate(self, *, resume_text: str, vacancy_text: str) -> HhCoverLetter:
-        prompt = build_cover_letter_prompt(resume_text=resume_text, vacancy_text=vacancy_text)
+    async def generate(
+        self, *, resume_text: str, vacancy_text: str, form_questions: list[str] | None = None
+    ) -> HhCoverLetter:
+        prompt = build_cover_letter_prompt(
+            resume_text=resume_text, vacancy_text=vacancy_text, form_questions=form_questions or []
+        )
         result = await asyncio.wait_for(
             self._agent.run(prompt),
             timeout=self._timeout_seconds,
@@ -72,12 +92,16 @@ def build_hh_cover_letter_generator(settings: Settings) -> HhCoverLetterGenerato
     return LlmHhCoverLetterGenerator(settings)
 
 
-def build_cover_letter_prompt(*, resume_text: str, vacancy_text: str) -> str:
+def build_cover_letter_prompt(
+    *, resume_text: str, vacancy_text: str, form_questions: list[str] | None = None
+) -> str:
     return "\n\n".join(
         [
             "Резюме кандидата:",
             resume_text.strip(),
             "Текст вакансии:",
             vacancy_text.strip(),
+            "Вопросы из отдельных полей формы HH (ответь в этих полях, не дублируй в письме):\n"
+            + ("\n".join(f"- {question}" for question in form_questions or []) or "нет"),
         ]
     )

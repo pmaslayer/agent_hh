@@ -17,17 +17,22 @@ async def record_hh_response_questions(
     questions: list[str],
     text_field_count: int,
     radio_groups: list[HhRadioQuestionGroup],
+    checkbox_groups: list[HhRadioQuestionGroup] | None = None,
 ) -> None:
     if not questions:
         return
 
     radio_questions = [group.question for group in radio_groups]
-    text_only = text_field_count == len(questions) and not radio_groups
+    checkbox_questions = [group.question for group in checkbox_groups or []]
+    text_only = text_field_count == len(questions) and not radio_groups and not checkbox_questions
     typed_questions: list[tuple[str, str]] = []
     for question in questions:
         if question in radio_questions:
             question_type = "выбор варианта"
             radio_questions.remove(question)
+        elif question in checkbox_questions:
+            question_type = "множественный выбор"
+            checkbox_questions.remove(question)
         elif text_only:
             question_type = "свободный ответ"
         else:

@@ -274,6 +274,12 @@ class HumanBehavior:
             await locator.click()
         await self.wait_like_user(page)
 
+    async def set_checked(self, page: Any, locator: Any, checked: bool, timeout_ms: int) -> None:
+        await self.wait_like_user(page)
+        await self.scroll_into_view(page, locator, timeout_ms)
+        await locator.set_checked(checked, timeout=timeout_ms)
+        await self.wait_like_user(page)
+
     async def scroll_results(
         self,
         page: Any,

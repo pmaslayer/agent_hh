@@ -7,6 +7,7 @@ from src.agents.hh.cover_letter import HhCoverLetterGenerator
 from src.agents.hh.models import HhCollectionPolicy
 from src.agents.hh.policy import find_visible_locator_by_selectors
 from src.agents.hh.response_debug import save_hh_cover_letter_debug_artifact
+from src.agents.hh.response_question_controls import find_visible_questions
 from src.agents.hh.response_report import HhResponseItem
 from src.browser.human_behavior import HumanBehavior
 
@@ -43,22 +44,54 @@ async def fill_cover_letter_form(
 ) -> HhResponseItem | None:
     if cover_letter_generator is None or resume_text is None or vacancy_text is None:
         return HhResponseItem(url, "skipped", COVER_LETTER_FAILURE_REASON)
-    try:
-        cover_letter = await cover_letter_generator.generate(
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
+    form_questions = await find_visible_questions(page)
+    last_error: Exception | None = None
+    cover_letter = None
+    for attempt in range(2):
+        try:
+            cover_letter = await cover_letter_generator.generate(
+                resume_text=resume_text,
+                vacancy_text=vacancy_text,
+                form_questions=form_questions,
+            )
+            break
+        except TimeoutError as exc:
+            last_error = exc
+            if attempt == 0:
+                continue
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            break
+    else:
+        cover_letter = None
+
+    if last_error is not None and cover_letter is None:
+        detail = (
+            "тайм-аут генерации"
+            if isinstance(last_error, TimeoutError)
+            else f"ошибка генерации ({type(last_error).__name__})"
         )
-    except Exception as exc:  # noqa: BLE001
         if debug_dir is not None:
             await save_hh_cover_letter_debug_artifact(
                 url=url,
                 resume_text=resume_text,
                 vacancy_text=vacancy_text,
                 cover_letter_text="",
-                reason=f"{COVER_LETTER_FAILURE_REASON}: {type(exc).__name__}: {exc}",
+                reason=f"{COVER_LETTER_FAILURE_REASON}: {detail}",
                 root_dir=debug_dir,
             )
+        return HhResponseItem(url, "skipped", f"{COVER_LETTER_FAILURE_REASON}: {detail}")
+
+    if cover_letter is None:
         return HhResponseItem(url, "skipped", COVER_LETTER_FAILURE_REASON)
+
+    if cover_letter.unanswered_questions:
+        return HhResponseItem(
+            url,
+            "skipped",
+            "в описании есть обязательный вопрос без подтверждённого ответа",
+            uncovered_questions=tuple(cover_letter.unanswered_questions),
+        )
 
     await HumanBehavior(collection_policy or HhCollectionPolicy()).fill_text(
         page, locator, cover_letter.text, timeout_ms

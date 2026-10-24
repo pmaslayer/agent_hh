@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -20,12 +21,16 @@ class AgentDependencies:
     telegram_user_id: int | None
     username: str | None
     first_name: str | None
+    manual_check_notifier: Callable[[str], Awaitable[None]] | None = None
 
 
 class AgentRequest(BaseModel):
     chat_id: int
     user: TelegramUserData | None = None
     text: str = Field(min_length=1)
+    manual_check_notifier: Callable[[str], Awaitable[None]] | None = Field(
+        default=None, exclude=True, repr=False
+    )
 
 
 class AgentReply(BaseModel):

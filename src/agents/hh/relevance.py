@@ -83,6 +83,9 @@ class HhHybridVacancyRelevanceClassifier:
         llm_analyzer: HhVacancyBatchAnalyzer | None = None,
         *,
         title_analyzer: HhVacancyTitleBatchAnalyzer | None = None,
+        script_enabled: bool = True,
+        title_llm_enabled: bool = True,
+        description_llm_enabled: bool = True,
         description_analyzer: HhVacancyBatchAnalyzer | None = None,
         batch_size: int = _DEFAULT_BATCH_SIZE,
         title_batch_size: int = _DEFAULT_TITLE_BATCH_SIZE,
@@ -95,6 +98,9 @@ class HhHybridVacancyRelevanceClassifier:
             raise ValueError("укажите только один анализатор описаний")
         self._description_analyzer = description_analyzer or llm_analyzer
         self._title_analyzer = title_analyzer
+        self._script_enabled = script_enabled
+        self._title_llm_enabled = title_llm_enabled
+        self._description_llm_enabled = description_llm_enabled
         self._batch_size = batch_size if description_batch_size is None else description_batch_size
         if self._batch_size < 1 or title_batch_size < 1 or title_llm_max_concurrency < 1:
             raise ValueError("размер пачки должен быть положительным")
@@ -121,14 +127,16 @@ class HhHybridVacancyRelevanceClassifier:
         decisions: list[HhVacancyRelevance | None] = [None] * len(vacancies)
         pending_indexes: list[int] = []
         for index, vacancy in enumerate(vacancies):
-            scripted = _script_decision(query=query, title=vacancy.title)
+            scripted = (
+                _script_decision(query=query, title=vacancy.title) if self._script_enabled else None
+            )
             if scripted is None:
                 pending_indexes.append(index)
             else:
                 decisions[index] = HhVacancyRelevance(
                     vacancy=vacancy, decision_stage="title", **scripted
                 )
-        if self._title_analyzer is None:
+        if self._title_analyzer is None or not self._title_llm_enabled:
             description_indexes = pending_indexes
         else:
             description_indexes = await self._classify_titles(
@@ -234,8 +242,8 @@ class HhHybridVacancyRelevanceClassifier:
             def fallback(fallback_indexes: Sequence[int], reason: str) -> None:
                 self._set_fallback(decisions, fallback_indexes, vacancies, reason)
 
-            if self._description_analyzer is None:
-                fallback(batch_indexes, "LLM-анализатор не настроен")
+            if self._description_analyzer is None or not self._description_llm_enabled:
+                fallback(batch_indexes, "Классификация отключена или анализатор не настроен")
                 continue
             loaded_indexes: list[int] = []
             batch: list[HhVacancy] = []

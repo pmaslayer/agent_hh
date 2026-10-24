@@ -55,6 +55,8 @@ def _extract_hh_vacancy_tool_content(part: object) -> str | None:
     else:
         text = str(content).strip()
 
+    if text == "Final result processed.":
+        return None
     return text or None
 
 
@@ -130,6 +132,7 @@ class AgentReplyService:
                 telegram_user_id=request.user.telegram_id if request.user else None,
                 username=request.user.username if request.user else None,
                 first_name=request.user.first_name if request.user else None,
+                manual_check_notifier=request.manual_check_notifier,
             )
 
             attachment_token = begin_attachment_collection()

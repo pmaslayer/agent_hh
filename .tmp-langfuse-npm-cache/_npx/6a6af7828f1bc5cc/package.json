@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "langfuse-cli": "^1.2.4"
+  },
+  "_npx": {
+    "packages": [
+      "langfuse-cli"
+    ]
+  }
+}

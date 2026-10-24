@@ -10,20 +10,38 @@ from pydantic_ai import Agent, ModelSettings
 
 from src.agents.hh.answer_bank import HhAnswerBankEntry
 from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.response_debug import save_hh_question_answer_debug_artifact
+from src.agents.hh.response_checkbox import fill_checkbox_question_form
 from src.agents.hh.response_question_controls import (
     HhRadioQuestionGroup,
-    _format_radio_question,
-    _matching_option_locator,
     build_question_field_diagnostics,
+    find_checkbox_question_groups,
     find_exact_question_text_fields_without_visibility,
     find_question_text_fields,
     find_radio_question_groups,
+    find_unsupported_required_question_controls,
     find_visible_questions,
-    has_unsupported_required_question_controls,
+    has_visible_checkbox_question_controls,
     has_visible_radio_question_controls,
 )
+from src.agents.hh.response_question_helpers import (
+    first_unanswered_reason as _first_unanswered_reason,
+)
+from src.agents.hh.response_question_helpers import (
+    generator_answer_bank_path as _generator_answer_bank_path,
+)
+from src.agents.hh.response_question_helpers import (
+    uncovered_questions as _uncovered_questions,
+)
 from src.agents.hh.response_question_log import record_hh_response_questions
+from src.agents.hh.response_question_option_forms import (
+    fill_mixed_question_form as _fill_mixed_question_form,
+)
+from src.agents.hh.response_question_option_forms import (
+    fill_radio_question_form as _fill_radio_question_form,
+)
+from src.agents.hh.response_question_option_forms import (
+    save_question_debug as _save_question_debug,
+)
 from src.agents.hh.response_question_prompt import (
     QUESTION_ANSWER_INSTRUCTIONS,
     build_question_answer_prompt,
@@ -59,13 +77,14 @@ UNSUPPORTED_QUESTION_FORM_REASON = (
 class HhQuestionAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    question: str = Field(min_length=1)
-    answer: str = ""
-    can_answer: bool = True
+    question_id: str = Field(pattern=r"^q[1-9][0-9]*$")
+    question: str | None = None
+    answer: str
+    can_answer: bool
     reason: str | None = None
     answer_bank_title: str | None = None
 
-    @field_validator("question", "answer", "reason", "answer_bank_title")
+    @field_validator("question_id", "question", "answer", "reason", "answer_bank_title")
     @classmethod
     def normalize_text(cls, value: str | None) -> str | None:
         if value is None:
@@ -94,7 +113,7 @@ class HhQuestionAnswerGenerator(Protocol):
         *,
         resume_text: str,
         vacancy_text: str,
-        questions: list[str],
+        questions: list[str | dict[str, Any]],
     ) -> HhQuestionAnswers: ...
 
 
@@ -124,7 +143,7 @@ class LlmHhQuestionAnswerGenerator:
         *,
         resume_text: str,
         vacancy_text: str,
-        questions: list[str],
+        questions: list[str | dict[str, Any]],
     ) -> HhQuestionAnswers:
         prompt = build_question_answer_prompt(
             resume_text=resume_text,
@@ -176,11 +195,13 @@ async def fill_question_answer_form(
         if len(exact_fields) == len(questions):
             fields = exact_fields
     radio_groups = await find_radio_question_groups(page)
+    checkbox_groups = await find_checkbox_question_groups(page)
     await record_hh_response_questions(
         url=url,
         questions=questions,
         text_field_count=len(fields),
         radio_groups=radio_groups,
+        checkbox_groups=checkbox_groups,
     )
     has_radio_questions = bool(radio_groups)
     has_text_questions = bool(fields)
@@ -196,43 +217,81 @@ async def fill_question_answer_form(
             details=await build_question_field_diagnostics(page),
         )
         return HhResponseItem(url, "skipped", UNSUPPORTED_QUESTION_FORM_REASON)
-    if await has_unsupported_required_question_controls(page):
+    if not checkbox_groups and await has_visible_checkbox_question_controls(page):
+        reason = f"{UNSUPPORTED_QUESTION_FORM_REASON}: не удалось связать флажок с вопросом"
         await _save_question_debug(
             url=url,
             resume_text=resume_text,
             vacancy_text=vacancy_text,
             questions=questions,
             answers=None,
-            reason=UNSUPPORTED_QUESTION_FORM_REASON,
+            reason=reason,
             debug_dir=debug_dir,
             details=await build_question_field_diagnostics(page),
         )
-        return HhResponseItem(url, "skipped", UNSUPPORTED_QUESTION_FORM_REASON)
-    if has_radio_questions and has_text_questions:
+        return HhResponseItem(url, "skipped", reason)
+    unsupported_controls = await find_unsupported_required_question_controls(page)
+    if unsupported_controls:
+        reason = f"{UNSUPPORTED_QUESTION_FORM_REASON}: {', '.join(unsupported_controls)}"
         await _save_question_debug(
             url=url,
             resume_text=resume_text,
             vacancy_text=vacancy_text,
             questions=questions,
             answers=None,
-            reason=UNSUPPORTED_QUESTION_FORM_REASON,
+            reason=reason,
             debug_dir=debug_dir,
             details=await build_question_field_diagnostics(page),
         )
-        return HhResponseItem(url, "skipped", UNSUPPORTED_QUESTION_FORM_REASON)
+        return HhResponseItem(url, "skipped", reason)
+    if (has_radio_questions or checkbox_groups) and has_text_questions:
+        return await _fill_mixed_question_form(
+            page=page,
+            url=url,
+            resume_text=resume_text,
+            vacancy_text=vacancy_text,
+            question_answer_generator=question_answer_generator,
+            debug_dir=debug_dir,
+            questions=questions,
+            fields=fields,
+            radio_groups=radio_groups,
+            checkbox_groups=checkbox_groups,
+            collection_policy=collection_policy or HhCollectionPolicy(),
+            timeout_ms=timeout_ms,
+        )
+    if checkbox_groups and not radio_groups and not has_text_questions:
+        if len(checkbox_groups) != len(questions):
+            reason = _field_mismatch_reason(
+                len(questions), len(fields), len(radio_groups), len(checkbox_groups)
+            )
+            return HhResponseItem(url, "skipped", reason)
+        return await fill_checkbox_question_form(
+            page=page,
+            url=url,
+            resume_text=resume_text,
+            vacancy_text=vacancy_text,
+            question_answer_generator=question_answer_generator,
+            debug_dir=debug_dir,
+            groups=checkbox_groups,
+            collection_policy=collection_policy or HhCollectionPolicy(),
+            timeout_ms=timeout_ms,
+        )
     if has_radio_questions:
         if len(radio_groups) != len(questions):
+            reason = _field_mismatch_reason(
+                len(questions), len(fields), len(radio_groups), len(checkbox_groups)
+            )
             await _save_question_debug(
                 url=url,
                 resume_text=resume_text,
                 vacancy_text=vacancy_text,
                 questions=questions,
                 answers=None,
-                reason=QUESTION_TEXT_FIELD_MISMATCH_REASON,
+                reason=reason,
                 debug_dir=debug_dir,
                 details=await build_question_field_diagnostics(page),
             )
-            return HhResponseItem(url, "skipped", QUESTION_TEXT_FIELD_MISMATCH_REASON)
+            return HhResponseItem(url, "skipped", reason)
         return await _fill_radio_question_form(
             page=page,
             url=url,
@@ -245,17 +304,20 @@ async def fill_question_answer_form(
             timeout_ms=timeout_ms,
         )
     if len(questions) != len(fields):
+        reason = _field_mismatch_reason(
+            len(questions), len(fields), len(radio_groups), len(checkbox_groups)
+        )
         await _save_question_debug(
             url=url,
             resume_text=resume_text,
             vacancy_text=vacancy_text,
             questions=questions,
             answers=None,
-            reason=QUESTION_TEXT_FIELD_MISMATCH_REASON,
+            reason=reason,
             debug_dir=debug_dir,
             details=await build_question_field_diagnostics(page),
         )
-        return HhResponseItem(url, "skipped", QUESTION_TEXT_FIELD_MISMATCH_REASON)
+        return HhResponseItem(url, "skipped", reason)
     if question_answer_generator is None or resume_text is None or vacancy_text is None:
         return HhResponseItem(url, "skipped", QUESTION_ANSWER_FAILURE_REASON)
 
@@ -265,21 +327,33 @@ async def fill_question_answer_form(
             vacancy_text=vacancy_text,
             questions=questions,
         )
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        reason = _question_generation_failure_reason(exc)
         await _save_question_debug(
             url=url,
             resume_text=resume_text,
             vacancy_text=vacancy_text,
             questions=questions,
             answers=None,
-            reason=QUESTION_ANSWER_FAILURE_REASON,
+            reason=reason,
             debug_dir=debug_dir,
         )
-        return HhResponseItem(url, "skipped", QUESTION_ANSWER_FAILURE_REASON)
+        return HhResponseItem(url, "skipped", reason)
 
-    if len(generated.answers) != len(questions) or any(
-        not answer.can_answer for answer in generated.answers
-    ):
+    if not _answers_match_questions(generated, questions):
+        reason = _answer_id_mismatch_reason(generated, len(questions))
+        await _save_question_debug(
+            url=url,
+            resume_text=resume_text,
+            vacancy_text=vacancy_text,
+            questions=questions,
+            answers=generated,
+            reason=reason,
+            debug_dir=debug_dir,
+        )
+        return HhResponseItem(url, "skipped", reason)
+
+    if any(not answer.can_answer for answer in generated.answers):
         reason = _first_unanswered_reason(generated) or QUESTION_ANSWER_FAILURE_REASON
         uncovered_questions = _uncovered_questions(generated)
         await _save_question_debug(
@@ -298,24 +372,39 @@ async def fill_question_answer_form(
             reason,
             uncovered_questions=tuple(uncovered_questions),
         )
-
-    try:
-        for field, answer in zip(fields, generated.answers, strict=True):
-            await HumanBehavior(collection_policy or HhCollectionPolicy()).fill_text(
-                page, field, answer.answer, timeout_ms
-            )
-    except Exception:  # noqa: BLE001
+    if not _answers_match_questions(generated, questions):
+        reason = "ответы модели не совпали с порядком вопросов формы HH"
         await _save_question_debug(
             url=url,
             resume_text=resume_text,
             vacancy_text=vacancy_text,
             questions=questions,
             answers=generated,
-            reason=QUESTION_TEXT_FIELD_MISMATCH_REASON,
+            reason=reason,
+            debug_dir=debug_dir,
+        )
+        return HhResponseItem(url, "skipped", reason)
+
+    try:
+        answers_by_id = _answers_by_id(generated)
+        for index, field in enumerate(fields, start=1):
+            answer = answers_by_id[f"q{index}"]
+            await HumanBehavior(collection_policy or HhCollectionPolicy()).fill_text(
+                page, field, answer.answer, timeout_ms
+            )
+    except Exception:  # noqa: BLE001
+        reason = "не удалось заполнить одно из текстовых полей формы HH"
+        await _save_question_debug(
+            url=url,
+            resume_text=resume_text,
+            vacancy_text=vacancy_text,
+            questions=questions,
+            answers=generated,
+            reason=reason,
             debug_dir=debug_dir,
             details=await build_question_field_diagnostics(page),
         )
-        return HhResponseItem(url, "skipped", QUESTION_TEXT_FIELD_MISMATCH_REASON)
+        return HhResponseItem(url, "skipped", reason)
     await _save_question_debug(
         url=url,
         resume_text=resume_text,
@@ -328,173 +417,60 @@ async def fill_question_answer_form(
     return None
 
 
-async def _fill_radio_question_form(
-    *,
-    page: Any,
-    url: str,
-    resume_text: str | None,
-    vacancy_text: str | None,
-    question_answer_generator: HhQuestionAnswerGenerator | None,
-    debug_dir: Path | None,
-    radio_groups: list[HhRadioQuestionGroup],
-    collection_policy: HhCollectionPolicy,
-    timeout_ms: int,
-) -> HhResponseItem | None:
-    if question_answer_generator is None or resume_text is None or vacancy_text is None:
-        return HhResponseItem(url, "skipped", QUESTION_ANSWER_FAILURE_REASON)
-
-    prompt_questions = [_format_radio_question(group) for group in radio_groups]
-    try:
-        generated = await question_answer_generator.generate(
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
-            questions=prompt_questions,
-        )
-    except Exception:  # noqa: BLE001
-        await _save_question_debug(
-            url=url,
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
-            questions=prompt_questions,
-            answers=None,
-            reason=QUESTION_ANSWER_FAILURE_REASON,
-            debug_dir=debug_dir,
-            details=await build_question_field_diagnostics(page),
-        )
-        return HhResponseItem(url, "skipped", QUESTION_ANSWER_FAILURE_REASON)
-
-    if len(generated.answers) != len(radio_groups) or any(
-        not answer.can_answer for answer in generated.answers
-    ):
-        reason = _first_unanswered_reason(generated) or QUESTION_ANSWER_FAILURE_REASON
-        uncovered_questions = _uncovered_questions(generated)
-        await _save_question_debug(
-            url=url,
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
-            questions=prompt_questions,
-            answers=generated,
-            reason=reason,
-            debug_dir=debug_dir,
-            details=await build_question_field_diagnostics(page),
-            answer_bank_path=_generator_answer_bank_path(question_answer_generator),
-        )
-        return HhResponseItem(
-            url,
-            "skipped",
-            reason,
-            uncovered_questions=tuple(uncovered_questions),
-        )
-
-    selected_locators: list[Any] = []
-    for group, answer in zip(radio_groups, generated.answers, strict=True):
-        locator = _matching_option_locator(group, answer.answer)
-        if locator is None:
-            await _save_question_debug(
-                url=url,
-                resume_text=resume_text,
-                vacancy_text=vacancy_text,
-                questions=prompt_questions,
-                answers=generated,
-                reason=QUESTION_OPTION_MISMATCH_REASON,
-                debug_dir=debug_dir,
-                details=await build_question_field_diagnostics(page),
-            )
-            return HhResponseItem(url, "skipped", QUESTION_OPTION_MISMATCH_REASON)
-        selected_locators.append(locator)
-
-    try:
-        for locator in selected_locators:
-            await HumanBehavior(collection_policy).click(page, locator, timeout_ms)
-    except Exception:  # noqa: BLE001
-        await _save_question_debug(
-            url=url,
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
-            questions=prompt_questions,
-            answers=generated,
-            reason=QUESTION_OPTION_MISMATCH_REASON,
-            debug_dir=debug_dir,
-            details=await build_question_field_diagnostics(page),
-        )
-        return HhResponseItem(url, "skipped", QUESTION_OPTION_MISMATCH_REASON)
-
-    await _save_question_debug(
-        url=url,
-        resume_text=resume_text,
-        vacancy_text=vacancy_text,
-        questions=prompt_questions,
-        answers=generated,
-        reason="\u043e\u0442\u0432\u0435\u0442\u044b \u043d\u0430 radio-\u0432\u043e\u043f\u0440\u043e\u0441\u044b HH \u0432\u044b\u0431\u0440\u0430\u043d\u044b",
-        debug_dir=debug_dir,
-        details=await build_question_field_diagnostics(page),
-    )
-    return None
+def _normalize_question(value: str) -> str:
+    return " ".join(value.casefold().split())
 
 
-async def _save_question_debug(
-    *,
-    url: str,
-    resume_text: str | None,
-    vacancy_text: str | None,
-    questions: list[str],
-    answers: HhQuestionAnswers | None,
-    reason: str,
-    debug_dir: Path | None,
-    details: list[str] | None = None,
-    answer_bank_path: Path | str | None = None,
-) -> None:
-    if debug_dir is None:
-        return
-    await save_hh_question_answer_debug_artifact(
-        url=url,
-        resume_text=resume_text or "",
-        vacancy_text=vacancy_text or "",
-        questions=questions,
-        answers=[answer.answer for answer in answers.answers] if answers is not None else [],
-        reason=reason,
-        root_dir=debug_dir,
-        details=_question_debug_details(answers, details, answer_bank_path),
+def _answers_match_questions(answers: HhQuestionAnswers, questions: list[str]) -> bool:
+    """????????? ID ??????? ? ????????? ?? ? ??????? ???????? ?????."""
+    expected = {f"q{index}" for index in range(1, len(questions) + 1)}
+    received = [answer.question_id for answer in answers.answers]
+    if len(received) != len(expected) or set(received) != expected:
+        return False
+    answers.answers.sort(key=lambda answer: int(answer.question_id[1:]))
+    return True
+
+
+def _answers_by_id(answers: HhQuestionAnswers) -> dict[str, HhQuestionAnswer]:
+    return {answer.question_id: answer for answer in answers.answers}
+
+
+def _answer_id_mismatch_reason(answers: HhQuestionAnswers, question_count: int) -> str:
+    expected = {f"q{index}" for index in range(1, question_count + 1)}
+    received = [answer.question_id for answer in answers.answers]
+    duplicates = sorted({item for item in received if received.count(item) > 1})
+    unknown = sorted(set(received) - expected)
+    missing = sorted(expected - set(received))
+    if duplicates:
+        return f"\u043f\u043e\u0432\u0442\u043e\u0440\u044f\u044e\u0442\u0441\u044f ID \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432: {', '.join(duplicates)}"
+    if unknown:
+        return f"\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0435 ID \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432: {', '.join(unknown)}"
+    if missing:
+        return f"\u0432 \u043e\u0442\u0432\u0435\u0442\u0435 \u043c\u043e\u0434\u0435\u043b\u0438 \u043e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u044e\u0442 ID \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432: {', '.join(missing)}"
+    return "\u0447\u0438\u0441\u043b\u043e \u043e\u0442\u0432\u0435\u0442\u043e\u0432 \u043c\u043e\u0434\u0435\u043b\u0438 \u043d\u0435 \u0441\u043e\u0432\u043f\u0430\u043b\u043e \u0441 \u0447\u0438\u0441\u043b\u043e\u043c \u0432\u043e\u043f\u0440\u043e\u0441\u043e\u0432 \u0444\u043e\u0440\u043c\u044b HH"
+
+
+def _field_mismatch_reason(
+    question_count: int,
+    text_field_count: int,
+    radio_group_count: int,
+    checkbox_group_count: int,
+) -> str:
+    return (
+        f"{QUESTION_TEXT_FIELD_MISMATCH_REASON}: вопросов — {question_count}, "
+        f"текстовых полей — {text_field_count}, "
+        f"групп переключателей — {radio_group_count}, "
+        f"групп флажков — {checkbox_group_count}"
     )
 
 
-def _question_debug_details(
-    answers: HhQuestionAnswers | None,
-    details: list[str] | None,
-    answer_bank_path: Path | str | None = None,
-) -> list[str]:
-    lines = list(details or [])
-    lines.extend(["", f"answer_bank_path: {answer_bank_path or 'hh-answers.md'}"])
-    if answers is None:
-        return lines
-
-    selected = [
-        f"{answer.question}: {answer.answer_bank_title}"
-        for answer in answers.answers
-        if answer.can_answer and answer.answer_bank_title
-    ]
-    uncovered = [answer.question for answer in answers.answers if not answer.can_answer]
-    if selected:
-        lines.extend(["", "answer_bank_selected:", *[f"- {line}" for line in selected]])
-    if uncovered:
-        lines.extend(["", "answer_bank_uncovered_questions:", *[f"- {line}" for line in uncovered]])
-    return lines
+def _option_mismatch_item(url: str, group: HhRadioQuestionGroup) -> HhResponseItem:
+    options = "; ".join(group.options)
+    reason = f"{QUESTION_OPTION_MISMATCH_REASON}: вопрос «{group.question}». Варианты: {options}"
+    return HhResponseItem(url, "skipped", reason)
 
 
-def _uncovered_questions(answers: HhQuestionAnswers) -> list[str]:
-    return [answer.question for answer in answers.answers if not answer.can_answer]
-
-
-def _generator_answer_bank_path(
-    question_answer_generator: HhQuestionAnswerGenerator,
-) -> Path | str | None:
-    return getattr(question_answer_generator, "_answer_bank_path", None)
-
-
-def _first_unanswered_reason(answers: HhQuestionAnswers) -> str | None:
-    reasons = [
-        answer.reason for answer in answers.answers if not answer.can_answer and answer.reason
-    ]
-    if not reasons:
-        return None
-    return "; ".join(reasons)
+def _question_generation_failure_reason(exc: Exception) -> str:
+    if isinstance(exc, TimeoutError):
+        return f"{QUESTION_ANSWER_FAILURE_REASON}: превышено время ожидания"
+    return f"{QUESTION_ANSWER_FAILURE_REASON} ({type(exc).__name__})"

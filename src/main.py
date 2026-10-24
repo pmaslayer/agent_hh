@@ -5,6 +5,7 @@ import logging
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.types import BotCommand
 
 from src.agents import AgentReplyService, build_agent
 from src.bot import router as bot_router
@@ -42,6 +43,26 @@ async def run_bot() -> None:
     try:
         async with agent:
             await bot.delete_webhook(drop_pending_updates=True)
+            try:
+                await bot.set_my_commands(
+                    [
+                        BotCommand(command="start", description="Начать работу"),
+                        BotCommand(
+                            command="start_questions",
+                            description="Показать вопросы для банка ответов",
+                        ),
+                        BotCommand(command="help", description="Помощь"),
+                        BotCommand(command="reset", description="Очистить память чата"),
+                        BotCommand(
+                            command="clear_questions",
+                            description="Очистить журнал вопросов HH",
+                        ),
+                    ]
+                )
+            except Exception:  # noqa: BLE001
+                logging.getLogger(__name__).exception(
+                    "Не удалось обновить меню команд Telegram; запускаю бота без обновления меню."
+                )
             await dispatcher.start_polling(bot)
     finally:
         await dispose_database_engine(engine)

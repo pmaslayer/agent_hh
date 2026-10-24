@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +14,8 @@ async def save_hh_response_debug_artifact(
     url: str,
     reason: str,
     root_dir: Path,
+    *,
+    details: tuple[str, ...] = (),
 ) -> Path | None:
     try:
         page_text = await get_body_text(page)
@@ -25,6 +27,9 @@ async def save_hh_response_debug_artifact(
                 f"URL: {url}",
                 f"current_url: {getattr(page, 'url', '')}",
                 f"reason: {reason}",
+                "",
+                "response_attempts:",
+                *details,
                 "",
                 "page_text:",
                 page_text[:4_000],
@@ -124,24 +129,16 @@ async def save_hh_question_answer_debug_artifact(
     try:
         debug_dir = await asyncio.to_thread(_create_response_debug_dir, root_dir, url)
         question_lines = [f"{index}. {question}" for index, question in enumerate(questions, 1)]
-        answer_lines = [f"{index}. {answer}" for index, answer in enumerate(answers, 1)]
         report = "\n".join(
             [
                 "HH questions debug report",
                 f"URL: {url}",
+                f"timestamp_utc: {datetime.now(UTC).isoformat()}",
+                "model: см. конфигурацию модели проекта",
                 f"reason: {reason}",
                 "",
-                "resume_text:",
-                resume_text,
-                "",
-                "vacancy_text:",
-                vacancy_text,
-                "",
-                "questions:",
+                "questions_and_options:",
                 "\n".join(question_lines),
-                "",
-                "answers:",
-                "\n".join(answer_lines),
                 "",
                 "details:",
                 "\n".join(details or []),

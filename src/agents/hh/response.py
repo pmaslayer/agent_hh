@@ -6,25 +6,68 @@ from pathlib import Path
 from typing import Any
 
 from src.agents.hh.cover_letter import HhCoverLetterGenerator
-from src.agents.hh.match import LLM_ANALYSIS_FAILURE_REASON, HhVacancyAnalyzer
+from src.agents.hh.match import HhVacancyAnalyzer
 from src.agents.hh.models import HhBrowserRunner, HhCollectionPolicy
-from src.agents.hh.page import (
-    LOGIN_HINT,
-    get_body_text,
-    requires_manual_login,
-    wait_for_manual_check_resolution,
-)
 from src.agents.hh.response_controls import (
-    find_locator_by_selectors,
-    find_locator_by_text,
     follow_response_href_if_needed,
     locator_href,
     page_contains_response_button_marker,
+    page_has_manual_response_step,
 )
 from src.agents.hh.response_cover_letter import fill_cover_letter_form, find_cover_letter_locator
-from src.agents.hh.response_debug import (
-    save_hh_match_debug_artifact,
-    save_hh_response_debug_artifact,
+from src.agents.hh.response_debug import save_hh_response_debug_artifact
+from src.agents.hh.response_manual_check import (
+    HhResponseStop,
+    ManualCheckNotifier,
+    raise_if_manual_stop_needed,
+    respond_with_manual_check,
+)
+from src.agents.hh.response_page import (
+    _ALREADY_RESPONDED_MARKERS,
+    _MANUAL_FORM_MARKERS,
+    _SUCCESS_MARKERS,
+)
+from src.agents.hh.response_page import (
+    MANUAL_STEP_REASON as _MANUAL_STEP_REASON,
+)
+from src.agents.hh.response_page import (
+    RESPONSE_BUTTON_NOT_FOUND_REASON as _RESPONSE_BUTTON_NOT_FOUND_REASON,
+)
+from src.agents.hh.response_page import (
+    VISIBLE_RESPONSE_BUTTON_NOT_FOUND_REASON as _VISIBLE_RESPONSE_BUTTON_NOT_FOUND_REASON,
+)
+from src.agents.hh.response_page import (
+    analyze_vacancy_match as _analyze_vacancy_match,
+)
+from src.agents.hh.response_page import (
+    contains_any as _contains_any,
+)
+from src.agents.hh.response_page import (
+    find_confirm_response_locator as _find_confirm_response_locator,
+)
+from src.agents.hh.response_page import (
+    find_relocation_warning_locator as _find_relocation_warning_locator,
+)
+from src.agents.hh.response_page import (
+    find_response_locator as _find_response_locator,
+)
+from src.agents.hh.response_page import (
+    find_response_locator_with_waits as _find_response_locator_with_waits,
+)
+from src.agents.hh.response_page import (
+    is_same_vacancy_page as _is_same_vacancy_page,
+)
+from src.agents.hh.response_page import (
+    normalized_body_text as _normalized_body_text,
+)
+from src.agents.hh.response_page import (
+    response_state_detail as _response_state_detail,
+)
+from src.agents.hh.response_page import (
+    wait_for_load_state as _wait_for_load_state,
+)
+from src.agents.hh.response_page import (
+    wait_short as _wait_short,
 )
 from src.agents.hh.response_questions import (
     HhQuestionAnswerGenerator,
@@ -36,52 +79,10 @@ from src.agents.hh.response_report import (
     render_hh_response_report,
 )
 from src.agents.hh.response_urls import extract_hh_vacancy_urls_from_markdown
+from src.agents.hh.response_window_monitor import HhResponseWindowMonitor, UnknownResponseWindow
 from src.agents.hh.vacancy_text import extract_clean_hh_vacancy_text
 from src.browser import PlaywrightUnavailableError
 from src.browser.human_behavior import HumanBehavior
-
-_RESPONSE_SELECTORS = (
-    'a[data-qa="vacancy-response-link-top"]',
-    'a[data-qa="vacancy-response-link"]',
-    'a[href*="/applicant/vacancy_response"]',
-    'button[data-qa*="vacancy-response"]',
-    'a[data-qa*="vacancy-response"]',
-    '[data-qa="vacancy-serp__vacancy_response"]',
-)
-_RESPONSE_BUTTON_TEXTS = (
-    "\u041e\u0442\u043a\u043b\u0438\u043a\u043d\u0443\u0442\u044c\u0441\u044f",
-)
-
-_CONFIRM_RESPONSE_SELECTORS = (
-    'button[data-qa="vacancy-response-submit-popup"]',
-    'button[data-qa="vacancy-response-submit"]',
-    'button[data-qa*="vacancy-response-submit"]',
-)
-_CONFIRM_RESPONSE_BUTTON_TEXTS = (
-    "\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u043e\u0442\u043a\u043b\u0438\u043a",
-)
-
-_SUCCESS_MARKERS = (
-    "\u0432\u044b \u043e\u0442\u043a\u043b\u0438\u043a\u043d\u0443\u043b\u0438\u0441\u044c",
-    "\u043e\u0442\u043a\u043b\u0438\u043a \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d",
-    "\u043e\u0442\u043a\u043b\u0438\u043a \u0443\u0436\u0435 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d",
-    "\u0432\u044b \u0443\u0436\u0435 \u043e\u0442\u043a\u043b\u0438\u043a\u0430\u043b\u0438\u0441\u044c",
-)
-_MANUAL_FORM_MARKERS = (
-    "\u0432\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0435\u0437\u044e\u043c\u0435",
-    "\u043f\u0440\u043e\u0439\u0442\u0438 \u0442\u0435\u0441\u0442",
-    "\u0442\u0435\u0441\u0442\u043e\u0432\u043e\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u0435",
-)
-
-_MANUAL_STEP_REASON = "\u0048\u0048 \u0442\u0440\u0435\u0431\u0443\u0435\u0442 \u0440\u0443\u0447\u043d\u043e\u0439 \u0448\u0430\u0433"
-_RESPONSE_BUTTON_NOT_FOUND_REASON = (
-    "\u043a\u043d\u043e\u043f\u043a\u0430 \u043e\u0442\u043a\u043b\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430 "
-    "\u043f\u043e\u0441\u043b\u0435 \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b"
-)
-_VISIBLE_RESPONSE_BUTTON_NOT_FOUND_REASON = (
-    "\u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u0432\u0438\u0434\u0438\u043c\u044b\u0439 \u043a\u043b\u0438\u043a\u0430\u0431\u0435\u043b\u044c\u043d\u044b\u0439 "
-    "\u044d\u043a\u0437\u0435\u043c\u043f\u043b\u044f\u0440 \u043a\u043d\u043e\u043f\u043a\u0438 \u043e\u0442\u043a\u043b\u0438\u043a\u0430"
-)
 
 
 class HhVacancyResponseWorkflow:
@@ -96,6 +97,7 @@ class HhVacancyResponseWorkflow:
         cover_letter_generator: HhCoverLetterGenerator | None = None,
         question_answer_generator: HhQuestionAnswerGenerator | None = None,
         resume_path: Path | None = None,
+        on_manual_check: ManualCheckNotifier | None = None,
     ) -> None:
         self._browser_runner = browser_runner
         self._response_debug_enabled = response_debug_enabled
@@ -105,12 +107,20 @@ class HhVacancyResponseWorkflow:
         self._cover_letter_generator = cover_letter_generator
         self._question_answer_generator = question_answer_generator
         self._resume_path = resume_path
+        self._on_manual_check = on_manual_check
 
     async def run(self, report_path: str) -> str:
         try:
             urls = extract_hh_vacancy_urls_from_markdown(report_path)
         except ValueError as exc:
             return str(exc)
+        if not urls:
+            return render_hh_response_report(
+                HhResponseRunResult(
+                    found_count=0,
+                    stop_reason="В отчёте нет ссылок на вакансии.",
+                )
+            )
 
         try:
             resume_text = await self._load_resume_text()
@@ -146,27 +156,50 @@ class HhVacancyResponseWorkflow:
         result: HhResponseRunResult,
         resume_text: str | None,
     ) -> str:
+        monitor = HhResponseWindowMonitor(
+            page, self._response_debug_dir or Path("logs") / "hh-debug"
+        )
+        await monitor.start()
         for url in urls:
             try:
-                item = await respond_to_hh_vacancy_on_page(
-                    page,
-                    url,
-                    timeout_ms=self._browser_runner.hh_timeout_ms,
-                    collection_policy=self._collection_policy,
-                    vacancy_analyzer=self._vacancy_analyzer,
-                    cover_letter_generator=self._cover_letter_generator,
-                    question_answer_generator=self._question_answer_generator,
-                    resume_text=resume_text,
-                    match_debug_dir=(
-                        self._response_debug_dir if self._response_debug_enabled else None
+                if monitor is not None:
+                    monitor.set_stage("перед открытием вакансии")
+                    await monitor.check(url)
+                item = await respond_with_manual_check(
+                    page=page,
+                    url=url,
+                    policy=self._collection_policy,
+                    notifier=self._on_manual_check,
+                    respond=lambda url=url: respond_to_hh_vacancy_on_page(
+                        page,
+                        url,
+                        timeout_ms=self._browser_runner.hh_timeout_ms,
+                        collection_policy=self._collection_policy,
+                        vacancy_analyzer=self._vacancy_analyzer,
+                        cover_letter_generator=self._cover_letter_generator,
+                        question_answer_generator=self._question_answer_generator,
+                        resume_text=resume_text,
+                        match_debug_dir=(
+                            self._response_debug_dir if self._response_debug_enabled else None
+                        ),
+                        window_monitor=monitor,
                     ),
                 )
+                if monitor is not None:
+                    monitor.set_stage("после обработки вакансии")
+                    await monitor.check(url)
+            except UnknownResponseWindow as exc:
+                result.items.append(HhResponseItem(url, "skipped", str(exc), str(exc.debug_path)))
+                result.stop_reason = str(exc)
+                break
             except HhResponseStop as exc:
                 result.stop_reason = str(exc)
                 break
             except Exception as exc:  # noqa: BLE001
                 item = HhResponseItem(url=url, status="error", reason=str(exc))
             result.items.append(await self._add_debug_artifact_for_problem(page, item))
+        if result.stop_reason is None and len(result.items) < len(urls):
+            result.stop_reason = "Обработка остановлена до завершения списка вакансий."
         return render_hh_response_report(result)
 
     async def _add_debug_artifact_for_problem(
@@ -174,7 +207,7 @@ class HhVacancyResponseWorkflow:
         page: Any,
         item: HhResponseItem,
     ) -> HhResponseItem:
-        if item.status == "success" or item.debug_path is not None:
+        if item.status in {"success", "already_responded"} or item.debug_path is not None:
             return item
         if not self._response_debug_enabled or self._response_debug_dir is None:
             return item
@@ -183,11 +216,17 @@ class HhVacancyResponseWorkflow:
             item.url,
             item.reason,
             self._response_debug_dir,
+            details=item.debug_details,
         )
         if debug_path is None:
             return item
         return HhResponseItem(
-            item.url, item.status, item.reason, str(debug_path), item.uncovered_questions
+            item.url,
+            item.status,
+            item.reason,
+            str(debug_path),
+            item.uncovered_questions,
+            item.debug_details,
         )
 
     async def _load_resume_text(self) -> str | None:
@@ -206,10 +245,6 @@ class HhVacancyResponseWorkflow:
         return await asyncio.to_thread(self._resume_path.read_text, encoding="utf-8")
 
 
-class HhResponseStop(RuntimeError):
-    pass
-
-
 async def respond_to_hh_vacancy_on_page(
     page: Any,
     url: str,
@@ -221,20 +256,24 @@ async def respond_to_hh_vacancy_on_page(
     question_answer_generator: HhQuestionAnswerGenerator | None = None,
     resume_text: str | None = None,
     match_debug_dir: Path | None = None,
+    window_monitor: HhResponseWindowMonitor | None = None,
 ) -> HhResponseItem:
     collection_policy = collection_policy or HhCollectionPolicy()
     await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+    if window_monitor is not None:
+        window_monitor.set_stage("открытие страницы вакансии")
+        await window_monitor.check(url)
     await _wait_for_load_state(page, timeout_ms)
-    await _raise_if_manual_stop_needed(page, collection_policy)
+    await raise_if_manual_stop_needed(page, collection_policy)
 
     before_text = await _normalized_body_text(page)
-    if _contains_any(before_text, _SUCCESS_MARKERS):
+    if _contains_any(before_text, _SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS):
         return HhResponseItem(
             url,
-            "success",
-            "\u043e\u0442\u043a\u043b\u0438\u043a \u0443\u0436\u0435 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d",
+            "already_responded",
+            "\u0432 HH \u0443\u0436\u0435 \u0435\u0441\u0442\u044c \u0441\u0442\u0430\u0442\u0443\u0441 \u043e\u0442\u043a\u043b\u0438\u043a\u0430",
         )
-    if _contains_any(before_text, _MANUAL_FORM_MARKERS):
+    if await page_has_manual_response_step(page, _MANUAL_FORM_MARKERS):
         return HhResponseItem(url, "skipped", _MANUAL_STEP_REASON)
 
     vacancy_text: str | None = None
@@ -265,28 +304,102 @@ async def respond_to_hh_vacancy_on_page(
         return HhResponseItem(url, "skipped", reason)
 
     response_href = await locator_href(locator)
+    attempt_details = [
+        f"До первого клика: current_url={getattr(page, 'url', '')}; response_href={response_href or 'не найден'}"
+    ]
     await HumanBehavior(collection_policy).click(page, locator, timeout_ms)
+    if window_monitor is not None:
+        window_monitor.set_stage("нажатие кнопки отклика")
+        await window_monitor.check(url)
     await _wait_for_load_state(page, timeout_ms)
     await _wait_short(page)
-    await _raise_if_manual_stop_needed(page, collection_policy)
+    await raise_if_manual_stop_needed(page, collection_policy)
+    relocation_confirm = await _find_relocation_warning_locator(page)
+    if relocation_confirm is not None:
+        attempt_details.append("После первого клика: найдено предупреждение о другой стране")
+        await HumanBehavior(collection_policy).click(page, relocation_confirm, timeout_ms)
+        if window_monitor is not None:
+            window_monitor.set_stage("подтверждение предупреждения о другой стране")
+            await window_monitor.check(url)
+        await _wait_for_load_state(page, timeout_ms)
+        await _wait_short(page)
+        await raise_if_manual_stop_needed(page, collection_policy)
+        confirmed_text = await _normalized_body_text(page)
+        warning_still_visible = await _find_relocation_warning_locator(page) is not None
+        success_visible = _contains_any(
+            confirmed_text, _SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS
+        )
+        attempt_details.append(
+            "После подтверждения предупреждения о другой стране: "
+            f"success_marker={success_visible}; warning_still_visible={warning_still_visible}"
+        )
+        if success_visible:
+            return HhResponseItem(
+                url,
+                "success",
+                "отклик отправлен после подтверждения предупреждения о другой стране",
+            )
+        return HhResponseItem(
+            url,
+            "skipped",
+            "после подтверждения предупреждения о другой стране не найден явный статус отправки",
+            debug_details=tuple(attempt_details),
+        )
     await follow_response_href_if_needed(
         page,
         response_href,
         url,
         timeout_ms,
-        success_markers=_SUCCESS_MARKERS,
-        manual_form_markers=_MANUAL_FORM_MARKERS,
+        success_markers=_SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS,
     )
 
     after_text = await _normalized_body_text(page)
-    if _contains_any(after_text, _SUCCESS_MARKERS):
+    attempt_details.append(await _response_state_detail(page, "После первого перехода"))
+    if _contains_any(after_text, _SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS):
         return HhResponseItem(
             url,
             "success",
             "\u043e\u0442\u043a\u043b\u0438\u043a \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d",
         )
-    if _contains_any(after_text, _MANUAL_FORM_MARKERS):
+    if await page_has_manual_response_step(page, _MANUAL_FORM_MARKERS):
         return HhResponseItem(url, "skipped", _MANUAL_STEP_REASON)
+
+    retried = False
+    if _is_same_vacancy_page(str(getattr(page, "url", "")), url):
+        retry_locator = await _find_response_locator(page)
+        if retry_locator is not None:
+            retried = True
+            attempt_details.append(
+                "Первый переход оставил страницу вакансии с доступной кнопкой отклика; "
+                "выполняется один повтор"
+            )
+            retry_href = await locator_href(retry_locator) or response_href
+            await HumanBehavior(collection_policy).click(page, retry_locator, timeout_ms)
+            if window_monitor is not None:
+                window_monitor.set_stage("повторное нажатие кнопки отклика")
+                await window_monitor.check(url)
+            await _wait_for_load_state(page, timeout_ms)
+            await _wait_short(page)
+            await raise_if_manual_stop_needed(page, collection_policy)
+            await follow_response_href_if_needed(
+                page,
+                retry_href,
+                url,
+                timeout_ms,
+                success_markers=_SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS,
+            )
+            after_text = await _normalized_body_text(page)
+            attempt_details.append(
+                await _response_state_detail(page, "После единственного повтора")
+            )
+            if _contains_any(after_text, _SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS):
+                return HhResponseItem(
+                    url,
+                    "success",
+                    "отклик отправлен после одного повтора",
+                )
+            if await page_has_manual_response_step(page, _MANUAL_FORM_MARKERS):
+                return HhResponseItem(url, "skipped", _MANUAL_STEP_REASON)
 
     question_item = await fill_question_answer_form(
         page=page,
@@ -318,172 +431,38 @@ async def respond_to_hh_vacancy_on_page(
 
     confirm_locator = await _find_confirm_response_locator(page)
     if confirm_locator is None:
+        reason = (
+            "после одного повтора не удалось подтвердить открытие формы или отправку отклика"
+            if retried
+            else "после клика не найден явный статус отправки"
+        )
         return HhResponseItem(
             url,
             "skipped",
-            "\u043f\u043e\u0441\u043b\u0435 \u043a\u043b\u0438\u043a\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u044f\u0432\u043d\u044b\u0439 \u0441\u0442\u0430\u0442\u0443\u0441 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438",
+            reason,
+            debug_details=tuple(attempt_details),
         )
 
     await HumanBehavior(collection_policy).click(page, confirm_locator, timeout_ms)
+    if window_monitor is not None:
+        window_monitor.set_stage("подтверждение отправки отклика")
+        await window_monitor.check(url)
     await _wait_for_load_state(page, timeout_ms)
     await _wait_short(page)
-    await _raise_if_manual_stop_needed(page, collection_policy)
+    await raise_if_manual_stop_needed(page, collection_policy)
 
     confirmed_text = await _normalized_body_text(page)
-    if _contains_any(confirmed_text, _SUCCESS_MARKERS):
+    if _contains_any(confirmed_text, _SUCCESS_MARKERS + _ALREADY_RESPONDED_MARKERS):
         return HhResponseItem(
             url,
             "success",
             "\u043e\u0442\u043a\u043b\u0438\u043a \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d",
         )
-    if _contains_any(confirmed_text, _MANUAL_FORM_MARKERS):
+    if await page_has_manual_response_step(page, _MANUAL_FORM_MARKERS):
         return HhResponseItem(url, "skipped", _MANUAL_STEP_REASON)
     return HhResponseItem(
         url,
         "skipped",
-        "\u043f\u043e\u0441\u043b\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u044f\u0432\u043d\u044b\u0439 \u0441\u0442\u0430\u0442\u0443\u0441 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438",
+        "после подтверждения не найден явный статус отправки",
+        debug_details=tuple(attempt_details),
     )
-
-
-async def _analyze_vacancy_match(
-    *,
-    vacancy_analyzer: HhVacancyAnalyzer | None,
-    resume_text: str | None,
-    vacancy_text: str | None,
-    url: str,
-    match_debug_dir: Path | None,
-) -> HhResponseItem | None:
-    if vacancy_analyzer is None:
-        return None
-    if resume_text is None:
-        return HhResponseItem(
-            url,
-            "skipped",
-            "для анализа вакансий не задан HH_RESUME_PATH",
-        )
-
-    vacancy_text = vacancy_text or ""
-    debug_path: Path | None = None
-    try:
-        decision = await vacancy_analyzer.analyze(
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
-        )
-    except Exception:  # noqa: BLE001
-        if match_debug_dir is not None:
-            debug_path = await save_hh_match_debug_artifact(
-                url=url,
-                resume_text=resume_text,
-                vacancy_text=vacancy_text,
-                reason=LLM_ANALYSIS_FAILURE_REASON,
-                root_dir=match_debug_dir,
-            )
-        return HhResponseItem(
-            url,
-            "skipped",
-            LLM_ANALYSIS_FAILURE_REASON,
-            str(debug_path) if debug_path is not None else None,
-        )
-
-    reason = decision.reason or "LLM-анализ разрешил отклик"
-    if match_debug_dir is not None:
-        debug_path = await save_hh_match_debug_artifact(
-            url=url,
-            resume_text=resume_text,
-            vacancy_text=vacancy_text,
-            reason=reason,
-            root_dir=match_debug_dir,
-        )
-    if decision.respond:
-        return None
-    return HhResponseItem(
-        url,
-        "skipped",
-        f"LLM-анализ: {reason}",
-        str(debug_path) if debug_path is not None else None,
-    )
-
-
-async def _find_response_locator(page: Any) -> Any | None:
-    locator = await find_locator_by_selectors(page, _RESPONSE_SELECTORS)
-    if locator is not None:
-        return locator
-    return await find_locator_by_text(page, _RESPONSE_BUTTON_TEXTS)
-
-
-async def _find_confirm_response_locator(page: Any) -> Any | None:
-    locator = await find_locator_by_selectors(page, _CONFIRM_RESPONSE_SELECTORS)
-    if locator is not None:
-        return locator
-    return await find_locator_by_text(page, _CONFIRM_RESPONSE_BUTTON_TEXTS)
-
-
-async def _find_response_locator_with_waits(
-    page: Any,
-    timeout_ms: int,
-    collection_policy: HhCollectionPolicy,
-) -> Any | None:
-    wait_budget_ms = max(3_000, min(timeout_ms, 12_000))
-    poll_ms = 500
-    attempts = max(1, wait_budget_ms // poll_ms)
-    for attempt in range(attempts):
-        locator = await _find_response_locator(page)
-        if locator is not None:
-            return locator
-        await _wait_for_dynamic_response_controls(
-            page, timeout_ms
-        ) if attempt == 0 else await _wait_short(page)
-        await _raise_if_manual_stop_needed(page, collection_policy)
-        page_text = await _normalized_body_text(page)
-        if _contains_any(page_text, _SUCCESS_MARKERS + _MANUAL_FORM_MARKERS):
-            break
-    return await _find_response_locator(page)
-
-
-async def _wait_for_load_state(page: Any, timeout_ms: int) -> None:
-    wait_for_load_state = getattr(page, "wait_for_load_state", None)
-    if wait_for_load_state is None:
-        return
-    try:
-        await wait_for_load_state("domcontentloaded", timeout=timeout_ms)
-    except Exception:  # noqa: BLE001
-        pass
-
-
-async def _wait_for_dynamic_response_controls(page: Any, timeout_ms: int) -> None:
-    wait_for_load_state = getattr(page, "wait_for_load_state", None)
-    if wait_for_load_state is not None:
-        try:
-            await wait_for_load_state("networkidle", timeout=min(timeout_ms, 5_000))
-        except Exception:  # noqa: BLE001
-            pass
-    await _wait_short(page)
-
-
-async def _wait_short(page: Any) -> None:
-    wait_for_timeout = getattr(page, "wait_for_timeout", None)
-    if wait_for_timeout is None:
-        await asyncio.sleep(0)
-        return
-    await wait_for_timeout(500)
-
-
-async def _raise_if_manual_stop_needed(
-    page: Any,
-    collection_policy: HhCollectionPolicy,
-) -> None:
-    page_text = await get_body_text(page)
-    url = str(getattr(page, "url", ""))
-    if requires_manual_login(url, page_text):
-        raise HhResponseStop(LOGIN_HINT)
-    manual_check_message = await wait_for_manual_check_resolution(page, collection_policy)
-    if manual_check_message is not None:
-        raise HhResponseStop(manual_check_message)
-
-
-async def _normalized_body_text(page: Any) -> str:
-    return " ".join((await get_body_text(page)).lower().split())
-
-
-def _contains_any(text: str, markers: tuple[str, ...]) -> bool:
-    return any(marker.lower() in text for marker in markers)

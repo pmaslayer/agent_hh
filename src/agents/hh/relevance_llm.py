@@ -308,3 +308,19 @@ def build_hh_vacancy_batch_analyzer(settings: Settings) -> HhVacancyBatchAnalyze
 
 def build_hh_vacancy_title_batch_analyzer(settings: Settings) -> HhVacancyTitleBatchAnalyzer:
     return LlmHhVacancyTitleBatchAnalyzer(settings)
+
+
+def build_enabled_hh_vacancy_analyzers(
+    settings: Settings,
+) -> tuple[HhVacancyBatchAnalyzer | None, HhVacancyTitleBatchAnalyzer | None]:
+    description_analyzer = (
+        build_hh_vacancy_batch_analyzer(settings)
+        if settings.hh_description_llm_classification_enabled
+        else None
+    )
+    title_analyzer = (
+        build_hh_vacancy_title_batch_analyzer(settings)
+        if settings.hh_title_llm_classification_enabled
+        else None
+    )
+    return description_analyzer, title_analyzer

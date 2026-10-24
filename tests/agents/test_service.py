@@ -165,6 +165,24 @@ async def test_agent_reply_service_runs_agent_and_saves_history() -> None:
 
 
 @pytest.mark.asyncio
+async def test_agent_reply_service_passes_manual_check_notifier_to_agent() -> None:
+    agent = FakeAgent()
+
+    async def notify(text: str) -> None:
+        pass
+
+    service = AgentReplyService(
+        agent=agent, conversations=FakeConversationService(), max_history_messages=10
+    )
+
+    await service.answer(
+        AgentRequest(chat_id=100, user=None, text="Откликнись", manual_check_notifier=notify)
+    )
+
+    assert agent.calls[0]["deps"].manual_check_notifier is notify
+
+
+@pytest.mark.asyncio
 async def test_agent_reply_service_falls_back_to_hh_tool_result_when_output_is_empty() -> None:
     service = AgentReplyService(
         agent=HhToolResultAgent(),
@@ -195,6 +213,24 @@ async def test_agent_reply_service_prefers_hh_tool_result_over_model_output() ->
 
     assert reply.text.startswith("Найдено вакансий: 2")
     assert "Дополнительный текст модели" not in reply.text
+
+
+@pytest.mark.asyncio
+async def test_agent_reply_service_uses_hh_output_instead_of_tool_status() -> None:
+    report = "Готово: обработка откликов HH.ru завершена.\n- Успешно: 3 из 10 (30%)"
+    service = AgentReplyService(
+        agent=HhToolResultAgent(
+            tool_name="respond_hh_vacancies_from_file",
+            content="Final result processed.",
+            output=report,
+        ),
+        conversations=FakeConversationService(),
+        max_history_messages=10,
+    )
+
+    reply = await service.answer(AgentRequest(chat_id=100, user=None, text="Откликнись"))
+
+    assert reply.text == report
 
 
 @pytest.mark.asyncio

@@ -61,12 +61,12 @@ class Settings(BaseSettings):
     )
     agent_temperature: float = Field(default=0.2, ge=0, le=2, validation_alias="AGENT_TEMPERATURE")
     agent_max_output_tokens: int = Field(
-        default=1200,
+        default=15000,
         ge=100,
         validation_alias="AGENT_MAX_OUTPUT_TOKENS",
     )
     agent_request_timeout_seconds: float = Field(
-        default=60,
+        default=200,
         ge=1,
         validation_alias="AGENT_REQUEST_TIMEOUT_SECONDS",
     )
@@ -100,6 +100,15 @@ class Settings(BaseSettings):
     hh_vacancy_limit: int = Field(default=10, ge=1, validation_alias="HH_VACANCY_LIMIT")
     hh_title_llm_max_concurrency: int = Field(
         default=3, ge=1, validation_alias="HH_TITLE_LLM_MAX_CONCURRENCY"
+    )
+    hh_script_classification_enabled: bool = Field(
+        default=True, validation_alias="HH_SCRIPT_CLASSIFICATION_ENABLED"
+    )
+    hh_title_llm_classification_enabled: bool = Field(
+        default=True, validation_alias="HH_TITLE_LLM_CLASSIFICATION_ENABLED"
+    )
+    hh_description_llm_classification_enabled: bool = Field(
+        default=True, validation_alias="HH_DESCRIPTION_LLM_CLASSIFICATION_ENABLED"
     )
     hh_parse_debug_enabled: bool = Field(
         default=False,

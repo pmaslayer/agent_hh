@@ -27,8 +27,4 @@ def extract_hh_vacancy_urls_from_markdown(report_path: str) -> list[str]:
             seen.add(normalized)
             urls.append(normalized)
 
-    if not urls:
-        raise ValueError(
-            "В markdown-файле не найдены строки вида `- URL: https://hh.ru/vacancy/...`."
-        )
     return urls

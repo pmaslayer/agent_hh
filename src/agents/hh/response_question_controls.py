@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,7 +9,12 @@ from src.agents.hh.policy import find_visible_locator_by_selectors, is_visible
 _QUESTION_SELECTORS = ('[data-qa="task-question"]',)
 _TASK_BODY_SELECTOR = '[data-qa="task-body"]'
 _RADIO_INPUT_SELECTOR = 'input[type="radio"]'
+_CHECKBOX_INPUT_SELECTOR = 'input[type="checkbox"]'
 _UNSUPPORTED_RADIO_SELECTORS = ('[data-qa*="task"] input[type="radio"]',)
+_UNSUPPORTED_CHECKBOX_SELECTORS = (
+    '[data-qa*="task"] input[type="checkbox"]',
+    'input[type="checkbox"][required]',
+)
 _RADIO_OPTION_TEXT_SELECTOR = '[data-qa="cell-text-content"]'
 _TEXT_FIELD_SELECTORS = (
     'textarea[name^="task_"][name$="_text"]',
@@ -23,9 +29,7 @@ _FALLBACK_TEXT_FIELD_SELECTORS = (
 )
 _UNSUPPORTED_REQUIRED_SELECTORS = (
     'input[type="file"]',
-    '[data-qa*="task"] input[type="checkbox"]',
     '[data-qa*="task"] select',
-    'input[type="checkbox"][required]',
     "select[required]",
 )
 
@@ -35,6 +39,10 @@ class HhRadioQuestionGroup:
     question: str
     options: list[str]
     option_locators: list[Any]
+    input_locators: list[Any] | None = None
+
+
+HhCheckboxQuestionGroup = HhRadioQuestionGroup
 
 
 async def find_visible_questions(page: Any) -> list[str]:
@@ -78,6 +86,26 @@ async def find_visible_question_text_fields(page: Any) -> list[Any]:
     return await find_question_text_fields(page)
 
 
+async def find_question_text_field_groups(page: Any) -> dict[str, list[Any]]:
+    groups: dict[str, list[Any]] = {}
+    try:
+        bodies = page.locator(_TASK_BODY_SELECTOR)
+    except Exception:  # noqa: BLE001
+        return groups
+    for index in range(await _locator_count(bodies)):
+        body = bodies.nth(index) if hasattr(bodies, "nth") else bodies
+        if not await is_visible(body):
+            continue
+        question = await _first_inner_text(body, _QUESTION_SELECTORS)
+        if not question:
+            continue
+        fields = await find_question_text_fields(body)
+        if fields:
+            key = " ".join(question.casefold().split())
+            groups.setdefault(key, []).extend(fields)
+    return groups
+
+
 async def _find_question_text_fields(
     page: Any,
     selectors: tuple[str, ...],
@@ -105,6 +133,14 @@ async def _find_question_text_fields(
 
 
 async def find_radio_question_groups(page: Any) -> list[HhRadioQuestionGroup]:
+    return await _find_option_question_groups(page, _RADIO_INPUT_SELECTOR)
+
+
+async def find_checkbox_question_groups(page: Any) -> list[HhCheckboxQuestionGroup]:
+    return await _find_option_question_groups(page, _CHECKBOX_INPUT_SELECTOR)
+
+
+async def _find_option_question_groups(page: Any, selector: str) -> list[HhRadioQuestionGroup]:
     groups: list[HhRadioQuestionGroup] = []
     try:
         bodies = page.locator(_TASK_BODY_SELECTOR)
@@ -118,35 +154,41 @@ async def find_radio_question_groups(page: Any) -> list[HhRadioQuestionGroup]:
         question = await _first_inner_text(body, _QUESTION_SELECTORS)
         if not question:
             continue
-        radio_options = await _radio_options_for_body(body)
-        if radio_options:
+        options = await _options_for_body(body, selector)
+        if options:
             groups.append(
                 HhRadioQuestionGroup(
                     question=question,
-                    options=[option for option, _ in radio_options],
-                    option_locators=[locator for _, locator in radio_options],
+                    options=[option for option, _, _ in options],
+                    option_locators=[locator for _, locator, _ in options],
+                    input_locators=[input_locator for _, _, input_locator in options],
                 )
             )
     return groups
 
 
-async def _radio_options_for_body(body: Any) -> list[tuple[str, Any]]:
+async def _radio_options_for_body(body: Any) -> list[tuple[str, Any, Any]]:
+    return await _options_for_body(body, _RADIO_INPUT_SELECTOR)
+
+
+async def _options_for_body(body: Any, input_selector: str) -> list[tuple[str, Any, Any]]:
     try:
-        inputs = body.locator(_RADIO_INPUT_SELECTOR)
+        inputs = body.locator(input_selector)
         option_texts = body.locator(_RADIO_OPTION_TEXT_SELECTOR)
     except Exception:  # noqa: BLE001
         return []
     input_count = await _locator_count(inputs)
     text_count = await _locator_count(option_texts)
     count = min(input_count, text_count)
-    options: list[tuple[str, Any]] = []
+    options: list[tuple[str, Any, Any]] = []
     for index in range(count):
         option_locator = option_texts.nth(index) if hasattr(option_texts, "nth") else option_texts
+        input_locator = inputs.nth(index) if hasattr(inputs, "nth") else inputs
         if not await is_visible(option_locator):
             continue
         option_text = await _inner_text(option_locator)
         if option_text:
-            options.append((option_text, option_locator))
+            options.append((option_text, option_locator, input_locator))
     return options
 
 
@@ -169,16 +211,45 @@ async def _first_inner_text(locator: Any, selectors: tuple[str, ...]) -> str:
     return ""
 
 
-def _format_radio_question(group: HhRadioQuestionGroup) -> str:
-    return f"{group.question}\n???????? ??????: {', '.join(group.options)}"
+def _format_radio_question(
+    group: HhRadioQuestionGroup, *, question_id: str = "", field_type: str = "radio"
+) -> dict[str, Any]:
+    return {
+        "question_id": question_id,
+        "question": group.question,
+        "field_type": field_type,
+        "options": list(group.options),
+    }
+
+
+async def set_checkbox_group_selection(
+    *,
+    page: Any,
+    group: HhRadioQuestionGroup,
+    selected_ids: set[int],
+    behavior: Any,
+    timeout_ms: int,
+) -> None:
+    input_locators = group.input_locators
+    if input_locators is None or len(input_locators) != len(group.option_locators):
+        raise ValueError("checkbox option controls could not be paired")
+    for option_locator, input_locator in zip(group.option_locators, input_locators, strict=True):
+        is_checked = getattr(input_locator, "is_checked", None)
+        if is_checked is None:
+            raise ValueError("checkbox state could not be read")
+        current = bool(await is_checked())
+        if current != (id(option_locator) in selected_ids):
+            await behavior.click(page, option_locator, timeout_ms)
 
 
 def _matching_option_locator(group: HhRadioQuestionGroup, answer: str) -> Any | None:
     normalized_answer = _normalize_option_text(answer)
-    for option, locator in zip(group.options, group.option_locators, strict=True):
-        if _normalize_option_text(option) == normalized_answer:
-            return locator
-    return None
+    matches = [
+        locator
+        for option, locator in zip(group.options, group.option_locators, strict=True)
+        if _normalize_option_text(option) == normalized_answer
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def _normalize_option_text(value: str) -> str:
@@ -190,9 +261,26 @@ async def has_visible_radio_question_controls(page: Any) -> bool:
     return locator is not None
 
 
-async def has_unsupported_required_question_controls(page: Any) -> bool:
-    locator, _ = await find_visible_locator_by_selectors(page, _UNSUPPORTED_REQUIRED_SELECTORS)
+async def has_visible_checkbox_question_controls(page: Any) -> bool:
+    locator, _ = await find_visible_locator_by_selectors(page, _UNSUPPORTED_CHECKBOX_SELECTORS)
     return locator is not None
+
+
+async def has_unsupported_required_question_controls(page: Any) -> bool:
+    return bool(await find_unsupported_required_question_controls(page))
+
+
+async def find_unsupported_required_question_controls(page: Any) -> list[str]:
+    found: list[str] = []
+    locator, _ = await find_visible_locator_by_selectors(page, _UNSUPPORTED_REQUIRED_SELECTORS)
+    if locator is not None:
+        for selector in _UNSUPPORTED_REQUIRED_SELECTORS:
+            count, visible_count = await _selector_counts(page, selector)
+            if count and visible_count:
+                label = "загрузка файла" if selector == 'input[type="file"]' else "список выбора"
+                if label not in found:
+                    found.append(label)
+    return found
 
 
 async def _visible_locators(page: Any, selectors: tuple[str, ...]) -> list[Any]:
@@ -221,6 +309,7 @@ async def build_question_field_diagnostics(page: Any) -> list[str]:
             (_TASK_BODY_SELECTOR, _RADIO_INPUT_SELECTOR, _RADIO_OPTION_TEXT_SELECTOR),
         ),
         ("orphan_radio_controls", _UNSUPPORTED_RADIO_SELECTORS),
+        ("orphan_checkbox_controls", _UNSUPPORTED_CHECKBOX_SELECTORS),
         ("unsupported_controls", _UNSUPPORTED_REQUIRED_SELECTORS),
     ):
         for selector in selectors:
