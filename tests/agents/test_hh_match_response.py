@@ -48,7 +48,9 @@ async def test_respond_hh_vacancies_requires_resume_before_browser(
         def __init__(self, *_args: object, **_kwargs: object) -> None:
             raise AssertionError("browser should not be opened")
 
-    monkeypatch.setattr("src.agents.hh.tool.PlaywrightBrowserService", FailingBrowserService)
+    monkeypatch.setattr(
+        "src.agents.hh.response_tool.PlaywrightBrowserService", FailingBrowserService
+    )
 
     result = await respond_hh_vacancies_from_file(
         str(report),

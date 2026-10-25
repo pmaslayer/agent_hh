@@ -101,7 +101,7 @@ async def test_hh_response_workflow_fills_mixed_text_and_radio_questions(
         "I build Python backend services.",
     ) in page.actions, result
     assert ("click", f"{options} >> nth=1", {"timeout": 12_000}) in page.actions
-    assert generator.calls[0][2][1] == "Describe your Python experience"
+    assert generator.calls[0][2][1]["question"] == "Describe your Python experience"
     assert "- \u0423\u0441\u043f\u0435\u0448\u043d\u043e: 1" in result
 
 
@@ -167,8 +167,9 @@ async def test_hh_response_workflow_selects_radio_questions(tmp_path: Path) -> N
         '[data-qa="task-body"] >> nth=1 >> [data-qa="cell-text-content"]',
         {"timeout": 12_000},
     ) in page.actions
-    assert "Варианты ответа:" in generator.calls[0][2][0]
-    assert page.actions.count(("wait_for_timeout", 10)) == 8
+    assert generator.calls[0][2][0]["field_type"] == "radio"
+    assert generator.calls[0][2][0]["options"]
+    assert page.actions.count(("wait_for_timeout", 10)) == 10
     assert "- \u0423\u0441\u043f\u0435\u0448\u043d\u043e: 1" in result
 
 
@@ -258,7 +259,7 @@ async def test_hh_response_workflow_skips_radio_question_when_answer_is_not_opti
     result = await workflow.run(str(report))
 
     assert "- \u041f\u0440\u043e\u043f\u0443\u0449\u0435\u043d\u043e: 1" in result
-    assert "Варианты:" in result
+    assert "\u0432\u0430\u0440\u0438\u0430\u043d\u0442\u044b:" in result.casefold()
     assert not any(
         action == ("click", CONFIRM_SELECTOR, {"timeout": 12_000}) for action in page.actions
     )

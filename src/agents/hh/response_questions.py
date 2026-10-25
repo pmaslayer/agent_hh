@@ -466,7 +466,11 @@ def _field_mismatch_reason(
 
 def _option_mismatch_item(url: str, group: HhRadioQuestionGroup) -> HhResponseItem:
     options = "; ".join(group.options)
-    reason = f"{QUESTION_OPTION_MISMATCH_REASON}: вопрос «{group.question}». Варианты: {options}"
+    reason = (
+        f"{QUESTION_OPTION_MISMATCH_REASON}: "
+        f"\u0432\u043e\u043f\u0440\u043e\u0441 \u00ab{group.question}\u00bb. "
+        f"\u0412\u0430\u0440\u0438\u0430\u043d\u0442\u044b: {options}"
+    )
     return HhResponseItem(url, "skipped", reason)
 
 

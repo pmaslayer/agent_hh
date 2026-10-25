@@ -63,13 +63,19 @@ def build_question_answer_prompt(
                 "options": [],
             }
         question_items.append(item)
+    if all(isinstance(question, str) for question in questions):
+        formatted_questions = "\n".join(
+            f"{index}. {question.strip()}" for index, question in enumerate(questions, 1)
+        )
+    else:
+        formatted_questions = json.dumps(question_items, ensure_ascii=False, indent=2)
     parts = [
         "\u0420\u0435\u0437\u044e\u043c\u0435 \u043a\u0430\u043d\u0434\u0438\u0434\u0430\u0442\u0430:",
         resume_text.strip(),
         "\u0422\u0435\u043a\u0441\u0442 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438:",
         vacancy_text.strip(),
         "Вопросы формы (каждый вариант указан отдельным элементом списка):",
-        json.dumps(question_items, ensure_ascii=False, indent=2),
+        formatted_questions,
     ]
     if answer_bank:
         parts.extend(

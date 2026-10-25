@@ -361,7 +361,10 @@ async def respond_to_hh_vacancy_on_page(
             "success",
             "\u043e\u0442\u043a\u043b\u0438\u043a \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d",
         )
-    if await page_has_manual_response_step(page, _MANUAL_FORM_MARKERS):
+    if await page_has_manual_response_step(page, _MANUAL_FORM_MARKERS) or (
+        _contains_any(after_text, _MANUAL_FORM_MARKERS)
+        and await find_cover_letter_locator(page, after_text) is not None
+    ):
         return HhResponseItem(url, "skipped", _MANUAL_STEP_REASON)
 
     retried = False

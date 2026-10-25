@@ -95,13 +95,26 @@ def build_hh_cover_letter_generator(settings: Settings) -> HhCoverLetterGenerato
 def build_cover_letter_prompt(
     *, resume_text: str, vacancy_text: str, form_questions: list[str] | None = None
 ) -> str:
-    return "\n\n".join(
-        [
-            "Резюме кандидата:",
-            resume_text.strip(),
-            "Текст вакансии:",
-            vacancy_text.strip(),
-            "Вопросы из отдельных полей формы HH (ответь в этих полях, не дублируй в письме):\n"
-            + ("\n".join(f"- {question}" for question in form_questions or []) or "нет"),
-        ]
-    )
+    parts = [
+        (
+            "\u0420\u0435\u0437\u044e\u043c\u0435 "
+            "\u043a\u0430\u043d\u0434\u0438\u0434\u0430\u0442\u0430:"
+        ),
+        resume_text.strip(),
+        "\u0422\u0435\u043a\u0441\u0442 \u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0438:",
+        vacancy_text.strip(),
+    ]
+    if form_questions:
+        parts.extend(
+            [
+                (
+                    "\u0412\u043e\u043f\u0440\u043e\u0441\u044b \u0444\u043e\u0440\u043c\u044b HH "
+                    "(\u043e\u0442\u0432\u0435\u0442\u044b "
+                    "\u0432\u043d\u043e\u0441\u0438\u0442\u044c "
+                    "\u0432 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u044b\u0435 "
+                    "\u043f\u043e\u043b\u044f):"
+                ),
+                "\n".join(f"- {question}" for question in form_questions),
+            ]
+        )
+    return "\n\n".join(parts)

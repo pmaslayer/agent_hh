@@ -89,15 +89,16 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
         created["title_llm_max_concurrency"] = kwargs["title_llm_max_concurrency"]
         return await classify_hh_vacancies_detailed(**kwargs)
 
-    monkeypatch.setattr("src.agents.hh.tool.PlaywrightBrowserService", FakeBrowserService)
-    monkeypatch.setattr("src.agents.hh.tool.classify_hh_vacancies_detailed", classify_with_capture)
+    monkeypatch.setattr("src.agents.hh.search_tool.PlaywrightBrowserService", FakeBrowserService)
     monkeypatch.setattr(
-        "src.agents.hh.tool.build_hh_vacancy_batch_analyzer",
-        lambda settings: FakeRelevanceAnalyzer(),
+        "src.agents.hh.search_tool.classify_hh_vacancies_detailed", classify_with_capture
     )
     monkeypatch.setattr(
-        "src.agents.hh.tool.build_hh_vacancy_title_batch_analyzer",
-        lambda settings: created.setdefault("title_analyzer", FakeTitleAnalyzer()),
+        "src.agents.hh.search_tool.build_enabled_hh_vacancy_analyzers",
+        lambda settings: (
+            FakeRelevanceAnalyzer(),
+            created.setdefault("title_analyzer", FakeTitleAnalyzer()),
+        ),
     )
 
     result = await search_hh_vacancies(
@@ -268,7 +269,7 @@ async def test_search_hh_vacancies_reports_manual_stop_and_unread_count(
             stop_reason="HH просит пройти ручную проверку",
         )
 
-    monkeypatch.setattr("src.agents.hh.tool.classify_hh_vacancies_detailed", classify)
+    monkeypatch.setattr("src.agents.hh.search_tool.classify_hh_vacancies_detailed", classify)
     result = await search_hh_vacancies(
         "Python developer",
         workflow=DetailedWorkflow(),  # type: ignore[arg-type]

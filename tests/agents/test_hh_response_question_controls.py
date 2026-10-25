@@ -88,14 +88,8 @@ async def test_checkbox_selection_uses_one_option_label() -> None:
     assert first_input.checked is False
     assert second_input.checked is True
     formatted = _format_radio_question(group)
-    assert (
-        "\u043e\u0434\u043d\u043e\u0433\u043e \u0432\u0430\u0440\u0438\u0430\u043d\u0442\u0430"
-        in formatted
-    )
-    assert (
-        "\u0432\u0441\u0435 \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0435"
-        not in formatted
-    )
+    assert formatted["field_type"] == "radio"
+    assert formatted["options"] == ["Office", "Remote"]
 
 
 def test_duplicate_option_labels_are_treated_as_ambiguous() -> None:

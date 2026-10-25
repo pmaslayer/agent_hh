@@ -39,14 +39,14 @@ class FakeQuestionAnswerGenerator:
         answers: list[str] | HhQuestionAnswers | Exception,
     ) -> None:
         self.answers = answers
-        self.calls: list[tuple[str, str, list[str]]] = []
+        self.calls: list[tuple[str, str, list[str | dict[str, object]]]] = []
 
     async def generate(
         self,
         *,
         resume_text: str,
         vacancy_text: str,
-        questions: list[str],
+        questions: list[str | dict[str, object]],
     ) -> HhQuestionAnswers:
         self.calls.append((resume_text, vacancy_text, questions))
         if isinstance(self.answers, Exception):
@@ -56,7 +56,18 @@ class FakeQuestionAnswerGenerator:
         return HhQuestionAnswers(
             answers=[
                 HhQuestionAnswer(
-                    question_id=f"q{index}", question=question, answer=answer, can_answer=True
+                    question_id=(
+                        str(question.get("question_id", f"q{index}"))
+                        if isinstance(question, dict)
+                        else f"q{index}"
+                    ),
+                    question=(
+                        str(question.get("question", ""))
+                        if isinstance(question, dict)
+                        else question
+                    ),
+                    answer=answer,
+                    can_answer=True,
                 )
                 for index, (question, answer) in enumerate(
                     zip(questions, self.answers, strict=True), start=1
@@ -320,7 +331,7 @@ async def test_hh_response_workflow_fills_questions_and_cover_letter(tmp_path: P
 
     assert ("fill", QUESTION_FIELD_SELECTOR, "Question answer") in page.actions
     assert ("fill", 'textarea[data-qa*="letter"]', "Cover letter") in page.actions
-    assert page.actions.count(("wait_for_timeout", 10)) == 8
+    assert page.actions.count(("wait_for_timeout", 10)) == 10
     assert "- \u0423\u0441\u043f\u0435\u0448\u043d\u043e: 1" in result
 
 

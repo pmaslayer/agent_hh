@@ -83,7 +83,7 @@ async def test_hh_response_workflow_fills_cover_letter_form_after_click(tmp_path
         {"timeout": 12_000},
     ) in page.actions
     assert generator.calls == [("Python developer", "Python backend developer")]
-    assert page.actions.count(("wait_for_timeout", 10)) == 6
+    assert page.actions.count(("wait_for_timeout", 10)) == 8
     assert "- Успешно: 1" in result
 
 

@@ -188,7 +188,7 @@ async def test_reply_to_reminder_saves_answer_without_calling_agent(tmp_path: Pa
         "### Вопрос 1 · свободный ответ\n\nПочему Python?\n", encoding="utf-8"
     )
     reminder = FakeTextMessage()
-    await handle_text(reminder, FakeReplyService(), FakeSettings())  # type: ignore[arg-type]
+    await handle_start_questions(reminder, FakeSettings())  # type: ignore[arg-type]
 
     reply = FakeTextMessage()
     reply.text = "1. Использую Python в работе."  # type: ignore[misc]

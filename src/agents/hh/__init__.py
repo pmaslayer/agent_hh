@@ -20,11 +20,9 @@ from src.agents.hh.relevance_llm import (
     build_hh_vacancy_batch_analyzer,
     build_hh_vacancy_title_batch_analyzer,
 )
-from src.agents.hh.tool import (
-    HhSearchWorkflow,
-    respond_hh_vacancies_from_file,
-    search_hh_vacancies,
-)
+from src.agents.hh.response_tool import respond_hh_vacancies_from_file
+from src.agents.hh.search_tool import search_hh_vacancies
+from src.agents.hh.search_workflow import HhSearchWorkflow
 from src.agents.hh.vacancy_text import (
     HhVacancyDescriptionError,
     HhVacancyDescriptionLoader,
