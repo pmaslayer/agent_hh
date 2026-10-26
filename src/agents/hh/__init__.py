@@ -8,6 +8,7 @@ from src.agents.hh.classification.llm import (
     LlmHhVacancyTitleBatchAnalyzer,
     build_hh_vacancy_batch_analyzer,
     build_hh_vacancy_title_batch_analyzer,
+    build_relevance_prompt,
 )
 from src.agents.hh.classification.relevance import (
     HhHybridVacancyRelevanceClassifier,
@@ -18,11 +19,10 @@ from src.agents.hh.classification.relevance import (
     HhVacancyRelevanceClassifier,
     HhVacancyRelevanceDecision,
 )
-from src.agents.hh.response.tool import respond_hh_vacancies_from_file
-from src.agents.hh.search.tool import search_hh_vacancies
-from src.agents.hh.search.workflow import HhSearchWorkflow
-from src.agents.hh.shared.models import HhSearchRequest
-from src.agents.hh.vacancies.parser import build_vacancies_from_rows
+from src.agents.hh.response.public import respond_hh_vacancies_from_file
+from src.agents.hh.search.public import HhSearchWorkflow, search_hh_vacancies
+from src.agents.hh.shared.public import HhSearchRequest
+from src.agents.hh.vacancies.public import build_vacancies_from_rows
 from src.agents.hh.vacancies.text import (
     HhVacancyDescriptionError,
     HhVacancyDescriptionLoader,
@@ -50,6 +50,7 @@ __all__ = [
     "build_vacancies_from_rows",
     "build_hh_vacancy_batch_analyzer",
     "build_hh_vacancy_title_batch_analyzer",
+    "build_relevance_prompt",
     "respond_hh_vacancies_from_file",
     "search_hh_vacancies",
     "HhVacancyDescriptionError",

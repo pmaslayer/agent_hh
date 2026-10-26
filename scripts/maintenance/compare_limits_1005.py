@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 from time import monotonic
 
-from src.agents.hh.classification.llm import LlmHhVacancyBatchAnalyzer, build_relevance_prompt
-from src.agents.hh.models import HhVacancy
+from src.agents.hh import LlmHhVacancyBatchAnalyzer, build_relevance_prompt
+from src.agents.hh.shared.public import HhVacancy
 from src.config import load_settings
 
 

@@ -6,8 +6,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from src.agents.hh.classification import HhVacancyRelevance
-from src.agents.hh.shared import HhSearchResult, HhVacancy
+from src.agents.hh.classification.public import HhVacancyRelevance
+from src.agents.hh.shared.public import HhSearchResult, HhVacancy
 
 _UNSAFE_FILENAME_CHARS_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f\s]+')
 

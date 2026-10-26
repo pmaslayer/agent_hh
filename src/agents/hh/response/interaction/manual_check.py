@@ -5,7 +5,7 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     LOGIN_HINT,
     MANUAL_CHECK_HEADLESS_HINT,
     MANUAL_CHECK_HINT,

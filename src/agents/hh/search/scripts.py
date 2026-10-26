@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+HH_CARD_SELECTORS = (
+    '[data-qa="vacancy-serp__vacancy"]',
+    ".vacancy-serp-item",
+    '[class*="vacancy-card"]',
+    '[data-qa*="vacancy-serp__vacancy"]',
+)
+
 HH_NEXT_PAGE_URL_SCRIPT = r"""
         () => {
             const selectors = [

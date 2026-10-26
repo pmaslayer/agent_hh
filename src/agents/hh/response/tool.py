@@ -3,12 +3,12 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 
-from src.agents.hh.reports import resolve_hh_report_path
+from src.agents.hh.reports.public import resolve_hh_report_path
 from src.agents.hh.response.answer_bank import load_hh_answer_bank
 from src.agents.hh.response.cover_letter import build_hh_cover_letter_generator
 from src.agents.hh.response.interaction.models import build_hh_question_answer_generator
 from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
-from src.agents.hh.shared import collection_policy_from_settings
+from src.agents.hh.shared.public import collection_policy_from_settings
 from src.browser import BrowserRuntimeConfig, PlaywrightBrowserService
 from src.config import Settings
 

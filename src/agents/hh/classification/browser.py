@@ -11,8 +11,11 @@ from src.agents.hh.classification.relevance import (
     HhVacancyRelevance,
     HhVacancyTitleBatchAnalyzer,
 )
-from src.agents.hh.shared import HhBrowserRunner, HhCollectionPolicy, HhVacancy
-from src.agents.hh.vacancies import HhVacancyDescriptionLoader, append_description_extraction_log
+from src.agents.hh.shared.public import HhBrowserRunner, HhCollectionPolicy, HhVacancy
+from src.agents.hh.vacancies.public import (
+    HhVacancyDescriptionLoader,
+    append_description_extraction_log,
+)
 
 
 async def classify_hh_vacancies(

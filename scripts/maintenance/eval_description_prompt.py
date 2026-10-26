@@ -7,8 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-from src.agents.hh.classification.llm import LlmHhVacancyBatchAnalyzer
-from src.agents.hh.models import HhVacancy
+from src.agents.hh import LlmHhVacancyBatchAnalyzer
+from src.agents.hh.shared.public import HhVacancy
 from src.config import Settings
 
 SOURCE = Path("logs/hh-debug/20261004-125406-ai/description-extraction.jsonl")

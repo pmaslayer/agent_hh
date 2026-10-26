@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.agents.hh.shared import HhVacancy, deduplicate_by_url
+from src.agents.hh.shared.public import HhVacancy, deduplicate_by_url
 from src.agents.hh.vacancies.scripts import HH_EXTRACT_VACANCIES_SCRIPT
 
 

@@ -7,7 +7,7 @@ from typing import Literal, Protocol
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_ai import Agent, ModelSettings, NativeOutput
 
-from src.agents.hh.shared import HhVacancy
+from src.agents.hh.shared.public import HhVacancy
 from src.agents.llm import build_openrouter_model
 from src.config import Settings
 

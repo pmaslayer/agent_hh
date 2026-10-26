@@ -3,11 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from src.agents.hh.reports import HhResponseItem
+from src.agents.hh.reports.public import HhResponseItem
 from src.agents.hh.response.cover_letter import HhCoverLetterGenerator
 from src.agents.hh.response.interaction.debug import save_hh_cover_letter_debug_artifact
 from src.agents.hh.response.interaction.question_controls import find_visible_questions
-from src.agents.hh.shared import HhCollectionPolicy, find_visible_locator_by_selectors
+from src.agents.hh.shared.public import HhCollectionPolicy, find_visible_locator_by_selectors
 from src.browser.human_behavior import HumanBehavior
 
 COVER_LETTER_FAILURE_REASON = (

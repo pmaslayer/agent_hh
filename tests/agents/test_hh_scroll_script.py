@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 from src.agents.hh.search.page import load_more_vacancy_cards
+from src.agents.hh.search.scripts import HH_CARD_SELECTORS
 from src.agents.hh.shared.models import HhCollectionPolicy
-from src.agents.hh.vacancies.scripts import HH_CARD_SELECTORS
 from src.browser.human_behavior import HumanBehavior
 
 

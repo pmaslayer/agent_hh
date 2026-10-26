@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from src.agents.hh.reports import HhResponseItem
+from src.agents.hh.reports.public import HhResponseItem
 from src.agents.hh.response.interaction.debug import save_hh_question_answer_debug_artifact
 from src.agents.hh.response.interaction.helpers import (
     question_debug_details as _question_debug_details,
@@ -17,7 +17,7 @@ from src.agents.hh.response.interaction.question_controls import (
     find_question_text_field_groups,
     set_checkbox_group_selection,
 )
-from src.agents.hh.shared import HhCollectionPolicy
+from src.agents.hh.shared.public import HhCollectionPolicy
 from src.browser.human_behavior import HumanBehavior
 
 

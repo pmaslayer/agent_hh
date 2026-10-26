@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from src.agents.hh.shared import HhSearchRequest
+from src.agents.hh.shared.public import HhSearchRequest
 
 AREA_CODES = {
     "москва": "1",

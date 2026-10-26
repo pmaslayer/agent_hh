@@ -4,14 +4,14 @@ from __future__ import annotations
 import logging
 
 from src.agents.artifacts import add_attachment
-from src.agents.hh.classification import (
-    build_enabled_hh_vacancy_analyzers,
-    classify_hh_vacancies_detailed,
+from src.agents.hh.classification.public import classify_vacancies
+from src.agents.hh.reports.public import (
+    format_markdown_attachment_reply,
+    save_classification_reports,
 )
-from src.agents.hh.reports import HhVacancyReportStorage, format_markdown_attachment_reply
 from src.agents.hh.search.query import normalize_hh_search_query
 from src.agents.hh.search.workflow import HhSearchWorkflow
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     HhBrowserRunner,
     HhCollectionPolicy,
     HhSearchRequest,
@@ -75,49 +75,37 @@ async def search_hh_vacancies(
 
     if settings is not None and result.vacancies:
         try:
-            analyzer, title_analyzer = build_enabled_hh_vacancy_analyzers(settings)
-            classification = await classify_hh_vacancies_detailed(
-                query=original_query,
+            classification = await classify_vacancies(
+                original_query=original_query,
                 vacancies=result.vacancies,
-                analyzer=analyzer,
-                title_analyzer=title_analyzer,
-                script_enabled=settings.hh_script_classification_enabled,
-                title_llm_enabled=settings.hh_title_llm_classification_enabled,
-                description_llm_enabled=settings.hh_description_llm_classification_enabled,
-                title_llm_max_concurrency=settings.hh_title_llm_max_concurrency,
+                settings=settings,
                 browser_runner=browser_runner,
-                description_debug_directory=result.debug_run_directory,
+                debug_directory=result.debug_run_directory,
                 collection_policy=getattr(
                     workflow,
                     "collection_policy",
                     getattr(workflow, "_collection_policy", HhCollectionPolicy()),
                 ),
             )
-            relevant = [item for item in classification.decisions if item.relevant]
-            irrelevant = [item for item in classification.decisions if not item.relevant]
-            storage = HhVacancyReportStorage(settings.hh_vacancy_storage_path)
-            paths = storage.save_relevance_reports(
+            reports = save_classification_reports(
                 result,
                 original_query=original_query,
-                relevant=relevant,
-                irrelevant=irrelevant,
-                unread_count=classification.unread_count,
-                classification_stop_reason=classification.stop_reason,
-                started_at=result.started_at,
+                classification=classification,
+                storage_path=settings.hh_vacancy_storage_path,
             )
         except Exception:  # noqa: BLE001
             logger.exception(
                 "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c Markdown-\u043e\u0442\u0447\u0451\u0442 HH-\u0432\u0430\u043a\u0430\u043d\u0441\u0438\u0439."
             )
         else:
-            for path in paths:
+            for path in reports.paths:
                 add_attachment(path, filename=path.name)
             return format_markdown_attachment_reply(
                 len(result.vacancies),
-                relevant_count=len(relevant),
-                irrelevant_count=len(irrelevant),
-                unread_count=classification.unread_count,
-                stop_reason=classification.stop_reason,
+                relevant_count=reports.relevant_count,
+                irrelevant_count=reports.irrelevant_count,
+                unread_count=reports.unread_count,
+                stop_reason=reports.stop_reason,
             )
 
     return result.text

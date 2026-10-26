@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from src.agents.hh.reports import HhResponseItem
+from src.agents.hh.reports.public import HhResponseItem
 from src.agents.hh.response.interaction.models import HhQuestionAnswer, HhQuestionAnswers
 from src.agents.hh.response.interaction.question_controls import HhRadioQuestionGroup
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from src.agents.hh.shared import find_visible_locator_by_selectors, is_visible
+from src.agents.hh.shared.public import find_visible_locator_by_selectors, is_visible
 
 _QUESTION_SELECTORS = ('[data-qa="task-question"]',)
 _TASK_BODY_SELECTOR = '[data-qa="task-body"]'

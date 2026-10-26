@@ -1,13 +1,5 @@
 from __future__ import annotations
 
-HH_CARD_SELECTORS = (
-    '[data-qa="vacancy-serp__vacancy"]',
-    ".vacancy-serp-item",
-    '[class*="vacancy-card"]',
-    '[data-qa*="vacancy-serp__vacancy"]',
-)
-
-
 HH_EXTRACT_VACANCIES_SCRIPT = r"""
         () => {
             const cardSelectors = [

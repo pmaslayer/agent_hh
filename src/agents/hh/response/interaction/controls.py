@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urljoin
 
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     find_visible_locator_by_role,
     find_visible_locator_by_selectors,
     find_visible_locator_by_text,

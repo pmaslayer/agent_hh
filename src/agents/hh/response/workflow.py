@@ -5,7 +5,7 @@ import asyncio
 from pathlib import Path
 from typing import Any
 
-from src.agents.hh.reports import (
+from src.agents.hh.reports.public import (
     HhResponseItem,
     HhResponseRunResult,
     extract_hh_vacancy_urls_from_markdown,
@@ -83,8 +83,8 @@ from src.agents.hh.response.interaction.window_monitor import (
     UnknownResponseWindow,
 )
 from src.agents.hh.response.match import HhVacancyAnalyzer
-from src.agents.hh.shared import HhBrowserRunner, HhCollectionPolicy
-from src.agents.hh.vacancies import extract_clean_hh_vacancy_text
+from src.agents.hh.shared.public import HhBrowserRunner, HhCollectionPolicy
+from src.agents.hh.vacancies.public import extract_clean_hh_vacancy_text
 from src.browser import PlaywrightUnavailableError
 from src.browser.human_behavior import HumanBehavior
 

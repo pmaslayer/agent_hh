@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from src.agents.hh.reports import HhResponseItem
+from src.agents.hh.reports.public import HhResponseItem
 from src.agents.hh.response.interaction.checkbox import fill_checkbox_question_form
 from src.agents.hh.response.interaction.helpers import (
     QUESTION_ANSWER_FAILURE_REASON,
@@ -40,7 +40,7 @@ from src.agents.hh.response.interaction.question_controls import (
     has_visible_checkbox_question_controls,
     has_visible_radio_question_controls,
 )
-from src.agents.hh.shared import HhCollectionPolicy
+from src.agents.hh.shared.public import HhCollectionPolicy
 from src.browser.human_behavior import HumanBehavior
 
 

@@ -9,8 +9,6 @@ from typing import Any
 from src.agents.hh.search.debug import (
     HhDebugRun,
     create_debug_run,
-    extract_vacancies_debug,
-    render_debug_report,
     save_debug_artifacts,
 )
 from src.agents.hh.search.filters import (
@@ -30,7 +28,7 @@ from src.agents.hh.search.page import (
     select_published_period,
     wait_for_manual_check_resolution,
 )
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     HhBrowserRunner,
     HhCollectionPolicy,
     HhSearchRequest,
@@ -38,7 +36,11 @@ from src.agents.hh.shared import (
     HhVacancy,
     deduplicate_by_url,
 )
-from src.agents.hh.vacancies import extract_vacancies, render_report
+from src.agents.hh.vacancies.public import (
+    extract_vacancies,
+    extract_vacancies_with_debug,
+    render_report,
+)
 from src.browser import PlaywrightUnavailableError
 from src.browser.human_behavior import HumanBehavior
 
@@ -293,30 +295,14 @@ class HhSearchWorkflow:
         debug_run: HhDebugRun | None,
     ) -> list[HhVacancy]:
         if debug_run is not None:
-            snapshot = await extract_vacancies_debug(page)
+            vacancies, report = await extract_vacancies_with_debug(page, warnings, limit=limit)
             source_html = await get_page_content(page)
             await save_debug_artifacts(
-                render_debug_report(snapshot, warnings, url=page.url, limit=limit),
+                report,
                 source_html,
                 debug_run,
             )
-            vacancies = deduplicate_by_url(
-                [
-                    HhVacancy(
-                        title=row.title.value,
-                        company=row.company.value or None,
-                        salary=row.salary.value or None,
-                        location=row.location.value or None,
-                        url=row.url.value,
-                    )
-                    for row in snapshot.rows
-                    if row.included
-                ],
-                lambda vacancy: vacancy.url,
-            )
-            if limit is None:
-                return vacancies
-            return vacancies[:limit]
+            return vacancies
 
         return await extract_vacancies(page, limit=limit)
 

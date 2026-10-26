@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     LOGIN_HINT,
     MANUAL_CHECK_HEADLESS_HINT,
     MANUAL_CHECK_HINT,

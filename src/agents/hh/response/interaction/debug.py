@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from src.agents.hh.shared import get_body_text, get_page_content
+from src.agents.hh.shared.public import get_body_text, get_page_content
 
 
 async def save_hh_response_debug_artifact(

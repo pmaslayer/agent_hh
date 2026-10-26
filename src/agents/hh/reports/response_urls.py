@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from src.agents.hh.shared import vacancy_url_key
+from src.agents.hh.shared.public import vacancy_url_key
 
 _VACANCY_URL_RE = re.compile(r"^\s*-\s*URL:\s*(https://hh\.ru/vacancy/[^\s)>\]]+)", re.M)
 _TRAILING_PUNCTUATION = ".,;:"

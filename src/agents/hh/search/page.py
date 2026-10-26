@@ -4,11 +4,11 @@ import asyncio
 import re
 from typing import Any
 
-from src.agents.hh.search.scripts import HH_NEXT_PAGE_URL_SCRIPT
-from src.agents.hh.shared import (
+from src.agents.hh.search.scripts import HH_CARD_SELECTORS, HH_NEXT_PAGE_URL_SCRIPT
+from src.agents.hh.shared.public import (
     LOGIN_HINT as LOGIN_HINT,
 )
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     MANUAL_CHECK_HEADLESS_HINT,
     MANUAL_CHECK_HINT,
     HhCollectionPolicy,
@@ -16,13 +16,12 @@ from src.agents.hh.shared import (
     get_page_content,
     requires_manual_check,
 )
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     MANUAL_CHECK_TIMEOUT_HINT as MANUAL_CHECK_TIMEOUT_HINT,
 )
-from src.agents.hh.shared import (
+from src.agents.hh.shared.public import (
     requires_manual_login as requires_manual_login,
 )
-from src.agents.hh.vacancies import HH_CARD_SELECTORS
 from src.browser.human_behavior import HumanBehavior
 
 PUBLISHED_PERIOD_LABELS = {

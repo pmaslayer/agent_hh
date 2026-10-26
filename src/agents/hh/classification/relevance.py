@@ -33,8 +33,8 @@ from src.agents.hh.classification.rules import (
     needs_description_for_ai_product_growth,
     needs_description_for_ai_qa_or_1c,
 )
-from src.agents.hh.shared import HhVacancy
-from src.agents.hh.vacancies import HhVacancyInspectionStopped
+from src.agents.hh.shared.public import HhVacancy
+from src.agents.hh.vacancies.public import HhVacancyInspectionStopped
 
 DecisionMethod = Literal["script", "llm", "fallback"]
 DecisionStage = Literal["title", "description", "fallback"]

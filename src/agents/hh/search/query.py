@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from src.agents.hh.classification import normalize_ai_classification_query
+from src.agents.hh.classification.public import normalize_ai_classification_query
 
 _PYTHON_QUERY_RE = re.compile(r"(?<!\w)python(?:\s*[23](?:\.\d+)?)?(?!\w)", re.IGNORECASE)
 _PYTHON_ROLE_RE = re.compile(

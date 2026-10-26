@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from src.agents.hh.reports import HhResponseItem
+from src.agents.hh.reports.public import HhResponseItem
 from src.agents.hh.response.interaction.controls import (
     find_locator_by_selectors,
     find_locator_by_text,
@@ -14,7 +14,7 @@ from src.agents.hh.response.interaction.controls import (
 from src.agents.hh.response.interaction.debug import save_hh_match_debug_artifact
 from src.agents.hh.response.interaction.manual_check import raise_if_manual_stop_needed
 from src.agents.hh.response.match import LLM_ANALYSIS_FAILURE_REASON, HhVacancyAnalyzer
-from src.agents.hh.shared import HhCollectionPolicy, get_body_text
+from src.agents.hh.shared.public import HhCollectionPolicy, get_body_text
 
 _RESPONSE_SELECTORS = (
     'a[data-qa="vacancy-response-link-top"]',

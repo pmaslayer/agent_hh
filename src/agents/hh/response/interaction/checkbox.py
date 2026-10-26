@@ -8,7 +8,7 @@ from src.agents.hh.response.interaction.question_controls import (
     _matching_option_locator,
     set_checkbox_group_selection,
 )
-from src.agents.hh.shared import HhCollectionPolicy
+from src.agents.hh.shared.public import HhCollectionPolicy
 from src.browser.human_behavior import HumanBehavior
 
 

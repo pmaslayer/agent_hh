@@ -120,6 +120,7 @@ def check_imports(config: dict[str, Any]) -> list[Finding]:
                 )
 
     findings.extend(check_hh_imports(source_root))
+    findings.extend(check_hh_external_imports(source_root))
     findings.extend(check_cycles(graph, source_root))
     return findings
 
@@ -159,7 +160,7 @@ def check_hh_imports(source_root: Path) -> list[Finding]:
                 )
             if target in allowed:
                 graph[source].add(target)
-                if len(parts) > 4:
+                if len(parts) > 4 and (parts[4] != "public" or len(parts) != 5):
                     findings.append(
                         Finding(
                             "ARC011",
@@ -168,7 +169,44 @@ def check_hh_imports(source_root: Path) -> list[Finding]:
                             f"HH package internals imported across boundaries: {imported}",
                         )
                     )
+                if len(parts) == 4:
+                    findings.append(
+                        Finding(
+                            "ARC011",
+                            path,
+                            line,
+                            f"HH package import must use public.py: {imported}",
+                        )
+                    )
     findings.extend(check_cycles(graph, hh_root))
+    return findings
+
+
+def check_hh_external_imports(source_root: Path) -> list[Finding]:
+    """Внешний код обращается к HH через корень или явно открытый контракт."""
+    hh_root = source_root / "agents" / "hh"
+    paths = list(source_root.rglob("*.py")) + list((PROJECT_ROOT / "scripts").rglob("*.py"))
+    findings: list[Finding] = []
+    for path in paths:
+        if path.is_relative_to(hh_root):
+            continue
+        module = module_name_for_file(source_root, path) if path.is_relative_to(source_root) else ""
+        for imported, line in read_imports(path, module):
+            if not imported or not imported.startswith("src.agents.hh."):
+                continue
+            parts = imported.split(".")
+            if len(parts) == 5 and parts[4] == "public":
+                continue
+            if len(parts) == 4 and parts[3] in {"tool", "models", "response_questions"}:
+                continue
+            findings.append(
+                Finding(
+                    "ARC012",
+                    path,
+                    line,
+                    f"HH external import must use public.py or root: {imported}",
+                )
+            )
     return findings
 
 

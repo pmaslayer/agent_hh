@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from src.agents.hh.classification.relevance import _script_decision
+from src.agents.hh.classification.public import is_script_rejected_title
 
 _TITLE_RE = re.compile(r"^###\s+\d+\.\s+(.+)$", re.MULTILINE)
 
@@ -37,8 +37,7 @@ def build_review_document(
         for match in _TITLE_RE.finditer(report):
             total += 1
             title = " ".join(match.group(1).split())
-            decision = _script_decision(query=query, title=title)
-            if decision is not None and decision["relevant"] is False:
+            if is_script_rejected_title(query=query, title=title):
                 excluded += 1
                 continue
             key = _title_key(title)
