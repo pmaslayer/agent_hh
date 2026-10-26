@@ -119,7 +119,56 @@ def check_imports(config: dict[str, Any]) -> list[Finding]:
                     )
                 )
 
+    findings.extend(check_hh_imports(source_root))
     findings.extend(check_cycles(graph, source_root))
+    return findings
+
+
+def check_hh_imports(source_root: Path) -> list[Finding]:
+    hh_root = source_root / "agents" / "hh"
+    allowed = {
+        "shared": set(),
+        "vacancies": {"shared"},
+        "classification": {"shared", "vacancies"},
+        "reports": {"shared", "vacancies", "classification"},
+        "search": {"shared", "vacancies", "classification", "reports"},
+        "response": {"shared", "vacancies", "reports"},
+    }
+    findings: list[Finding] = []
+    graph: dict[str, set[str]] = defaultdict(set)
+    for path in hh_root.rglob("*.py"):
+        source = path.relative_to(hh_root).parts[0]
+        if source not in allowed:
+            continue
+        module = module_name_for_file(source_root, path)
+        for imported, line in read_imports(path, module):
+            parts = imported.split(".")
+            if parts[:3] != ["src", "agents", "hh"] or len(parts) < 4:
+                continue
+            target = parts[3]
+            if target == source:
+                continue
+            if target not in allowed[source]:
+                findings.append(
+                    Finding(
+                        "ARC010",
+                        path,
+                        line,
+                        f"HH dependency is not allowed: {source} -> {target}",
+                    )
+                )
+            if target in allowed:
+                graph[source].add(target)
+                if len(parts) > 4:
+                    findings.append(
+                        Finding(
+                            "ARC011",
+                            path,
+                            line,
+                            f"HH package internals imported across boundaries: {imported}",
+                        )
+                    )
+    findings.extend(check_cycles(graph, hh_root))
     return findings
 
 

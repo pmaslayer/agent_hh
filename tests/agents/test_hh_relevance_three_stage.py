@@ -3,8 +3,7 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from src.agents.hh.models import HhVacancy
-from src.agents.hh.relevance import (
+from src.agents.hh.classification.relevance import (
     HhHybridVacancyRelevanceClassifier,
     HhVacancyLlmBatchResult,
     HhVacancyLlmDecision,
@@ -12,7 +11,8 @@ from src.agents.hh.relevance import (
     HhVacancyTitleLlmDecision,
     build_title_relevance_prompt,
 )
-from src.agents.hh.relevance_rules import needs_description_for_ai_product_growth
+from src.agents.hh.classification.rules import needs_description_for_ai_product_growth
+from src.agents.hh.shared.models import HhVacancy
 
 
 def vacancy(title: str, number: int) -> HhVacancy:

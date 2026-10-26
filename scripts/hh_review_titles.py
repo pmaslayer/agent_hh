@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from src.agents.hh.relevance import _script_decision
+from src.agents.hh.classification.relevance import _script_decision
 
 _TITLE_RE = re.compile(r"^###\s+\d+\.\s+(.+)$", re.MULTILINE)
 

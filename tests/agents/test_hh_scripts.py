@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from src.agents.hh.scripts import (
+from src.agents.hh.search.scripts import HH_NEXT_PAGE_URL_SCRIPT
+from src.agents.hh.vacancies.scripts import (
     HH_EXTRACT_VACANCIES_DEBUG_SCRIPT,
     HH_EXTRACT_VACANCIES_SCRIPT,
-    HH_NEXT_PAGE_URL_SCRIPT,
 )
 
 

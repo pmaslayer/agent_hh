@@ -3,8 +3,11 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.response_manual_check import HhResponseStop, respond_with_manual_check
+from src.agents.hh.response.interaction.manual_check import (
+    HhResponseStop,
+    respond_with_manual_check,
+)
+from src.agents.hh.shared.models import HhCollectionPolicy
 
 
 @pytest.mark.asyncio
@@ -34,9 +37,9 @@ async def test_manual_check_resumes_same_vacancy_after_user_solves_it(
         checks += 1
         return "HH просит ручную проверку" if checks == 1 else None
 
-    monkeypatch.setattr("src.agents.hh.response_manual_check.get_body_text", body_text)
+    monkeypatch.setattr("src.agents.hh.response.interaction.manual_check.get_body_text", body_text)
     monkeypatch.setattr(
-        "src.agents.hh.response_manual_check.wait_for_manual_check_resolution", check
+        "src.agents.hh.response.interaction.manual_check.wait_for_manual_check_resolution", check
     )
 
     result = await respond_with_manual_check(
@@ -73,9 +76,9 @@ async def test_manual_check_timeout_preserves_stop_reason(
     async def check(page: object, policy: HhCollectionPolicy) -> str:
         return "HH просит ручную проверку"
 
-    monkeypatch.setattr("src.agents.hh.response_manual_check.get_body_text", body_text)
+    monkeypatch.setattr("src.agents.hh.response.interaction.manual_check.get_body_text", body_text)
     monkeypatch.setattr(
-        "src.agents.hh.response_manual_check.wait_for_manual_check_resolution", check
+        "src.agents.hh.response.interaction.manual_check.wait_for_manual_check_resolution", check
     )
 
     with pytest.raises(HhResponseStop, match="Время ожидания ручной проверки"):

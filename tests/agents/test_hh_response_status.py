@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from src.agents.hh.response import HhVacancyResponseWorkflow, respond_to_hh_vacancy_on_page
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow, respond_to_hh_vacancy_on_page
 
 from tests.agents.test_hh_response import FakeResponsePage, FakeResponseRunner
 

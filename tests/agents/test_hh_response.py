@@ -4,11 +4,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.response import (
+from src.agents.hh.response.workflow import (
     HhVacancyResponseWorkflow,
     extract_hh_vacancy_urls_from_markdown,
 )
+from src.agents.hh.shared.models import HhCollectionPolicy
 
 
 class FakeResponseLocator:

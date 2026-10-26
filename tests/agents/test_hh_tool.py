@@ -57,7 +57,10 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
 
     class FakeRelevanceAnalyzer:
         async def analyze(self, *, query: str, vacancies: list[Any]) -> Any:
-            from src.agents.hh.relevance import HhVacancyLlmBatchResult, HhVacancyLlmDecision
+            from src.agents.hh.classification.relevance import (
+                HhVacancyLlmBatchResult,
+                HhVacancyLlmDecision,
+            )
 
             return HhVacancyLlmBatchResult(
                 decisions=[
@@ -68,7 +71,7 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
 
     class FakeTitleAnalyzer:
         async def analyze(self, *, query: str, vacancies: list[Any]) -> Any:
-            from src.agents.hh.relevance import (
+            from src.agents.hh.classification.relevance import (
                 HhVacancyTitleLlmBatchResult,
                 HhVacancyTitleLlmDecision,
             )
@@ -82,19 +85,19 @@ async def test_search_hh_vacancies_creates_default_workflow_from_settings(
                 ]
             )
 
-    from src.agents.hh.relevance_browser import classify_hh_vacancies_detailed
+    from src.agents.hh.classification.browser import classify_hh_vacancies_detailed
 
     async def classify_with_capture(**kwargs: Any) -> Any:
         created["classified_title_analyzer"] = kwargs["title_analyzer"]
         created["title_llm_max_concurrency"] = kwargs["title_llm_max_concurrency"]
         return await classify_hh_vacancies_detailed(**kwargs)
 
-    monkeypatch.setattr("src.agents.hh.search_tool.PlaywrightBrowserService", FakeBrowserService)
+    monkeypatch.setattr("src.agents.hh.search.tool.PlaywrightBrowserService", FakeBrowserService)
     monkeypatch.setattr(
-        "src.agents.hh.search_tool.classify_hh_vacancies_detailed", classify_with_capture
+        "src.agents.hh.search.tool.classify_hh_vacancies_detailed", classify_with_capture
     )
     monkeypatch.setattr(
-        "src.agents.hh.search_tool.build_enabled_hh_vacancy_analyzers",
+        "src.agents.hh.search.tool.build_enabled_hh_vacancy_analyzers",
         lambda settings: (
             FakeRelevanceAnalyzer(),
             created.setdefault("title_analyzer", FakeTitleAnalyzer()),
@@ -197,7 +200,7 @@ async def test_search_hh_vacancies_passes_published_period() -> None:
 async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
     class DetailedWorkflow:
         async def run_detailed(self, request: HhSearchRequest) -> Any:
-            from src.agents.hh.models import HhSearchResult, HhVacancy
+            from src.agents.hh.shared.models import HhSearchResult, HhVacancy
 
             return HhSearchResult(
                 request=request,
@@ -242,8 +245,8 @@ async def test_search_hh_vacancies_saves_markdown_report(tmp_path) -> None:
 async def test_search_hh_vacancies_reports_manual_stop_and_unread_count(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from src.agents.hh.models import HhSearchResult, HhVacancy
-    from src.agents.hh.relevance import HhClassificationResult, HhVacancyRelevance
+    from src.agents.hh.classification.relevance import HhClassificationResult, HhVacancyRelevance
+    from src.agents.hh.shared.models import HhSearchResult, HhVacancy
 
     vacancies = [
         HhVacancy(title="Python Engineer", url=f"https://hh.ru/vacancy/{index}")
@@ -269,7 +272,7 @@ async def test_search_hh_vacancies_reports_manual_stop_and_unread_count(
             stop_reason="HH просит пройти ручную проверку",
         )
 
-    monkeypatch.setattr("src.agents.hh.search_tool.classify_hh_vacancies_detailed", classify)
+    monkeypatch.setattr("src.agents.hh.search.tool.classify_hh_vacancies_detailed", classify)
     result = await search_hh_vacancies(
         "Python developer",
         workflow=DetailedWorkflow(),  # type: ignore[arg-type]
@@ -290,7 +293,7 @@ async def test_search_hh_vacancies_reports_manual_stop_and_unread_count(
 async def test_search_hh_vacancies_attaches_only_two_filtered_reports(tmp_path) -> None:
     class DetailedWorkflow:
         async def run_detailed(self, request: HhSearchRequest) -> Any:
-            from src.agents.hh.models import HhSearchResult, HhVacancy
+            from src.agents.hh.shared.models import HhSearchResult, HhVacancy
 
             return HhSearchResult(
                 request=request,
@@ -322,7 +325,7 @@ async def test_search_hh_vacancies_attaches_only_two_filtered_reports(tmp_path) 
 async def test_search_hh_vacancies_does_not_save_empty_report(tmp_path) -> None:
     class EmptyWorkflow:
         async def run_detailed(self, request: HhSearchRequest) -> Any:
-            from src.agents.hh.models import HhSearchResult
+            from src.agents.hh.shared.models import HhSearchResult
 
             return HhSearchResult(
                 request=request,
@@ -352,7 +355,7 @@ async def test_search_hh_vacancies_logs_storage_error(
 ) -> None:
     class DetailedWorkflow:
         async def run_detailed(self, request: HhSearchRequest) -> Any:
-            from src.agents.hh.models import HhSearchResult, HhVacancy
+            from src.agents.hh.shared.models import HhSearchResult, HhVacancy
 
             return HhSearchResult(
                 request=request,

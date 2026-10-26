@@ -4,8 +4,8 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from src.agents.hh.match import HhVacancyMatchDecision
-from src.agents.hh.response import HhVacancyResponseWorkflow
+from src.agents.hh.response.match import HhVacancyMatchDecision
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
 from src.agents.hh.tool import respond_hh_vacancies_from_file
 from src.config import PROJECT_ROOT
 
@@ -49,7 +49,7 @@ async def test_respond_hh_vacancies_requires_resume_before_browser(
             raise AssertionError("browser should not be opened")
 
     monkeypatch.setattr(
-        "src.agents.hh.response_tool.PlaywrightBrowserService", FailingBrowserService
+        "src.agents.hh.response.tool.PlaywrightBrowserService", FailingBrowserService
     )
 
     result = await respond_hh_vacancies_from_file(

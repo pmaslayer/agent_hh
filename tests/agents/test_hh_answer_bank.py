@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.agents.hh.answer_bank import load_hh_answer_bank
+from src.agents.hh.response.answer_bank import load_hh_answer_bank
 
 
 def test_load_hh_answer_bank_parses_cards_and_multiline_answers(tmp_path: Path) -> None:

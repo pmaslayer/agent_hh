@@ -3,12 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from src.agents.hh.response import HhVacancyResponseWorkflow
-from src.agents.hh.response_report import (
+from src.agents.hh.reports.response_report import (
     HhResponseItem,
     HhResponseRunResult,
     render_hh_response_report,
 )
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
 
 
 def test_hh_response_report_counts_all_source_links_after_early_stop() -> None:

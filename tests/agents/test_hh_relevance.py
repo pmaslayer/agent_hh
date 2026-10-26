@@ -4,14 +4,14 @@ import json
 from pathlib import Path
 
 import pytest
-from src.agents.hh.models import HhVacancy
-from src.agents.hh.relevance import (
+from src.agents.hh.classification.relevance import (
     HhHybridVacancyRelevanceClassifier,
     HhVacancyLlmBatchResult,
     HhVacancyLlmDecision,
     build_relevance_prompt,
 )
-from src.agents.hh.relevance_rules import _is_ai_context_query
+from src.agents.hh.classification.rules import _is_ai_context_query
+from src.agents.hh.shared.models import HhVacancy
 
 
 def vacancy(title: str, number: int) -> HhVacancy:

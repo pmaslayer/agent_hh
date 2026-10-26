@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
-from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.response import HhVacancyResponseWorkflow
-from src.agents.hh.response_question_helpers import uncovered_questions
+from src.agents.hh.response.interaction.helpers import uncovered_questions
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import (
     QUESTION_ANSWER_INSTRUCTIONS,
     HhQuestionAnswer,
     HhQuestionAnswers,
     build_question_answer_prompt,
 )
+from src.agents.hh.shared.models import HhCollectionPolicy
 
 from tests.agents.hh_cover_letter_helpers import FakeCoverLetterGenerator
 from tests.agents.test_hh_response import FakeResponsePage, FakeResponseRunner

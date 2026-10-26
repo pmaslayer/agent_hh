@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from playwright.async_api import async_playwright
 from pydantic import ValidationError
-from src.agents.hh.models import HhCollectionPolicy
+from src.agents.hh.shared.models import HhCollectionPolicy
 from src.browser.human_behavior import HumanBehavior, HumanBehaviorPolicy
 
 

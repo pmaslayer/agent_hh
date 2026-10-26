@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from src.agents.hh.policy import find_visible_locator_by_selectors
+from src.agents.hh.shared.policy import find_visible_locator_by_selectors
 from src.browser.human_behavior import HumanBehavior, HumanBehaviorPolicy
 
 

@@ -4,13 +4,13 @@ from typing import Any
 
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
-from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.page import (
+from src.agents.hh.search.page import (
     MANUAL_CHECK_HEADLESS_HINT,
     MANUAL_CHECK_HINT,
     requires_manual_check,
     requires_manual_login,
 )
+from src.agents.hh.shared.models import HhCollectionPolicy
 from src.browser import PlaywrightUnavailableError
 from src.browser.human_behavior import HumanBehavior
 

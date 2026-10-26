@@ -6,13 +6,13 @@ from typing import Any
 
 import pytest
 from pydantic_ai.models.test import TestModel
-from src.agents.hh.models import HhVacancy
-from src.agents.hh.relevance_llm import (
+from src.agents.hh.classification.llm import (
     HhVacancyLlmBatchResult,
     HhVacancyTitleLlmBatchResult,
     LlmHhVacancyBatchAnalyzer,
     LlmHhVacancyTitleBatchAnalyzer,
 )
+from src.agents.hh.shared.models import HhVacancy
 
 from tests.agents.hh_helpers import make_settings
 
@@ -74,7 +74,7 @@ async def test_relevance_analyzer_uses_strict_native_output(
         profile={"supports_json_schema_output": True},
     )
     monkeypatch.setattr(
-        "src.agents.hh.relevance_llm.build_openrouter_model",
+        "src.agents.hh.classification.llm.build_openrouter_model",
         lambda settings: test_model,
     )
     analyzer = analyzer_factory(make_settings())

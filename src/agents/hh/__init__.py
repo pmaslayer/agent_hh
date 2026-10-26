@@ -1,15 +1,4 @@
-from src.agents.hh.models import HhSearchRequest
-from src.agents.hh.parser import build_vacancies_from_rows
-from src.agents.hh.relevance import (
-    HhHybridVacancyRelevanceClassifier,
-    HhVacancyBatchAnalyzer,
-    HhVacancyLlmBatchResult,
-    HhVacancyLlmDecision,
-    HhVacancyRelevance,
-    HhVacancyRelevanceClassifier,
-    HhVacancyRelevanceDecision,
-)
-from src.agents.hh.relevance_llm import (
+from src.agents.hh.classification.llm import (
     HhVacancyTitleBatchAnalyzer,
     HhVacancyTitleDecision,
     HhVacancyTitleDecisionStatus,
@@ -20,10 +9,21 @@ from src.agents.hh.relevance_llm import (
     build_hh_vacancy_batch_analyzer,
     build_hh_vacancy_title_batch_analyzer,
 )
-from src.agents.hh.response_tool import respond_hh_vacancies_from_file
-from src.agents.hh.search_tool import search_hh_vacancies
-from src.agents.hh.search_workflow import HhSearchWorkflow
-from src.agents.hh.vacancy_text import (
+from src.agents.hh.classification.relevance import (
+    HhHybridVacancyRelevanceClassifier,
+    HhVacancyBatchAnalyzer,
+    HhVacancyLlmBatchResult,
+    HhVacancyLlmDecision,
+    HhVacancyRelevance,
+    HhVacancyRelevanceClassifier,
+    HhVacancyRelevanceDecision,
+)
+from src.agents.hh.response.tool import respond_hh_vacancies_from_file
+from src.agents.hh.search.tool import search_hh_vacancies
+from src.agents.hh.search.workflow import HhSearchWorkflow
+from src.agents.hh.shared.models import HhSearchRequest
+from src.agents.hh.vacancies.parser import build_vacancies_from_rows
+from src.agents.hh.vacancies.text import (
     HhVacancyDescriptionError,
     HhVacancyDescriptionLoader,
     extract_clean_hh_vacancy_text,

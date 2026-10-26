@@ -1,0 +1,164 @@
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+
+from src.agents.hh.search.filters import resolve_published_period
+from src.agents.hh.shared import HhSearchRequest, deduplicate_by_url
+from src.agents.hh.vacancies import (
+    DESCRIPTION_EXTRACTION_LOG_NAME,
+    DESCRIPTION_EXTRACTION_READABLE_HEADER,
+    DESCRIPTION_EXTRACTION_READABLE_LOG_NAME,
+    HH_EXTRACT_VACANCIES_DEBUG_SCRIPT,
+    HhDebugField,
+    HhDebugSnapshot,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class HhDebugRun(BaseModel):
+    directory: Path
+    page_number: int = 0
+
+
+async def extract_vacancies_debug(page: Any) -> HhDebugSnapshot:
+    row_data = await page.evaluate(HH_EXTRACT_VACANCIES_DEBUG_SCRIPT)
+    return HhDebugSnapshot.model_validate(row_data)
+
+
+def render_debug_report(
+    snapshot: HhDebugSnapshot,
+    warnings: list[str],
+    *,
+    url: str,
+    limit: int | None,
+) -> str:
+    included_rows = deduplicate_by_url(
+        [row for row in snapshot.rows if row.included], lambda row: row.url.value
+    )
+    returned_rows = included_rows if limit is None else included_rows[:limit]
+    parts = [
+        *warnings,
+        "HH debug report",
+        f"URL: {url}",
+        f"cards_found: {snapshot.cards_found}",
+        f"rows_before_filter: {snapshot.rows_before_filter}",
+        f"rows_after_filter: {snapshot.rows_after_filter}",
+        f"limit: {limit if limit is not None else 'all'}",
+        f"rows_returned_to_llm: {len(returned_rows)}",
+    ]
+
+    if not snapshot.rows:
+        parts.append("DOM cards were not found.")
+        return "\n".join(parts)
+
+    parts.append("Parsed cards:")
+    for row in snapshot.rows:
+        parts.extend(
+            [
+                f"{row.index}. included: {str(row.included).lower()}",
+                f"card_selector: {row.card_selector or 'not found'}",
+                _render_debug_field("title", row.title),
+                _render_debug_field("company", row.company),
+                _render_debug_field("salary", row.salary),
+                _render_debug_field("location", row.location),
+                _render_debug_field("url", row.url),
+                f"drop_reason: {row.drop_reason or ''}",
+                f"raw_text: {row.raw_text}",
+            ]
+        )
+    return "\n".join(parts)
+
+
+def _render_debug_field(name: str, field: HhDebugField) -> str:
+    selector = field.selector or "not found"
+    return f"{name}: {field.value} | selector: {selector}"
+
+
+async def save_debug_artifacts(
+    report: str,
+    source_html: str,
+    debug_run: HhDebugRun,
+) -> tuple[Path, Path | None]:
+    debug_run.page_number += 1
+    file_prefix = f"page-{debug_run.page_number:03d}"
+    report_path = debug_run.directory / f"{file_prefix}-report.txt"
+    source_path = debug_run.directory / f"{file_prefix}-source.html"
+    await asyncio.to_thread(report_path.write_text, report, encoding="utf-8")
+    if not source_html:
+        return report_path, None
+    await asyncio.to_thread(source_path.write_text, source_html, encoding="utf-8")
+    return report_path, source_path
+
+
+async def create_debug_run(
+    root_dir: Path,
+    request: HhSearchRequest,
+    *,
+    start_url: str,
+    limit: int | None,
+) -> HhDebugRun:
+    started_at = datetime.now()
+    run_dir = await asyncio.to_thread(
+        _create_unique_run_dir,
+        root_dir,
+        _build_run_dir_name(started_at, request.query),
+    )
+    published_period_days = resolve_published_period(request.published_period, [])
+    published_period = published_period_days if published_period_days is not None else "all_time"
+    meta = "\n".join(
+        [
+            f"started_at: {started_at.isoformat(timespec='seconds')}",
+            f"query: {request.query}",
+            f"area: {request.area or ''}",
+            f"only_remote: {request.only_remote}",
+            f"experience: {request.experience or ''}",
+            f"published_period: {published_period}",
+            f"limit: {limit if limit is not None else 'all'}",
+            f"start_url: {start_url}",
+            "",
+        ]
+    )
+    await asyncio.to_thread((run_dir / "meta.txt").write_text, meta, encoding="utf-8")
+    await asyncio.to_thread(
+        (run_dir / DESCRIPTION_EXTRACTION_LOG_NAME).write_text,
+        "",
+        encoding="utf-8",
+    )
+    await asyncio.to_thread(
+        (run_dir / DESCRIPTION_EXTRACTION_READABLE_LOG_NAME).write_text,
+        DESCRIPTION_EXTRACTION_READABLE_HEADER,
+        encoding="utf-8",
+    )
+    return HhDebugRun(directory=run_dir)
+
+
+def _build_run_dir_name(started_at: datetime, query: str) -> str:
+    slug = _slugify_query(query)
+    return f"{started_at.strftime('%Y%m%d-%H%M%S')}-{slug}"
+
+
+def _slugify_query(query: str) -> str:
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", query.strip().lower())
+    slug = slug.strip("-")
+    return slug or "hh-search"
+
+
+def _create_unique_run_dir(root_dir: Path, name: str) -> Path:
+    root_dir.mkdir(parents=True, exist_ok=True)
+    for index in range(100):
+        suffix = "" if index == 0 else f"-{index + 1}"
+        run_dir = root_dir / f"{name}{suffix}"
+        try:
+            run_dir.mkdir()
+        except FileExistsError:
+            continue
+        return run_dir
+    raise FileExistsError(f"Cannot create unique HH debug directory: {root_dir / name}")

@@ -5,19 +5,24 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from src.agents.hh.models import HhCollectionPolicy, HhSearchRequest, HhSearchResult, HhVacancy
-from src.agents.hh.relevance import (
+from src.agents.hh.classification.browser import (
+    classify_hh_vacancies,
+    classify_hh_vacancies_detailed,
+)
+from src.agents.hh.classification.relevance import (
     HhVacancyLlmBatchResult,
     HhVacancyLlmDecision,
     HhVacancyTitleLlmBatchResult,
     HhVacancyTitleLlmDecision,
 )
-from src.agents.hh.relevance_browser import (
-    classify_hh_vacancies,
-    classify_hh_vacancies_detailed,
+from src.agents.hh.reports.storage import HhVacancyReportStorage
+from src.agents.hh.shared.models import (
+    HhCollectionPolicy,
+    HhSearchRequest,
+    HhSearchResult,
+    HhVacancy,
 )
-from src.agents.hh.storage import HhVacancyReportStorage
-from src.agents.hh.vacancy_text import HhVacancyInspectionStopped
+from src.agents.hh.vacancies.text import HhVacancyInspectionStopped
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
 
@@ -96,7 +101,7 @@ async def test_description_extraction_log_keeps_full_unicode_text_and_skips_scri
     FakeDescriptionLoader.descriptions = {vacancies[1].url: description}
     FakeDescriptionLoader.errors = {}
     monkeypatch.setattr(
-        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        "src.agents.hh.classification.browser.HhVacancyDescriptionLoader",
         FakeDescriptionLoader,
     )
 
@@ -151,7 +156,7 @@ async def test_description_extraction_log_keeps_errors_and_preserves_llm_indexes
     }
     FakeDescriptionLoader.errors = {vacancies[0].url: ValueError("нет доступа")}
     monkeypatch.setattr(
-        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        "src.agents.hh.classification.browser.HhVacancyDescriptionLoader",
         FakeDescriptionLoader,
     )
 
@@ -212,7 +217,7 @@ async def test_browser_loads_description_only_for_uncertain_title_decision(
     FakeDescriptionLoader.descriptions = {vacancies[2].url: "Описание Python вакансии"}
     FakeDescriptionLoader.errors = {}
     monkeypatch.setattr(
-        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        "src.agents.hh.classification.browser.HhVacancyDescriptionLoader",
         FakeDescriptionLoader,
     )
 
@@ -251,7 +256,7 @@ async def test_standard_route_loads_all_pending_descriptions_and_sends_titles_to
     }
     FakeDescriptionLoader.errors = {}
     monkeypatch.setattr(
-        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader",
+        "src.agents.hh.classification.browser.HhVacancyDescriptionLoader",
         FakeDescriptionLoader,
     )
     analyzer = FakeAnalyzer(
@@ -294,7 +299,7 @@ async def test_manual_stop_keeps_completed_batch_and_omits_unread_from_reports(
     FakeDescriptionLoader.descriptions = {vacancies[0].url: "Описание первой"}
     FakeDescriptionLoader.errors = {vacancies[1].url: HhVacancyInspectionStopped(reason)}
     monkeypatch.setattr(
-        "src.agents.hh.relevance_browser.HhVacancyDescriptionLoader", FakeDescriptionLoader
+        "src.agents.hh.classification.browser.HhVacancyDescriptionLoader", FakeDescriptionLoader
     )
     analyzer = FakeAnalyzer([HhVacancyLlmDecision(index=0, relevant=True, reason="подходит")])
 

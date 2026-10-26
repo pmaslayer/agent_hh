@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.agents.hh.cover_letter import HhCoverLetter
+from src.agents.hh.response.cover_letter import HhCoverLetter
 
 
 class FakeCoverLetterGenerator:

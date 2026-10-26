@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from src.agents.hh import response_question_log
+from src.agents.hh.response.interaction import log as response_question_log
 
 
 @pytest.fixture(autouse=True)

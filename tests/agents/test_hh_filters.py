@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 from src.agents.hh import HhSearchRequest
-from src.agents.hh.filters import build_clean_results_url, build_search_url
+from src.agents.hh.search.filters import build_clean_results_url, build_search_url
 
 
 @pytest.mark.parametrize(

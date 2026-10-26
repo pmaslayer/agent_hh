@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from src.agents.hh.answer_bank import load_hh_answer_bank
+from src.agents.hh.response.answer_bank import load_hh_answer_bank
 from src.bot.memory_bank import MemoryQuestionBank
 
 

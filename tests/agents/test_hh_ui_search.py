@@ -4,8 +4,8 @@ import re
 
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
-from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.page import MANUAL_CHECK_HINT
+from src.agents.hh.search.page import MANUAL_CHECK_HINT
+from src.agents.hh.shared.models import HhCollectionPolicy
 from src.browser.human_behavior import HumanBehavior
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakeLocator, FakePage
@@ -16,7 +16,7 @@ from tests.agents.hh_helpers import FakeHhBrowserRunner, FakeLocator, FakePage
 async def test_hh_clicks_pass_shared_policy_and_scenario_timeout(
     monkeypatch: pytest.MonkeyPatch, scenario: str
 ) -> None:
-    from src.agents.hh.page import (
+    from src.agents.hh.search.page import (
         click_next_results_page,
         search_via_hh_ui,
         select_published_period,

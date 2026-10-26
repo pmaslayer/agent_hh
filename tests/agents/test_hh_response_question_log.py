@@ -4,8 +4,8 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from src.agents.hh import response_question_log
-from src.agents.hh.response import HhVacancyResponseWorkflow
+from src.agents.hh.response.interaction import log as response_question_log
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import fill_question_answer_form
 
 from tests.agents.test_hh_response import FakeResponsePage, FakeResponseRunner

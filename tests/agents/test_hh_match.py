@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from src.agents.hh.match import MATCH_INSTRUCTIONS, build_match_prompt
+from src.agents.hh.response.match import MATCH_INSTRUCTIONS, build_match_prompt
 
 
 @pytest.mark.parametrize(

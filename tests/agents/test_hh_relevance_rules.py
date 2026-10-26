@@ -1,24 +1,24 @@
 from __future__ import annotations
 
 import pytest
-from src.agents.hh.models import HhVacancy
-from src.agents.hh.relevance import (
-    HhHybridVacancyRelevanceClassifier,
-    HhVacancyLlmBatchResult,
-    HhVacancyLlmDecision,
-)
-from src.agents.hh.relevance_negative_titles import (
+from src.agents.hh.classification.negative_titles import (
     _CONFIRMED_TITLE_KEYS,
     _CONFIRMED_TITLES,
     is_confirmed_negative_ai_developer_title,
 )
-from src.agents.hh.relevance_rules import (
+from src.agents.hh.classification.relevance import (
+    HhHybridVacancyRelevanceClassifier,
+    HhVacancyLlmBatchResult,
+    HhVacancyLlmDecision,
+)
+from src.agents.hh.classification.rules import (
     _build_profile,
     _normalize_text,
     _script_decision,
     needs_description_for_ai_assistant_or_sysadmin,
     unrelated_ai_developer_title,
 )
+from src.agents.hh.shared.models import HhVacancy
 
 
 def vacancy(title: str, number: int) -> HhVacancy:

@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from src.agents.hh import HhSearchRequest, HhSearchWorkflow
-from src.agents.hh.models import HhCollectionPolicy
+from src.agents.hh.shared.models import HhCollectionPolicy
 
 from tests.agents.hh_helpers import FakeHhBrowserRunner, FakePage
 

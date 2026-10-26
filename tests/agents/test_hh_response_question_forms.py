@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from src.agents.hh.models import HhCollectionPolicy
-from src.agents.hh.response import HhVacancyResponseWorkflow
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
+from src.agents.hh.shared.models import HhCollectionPolicy
 
 from tests.agents.test_hh_response import FakeResponsePage, FakeResponseRunner
 from tests.agents.test_hh_response_questions import (

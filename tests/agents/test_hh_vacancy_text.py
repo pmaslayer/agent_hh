@@ -3,8 +3,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from src.agents.hh.models import HhCollectionPolicy, HhVacancy
-from src.agents.hh.vacancy_text import (
+from src.agents.hh.shared.models import HhCollectionPolicy, HhVacancy
+from src.agents.hh.vacancies.text import (
     HhVacancyDescriptionLoader,
     HhVacancyInspectionStopped,
 )
@@ -37,7 +37,7 @@ async def test_description_loader_uses_vacancy_urls_and_existing_extractor(
         page_arg.actions.append(("extract",))
         return "Очищенное описание"
 
-    monkeypatch.setattr("src.agents.hh.vacancy_text.extract_clean_hh_vacancy_text", extract)
+    monkeypatch.setattr("src.agents.hh.vacancies.text.extract_clean_hh_vacancy_text", extract)
     loader = HhVacancyDescriptionLoader(
         page,
         timeout_ms=23_000,
@@ -90,8 +90,8 @@ async def test_description_loader_waits_only_for_remaining_dwell(
 
     parent.context = Context()  # type: ignore[attr-defined]
     tab.close = close  # type: ignore[attr-defined]
-    monkeypatch.setattr("src.agents.hh.vacancy_text.extract_clean_hh_vacancy_text", extract)
-    monkeypatch.setattr("src.agents.hh.vacancy_text.time", SimpleNamespace(monotonic=lambda: 0.0))
+    monkeypatch.setattr("src.agents.hh.vacancies.text.extract_clean_hh_vacancy_text", extract)
+    monkeypatch.setattr("src.agents.hh.vacancies.text.time", SimpleNamespace(monotonic=lambda: 0.0))
     monkeypatch.setattr(
         "src.browser.human_behavior.time", SimpleNamespace(monotonic=lambda: elapsed)
     )
@@ -126,7 +126,7 @@ async def test_description_loader_scrolls_when_description_needs_it(
 
     parent.context = Context()  # type: ignore[attr-defined]
     tab.close = close  # type: ignore[attr-defined]
-    monkeypatch.setattr("src.agents.hh.vacancy_text.extract_clean_hh_vacancy_text", extract)
+    monkeypatch.setattr("src.agents.hh.vacancies.text.extract_clean_hh_vacancy_text", extract)
     loader = HhVacancyDescriptionLoader(parent, timeout_ms=23_000)
 
     vacancy = await loader.load(HhVacancy(title="Python", url="https://hh.ru/vacancy/1"))

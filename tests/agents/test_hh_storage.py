@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from src.agents.hh.models import HhSearchRequest, HhSearchResult, HhVacancy
-from src.agents.hh.relevance import HhVacancyRelevance
-from src.agents.hh.storage import HhVacancyReportStorage, safe_vacancy_report_stem
+from src.agents.hh.classification.relevance import HhVacancyRelevance
+from src.agents.hh.reports.storage import HhVacancyReportStorage, safe_vacancy_report_stem
+from src.agents.hh.shared.models import HhSearchRequest, HhSearchResult, HhVacancy
 
 
 def test_safe_vacancy_report_stem_keeps_cyrillic_and_replaces_unsafe_chars() -> None:

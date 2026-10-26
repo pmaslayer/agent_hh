@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from src.agents.hh.response_question_controls import (
+from src.agents.hh.response.interaction.question_controls import (
     HhRadioQuestionGroup,
     _format_radio_question,
     _matching_option_locator,

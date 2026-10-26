@@ -5,8 +5,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from src.agents.hh.response import HhVacancyResponseWorkflow
-from src.agents.hh.response_window_monitor import HhResponseWindowMonitor, UnknownResponseWindow
+from src.agents.hh.response.interaction.window_monitor import (
+    HhResponseWindowMonitor,
+    UnknownResponseWindow,
+)
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
 
 from tests.agents.test_hh_response import FakeResponsePage, FakeResponseRunner
 

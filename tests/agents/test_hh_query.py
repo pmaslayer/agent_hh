@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import pytest
-from src.agents.hh.query import normalize_ai_classification_query, normalize_hh_search_query
+from src.agents.hh.classification.query import normalize_ai_classification_query
+from src.agents.hh.search.query import normalize_hh_search_query
 from src.agents.hh.tool import search_hh_vacancies
 
 

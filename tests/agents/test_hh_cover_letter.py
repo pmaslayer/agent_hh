@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 from pydantic import ValidationError
-from src.agents.hh.cover_letter import (
+from src.agents.hh.response.cover_letter import (
     COVER_LETTER_INSTRUCTIONS,
     HhCoverLetter,
     build_cover_letter_prompt,

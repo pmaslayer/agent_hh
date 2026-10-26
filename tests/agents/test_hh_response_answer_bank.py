@@ -4,8 +4,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from src.agents.hh.answer_bank import HhAnswerBankEntry
-from src.agents.hh.response import HhVacancyResponseWorkflow
+from src.agents.hh.response.answer_bank import HhAnswerBankEntry
+from src.agents.hh.response.workflow import HhVacancyResponseWorkflow
 from src.agents.hh.response_questions import (
     HhQuestionAnswer,
     HhQuestionAnswers,
